@@ -107,10 +107,11 @@ val SourceGroups: List<SourceGroup> = listOf(
                     // The terms of QuranEnc ask for the source and the version.
                     TranslationOrigin.QURAN_ENC -> "QuranEnc.com · quranenc.com · ${edition.remoteId}${edition.version?.let { " · v$it" }.orEmpty()}"
                     TranslationOrigin.QURAN_COM -> "$QuranCom · api.quran.com · translation ${edition.remoteId}"
+                    TranslationOrigin.TANZIL -> "Tanzil.net · tanzil.net/trans · ${edition.remoteId}"
                 },
                 url = when (edition.origin) {
                     // Tanzil's translation list (its terms: the text is unchanged and the source is credited with a link).
-                    TranslationOrigin.ALQURAN_CLOUD -> "https://tanzil.net/trans/"
+                    TranslationOrigin.ALQURAN_CLOUD, TranslationOrigin.TANZIL -> "https://tanzil.net/trans/"
                     TranslationOrigin.QURAN_ENC -> "https://quranenc.com"
                     TranslationOrigin.QURAN_COM -> "https://quran.com"
                 },

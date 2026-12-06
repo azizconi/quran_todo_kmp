@@ -61,6 +61,7 @@ object TranslationPresentation {
         ),
         TranslationOrigin.ALQURAN_CLOUD to l("Tanzil.net project", "Проект Tanzil.net", "Лоиҳаи Tanzil.net", "Tanzil.net loyihasi", "Tanzil.net projesi"),
         TranslationOrigin.QURAN_COM to l("Quran.com", "Quran.com", "Quran.com", "Quran.com", "Quran.com"),
+        TranslationOrigin.TANZIL to l("Tanzil.net project", "Проект Tanzil.net", "Лоиҳаи Tanzil.net", "Tanzil.net loyihasi", "Tanzil.net projesi"),
     )
 
     /** The entries written by hand: the five editions that ship in the app. Facts from docs/redesign/TRANSLATION_DEFAULTS_2026-11-30.md. */
@@ -109,6 +110,144 @@ object TranslationPresentation {
             reviewedBy = l("QuranEnc.com", "QuranEnc.com", "QuranEnc.com", "QuranEnc.com", "QuranEnc.com"),
             reads = l("The meaning of the ayah, in Cyrillic Uzbek", "Смысл аята, узбекский кириллицей", "Маънои оят, ӯзбекӣ бо хатти кириллӣ", "Oyat ma’nosi, kirill yozuvida", "Ayetin anlamı, Kiril harfleriyle Özbekçe"),
         ),
+        // Second editions (docs/redesign/TRANSLATION_QUALITY.md, section "2026-12-06"): the facts are those of the record there.
+        "qc:85" to EditionPresentation(
+            EditionStyle.PLAIN, 0xFF26496EL,
+            byline = l("M. A. S. Abdel Haleem, Oxford", "М. А. С. Абдель Халим, Оксфорд", "М. А. С. Абдул Ҳалим, Оксфорд", "M. A. S. Abdel Haleem, Oksford", "M. A. S. Abdel Haleem, Oxford"),
+            madeBy = l(
+                "Prof. M. A. S. Abdel Haleem, an Al-Azhar graduate, professor at SOAS (University of London)",
+                "Проф. М. А. С. Абдель Халим, выпускник Аль-Азхара, профессор SOAS (Лондонский университет)",
+                "Проф. М. А. С. Абдул Ҳалим, фориғуттаҳсили Ал-Азҳар, профессори SOAS (Донишгоҳи Лондон)",
+                "Prof. M. A. S. Abdel Haleem, Al-Azhar bitiruvchisi, SOAS (London universiteti) professori",
+                "Prof. M. A. S. Abdel Haleem, Ezher mezunu, SOAS (Londra Üniversitesi) profesörü",
+            ),
+            reviewedBy = l(
+                "Oxford University Press (Oxford World's Classics, 2004)", "Oxford University Press (серия Oxford World's Classics, 2004)",
+                "Oxford University Press (силсилаи Oxford World's Classics, 2004)", "Oxford University Press (Oxford World's Classics turkumi, 2004)",
+                "Oxford University Press (Oxford World's Classics dizisi, 2004)",
+            ),
+            reads = l(
+                "Plain modern English, short sentences", "Простой современный английский, короткие фразы", "Англисии оддии муосир, ҷумлаҳои кӯтоҳ",
+                "Oddiy zamonaviy inglizcha, qisqa gaplar", "Sade, çağdaş İngilizce, kısa cümleler",
+            ),
+        ),
+        "en.yusufali" to EditionPresentation(
+            EditionStyle.OLD_STYLE, 0xFF7A5C1EL,
+            byline = l("Abdullah Yusuf Ali, 1934", "Абдулла Юсуф Али, 1934", "Абдуллоҳ Юсуф Алӣ, 1934", "Abdullah Yusuf Ali, 1934", "Abdullah Yusuf Ali, 1934"),
+            madeBy = l(
+                "Abdullah Yusuf Ali (1872-1953), first published in 1934", "Абдулла Юсуф Али (1872-1953), первое издание 1934 года",
+                "Абдуллоҳ Юсуф Алӣ (1872-1953), нашри аввал соли 1934", "Abdullah Yusuf Ali (1872-1953), birinchi nashri 1934-yilda",
+                "Abdullah Yusuf Ali (1872-1953), ilk baskısı 1934",
+            ),
+            reviewedBy = l(
+                "A standard English translation in Sunni countries; revised editions were printed by the King Fahd Complex",
+                "Давний стандартный английский перевод в суннитских странах; исправленные издания печатал Комплекс имени короля Фахда",
+                "Тарҷумаи стандартии англисӣ дар кишварҳои суннӣ; нашрҳои таҷдидшударо Маҷмааи шоҳ Фаҳд чоп кардааст",
+                "Sunniy mamlakatlarda keng qo‘llanilgan inglizcha tarjima; qayta ko‘rilgan nashrlarini Qirol Fahd majmuasi chop etgan",
+                "Sünni ülkelerde yaygın bir İngilizce çeviri; gözden geçirilmiş baskılarını Kral Fahd Kompleksi bastı",
+            ),
+            reads = l(
+                "Old, solemn English (thee, thou), explanations in brackets", "Старинный торжественный английский (thee, thou), пояснения в скобках",
+                "Англисии кӯҳна ва расмӣ (thee, thou), шарҳҳо дар қавс", "Eski, tantanavor inglizcha (thee, thou), qavs ichida izohlar",
+                "Eski, ağır İngilizce (thee, thou), parantez içinde açıklamalar",
+            ),
+        ),
+        "tr" to EditionPresentation(
+            EditionStyle.CLASSIC, 0xFF8A3B2EL,
+            byline = l("Elmalılı Hamdi Yazır, 1935", "Эльмалылы Хамди Языр, 1935", "Элмалылӣ Ҳамдӣ Язир, 1935", "Elmalili Hamdi Yazir, 1935", "Elmalılı Hamdi Yazır, 1935"),
+            madeBy = l(
+                "Elmalılı Muhammed Hamdi Yazır (1878-1942), an Ottoman Hanafi scholar", "Эльмалылы Мухаммед Хамди Языр (1878-1942), османский ханафитский богослов",
+                "Элмалылӣ Муҳаммад Ҳамдӣ Язир (1878-1942), уламои ҳанафии усмонӣ", "Elmalili Muhammed Hamdi Yazir (1878-1942), Usmoniylar davrining hanafiy olimi",
+                "Elmalılı Muhammed Hamdi Yazır (1878-1942), Osmanlı Hanefî âlimi",
+            ),
+            reviewedBy = l(
+                "Written on the commission of the Turkish state for «Hak Dini Kur'an Dili» (1935-38)", "Создан по заказу турецкого государства для «Hak Dini Kur'an Dili» (1935-38)",
+                "Бо фармоиши давлати Туркия барои «Hak Dini Kur'an Dili» навишта шудааст (1935-38)", "Turkiya davlati buyurtmasi bilan «Hak Dini Kur'an Dili» uchun yozilgan (1935-38)",
+                "Türk devletinin siparişiyle «Hak Dini Kur'an Dili» için yazıldı (1935-38)",
+            ),
+            reads = l(
+                "Classic Turkish of the early 20th century; in some places one text stands under neighbouring ayahs",
+                "Классический турецкий начала XX века; местами один текст стоит под соседними аятами",
+                "Туркии классикии аввали асри XX; дар баъзе ҷойҳо як матн зери оятҳои ҳамсоя меояд",
+                "XX asr boshidagi klassik turkcha; ba’zi joylarda qo‘shni oyatlar ostida bitta matn turadi",
+                "20. yüzyıl başının klasik Türkçesi; bazı yerlerde komşu ayetlerin altında aynı metin durur",
+            ),
+        ),
+        "qe:uzbek_mansour" to EditionPresentation(
+            EditionStyle.LITERAL, 0xFF1F5F66L,
+            byline = l("Alauddin Mansour, Uzbekistan", "Алоуддин Мансур, Узбекистан", "Алоуддин Мансур, Ӯзбекистон", "Alouddin Mansur, O‘zbekiston", "Alaaddin Mansur, Özbekistan"),
+            madeBy = l(
+                "Sheikh Alouddin Mansur (died 2020)", "Шейх Алоуддин Мансур (ум. 2020)", "Шайх Алоуддин Мансур (ваф. 2020)", "Shayx Alouddin Mansur (vafoti 2020)", "Şeyh Alaaddin Mansur (ö. 2020)",
+            ),
+            reviewedBy = l(
+                "Named the best in a competition of the Muslim Spiritual Administration of Central Asia and Kazakhstan; published on QuranEnc.com",
+                "Признан лучшим на конкурсе Духовного управления мусульман Средней Азии и Казахстана; опубликован на QuranEnc.com",
+                "Дар озмуни Идораи рӯҳонии мусулмонони Осиёи Марказӣ ва Қазоқистон беҳтарин шинохта шуд; дар QuranEnc.com нашр шудааст",
+                "Markaziy Osiyo va Qozog‘iston musulmonlari diniy idorasi tanlovida eng yaxshisi deb topilgan; QuranEnc.com’da e’lon qilingan",
+                "Orta Asya ve Kazakistan Müslümanları Dinî İdaresi yarışmasında en iyi seçildi; QuranEnc.com'da yayımlandı",
+            ),
+            reads = l(
+                "Close to the Arabic words, Cyrillic Uzbek, explanations in brackets", "Близко к арабским словам, узбекский кириллицей, пояснения в скобках",
+                "Наздик ба калимаҳои арабӣ, ӯзбекӣ бо хатти кириллӣ, шарҳҳо дар қавс", "Arabcha so‘zlarga yaqin, kirill yozuvida, qavs ichida izohlar",
+                "Arapça sözcüklere yakın, Kiril harfleriyle Özbekçe, parantez içinde açıklamalar",
+            ),
+        ),
+        "ru.kalam" to EditionPresentation(
+            EditionStyle.EXPLAINED, 0xFF5B3A6BL,
+            byline = l("Muftiate of Tatarstan, 2019", "ДУМ Республики Татарстан, 2019", "Идораи рӯҳонии Тотористон, 2019", "Tatariston diniy idorasi, 2019", "Tataristan Dinî İdaresi, 2019"),
+            madeBy = l(
+                "About 40 translators for seven years, led by Ahmad Abu Yahya al-Hanafi (Kazan Islamic University)",
+                "Около 40 переводчиков за семь лет под руководством Ахмада Абу Яхьи аль-Ханафи (Казанский исламский университет)",
+                "Тақрибан 40 тарҷумон дар муддати ҳафт сол таҳти роҳбарии Аҳмад Абӯ Яҳё ал-Ҳанафӣ (Донишгоҳи исломии Қазон)",
+                "Taxminan 40 tarjimon yetti yil davomida Ahmad Abu Yahyo al-Hanafiy (Qozon islom universiteti) rahbarligida",
+                "Yaklaşık 40 çevirmen, yedi yılda, Ahmed Ebu Yahya el-Hanefî (Kazan İslam Üniversitesi) başkanlığında",
+            ),
+            reviewedBy = l(
+                "Approved for print by the Muftiate of Tatarstan; read by the scholars of Dagestan", "Одобрен к печати ДУМ Татарстана; рецензировали алимы Дагестана",
+                "Аз ҷониби Идораи рӯҳонии Тотористон ба чоп иҷозат дода шудааст; уламои Доғистон хондаанд", "Tatariston diniy idorasi nashrga ruxsat bergan; Dog‘iston olimlari ko‘rib chiqqan",
+                "Tataristan Dinî İdaresi baskıya onayladı; Dağıstan âlimleri inceledi",
+            ),
+            reads = l(
+                "Simple modern Russian, explanations in square brackets", "Простой современный русский, пояснения в квадратных скобках",
+                "Русии оддии муосир, шарҳҳо дар қавси чоркунҷа", "Oddiy zamonaviy ruscha, kvadrat qavsda izohlar", "Sade, çağdaş Rusça, köşeli parantez içinde açıklamalar",
+            ),
+        ),
+        "de.zaidan" to EditionPresentation(
+            EditionStyle.LITERAL, 0xFF8A3B2EL,
+            byline = l("Amir Zaidan, 2000", "Амир Зайдан, 2000", "Амир Зайдон, 2000", "Amir Zaydan, 2000", "Amir Zeydan, 2000"),
+            madeBy = l(
+                "Amir Zaidan, former chairman of the Islamic Religious Community of Hesse", "Амир Зайдан, бывший председатель Исламской религиозной общины Гессена",
+                "Амир Зайдон, раиси собиқи Ҷамоати динии исломии Гессен", "Amir Zaydan, Gessen islom diniy jamoasining sobiq raisi", "Amir Zeydan, Hessen İslam Dinî Cemaati'nin eski başkanı",
+            ),
+            reviewedBy = l(
+                "Published as «At-Tafsir» (2000); the text of the Tanzil.net project; no outside review is recorded",
+                "Издан как «At-Tafsir» (2000); текст проекта Tanzil.net; внешняя рецензия не известна",
+                "Ҳамчун «At-Tafsir» нашр шудааст (2000); матни лоиҳаи Tanzil.net; тақризи беруна маълум нест",
+                "«At-Tafsir» nomi bilan nashr etilgan (2000); Tanzil.net loyihasi matni; tashqi taqriz ma’lum emas",
+                "«At-Tafsir» adıyla yayımlandı (2000); Tanzil.net projesinin metni; dış bir değerlendirme bilinmiyor",
+            ),
+            reads = l(
+                "Close to the Arabic: Arabic terms kept (Iman, Din), ALLAH in capitals", "Близко к арабскому: арабские термины сохранены (Iman, Din), ALLAH заглавными",
+                "Наздик ба арабӣ: истилоҳҳои арабӣ нигоҳ дошта шудаанд (Iman, Din), ALLAH бо ҳарфи калон",
+                "Arabchaga yaqin: arabcha atamalar saqlangan (Iman, Din), ALLAH bosh harflarda", "Arapçaya yakın: Arapça terimler korunur (Iman, Din), ALLAH büyük harflerle",
+            ),
+        ),
+        "qe:french_rashid" to EditionPresentation(
+            EditionStyle.EXPLAINED, 0xFF5B3A6BL,
+            byline = l("Rachid Maach, Al Bayyinah", "Рашид Маач, Al Bayyinah", "Рашид Маач, Al Bayyinah", "Rashid Maach, Al Bayyinah", "Raşid Maâş, Al Bayyinah"),
+            madeBy = l(
+                "Rachid Maach, who consulted scholars of Medina", "Рашид Маач, советовавшийся с учёными Медины", "Рашид Маач, ки бо уламои Мадина машварат кардааст",
+                "Rashid Maach, Madina olimlari bilan maslahatlashgan", "Raşid Maâş, Medine âlimlerine danıştı",
+            ),
+            reviewedBy = l(
+                "Second edition of Al Bayyinah; QuranEnc.com", "Второе издание Al Bayyinah; QuranEnc.com", "Нашри дувуми Al Bayyinah; QuranEnc.com",
+                "Al Bayyinah nashriyotining ikkinchi nashri; QuranEnc.com", "Al Bayyinah'ın ikinci baskısı; QuranEnc.com",
+            ),
+            reads = l(
+                "Clear modern French with many notes", "Ясный современный французский, много сносок", "Фаронсавии равшани муосир бо ҳошияҳои зиёд",
+                "Aniq zamonaviy fransuzcha, ko‘p izohlar bilan", "Açık, çağdaş Fransızca, çok sayıda dipnotla",
+            ),
+        ),
     )
 
     private fun generic(edition: TranslationEdition): EditionPresentation {
@@ -140,6 +279,7 @@ object TranslationPresentation {
         TranslationOrigin.QURAN_ENC -> "quranenc.com"
         TranslationOrigin.ALQURAN_CLOUD -> "tanzil.net"
         TranslationOrigin.QURAN_COM -> "quran.com"
+        TranslationOrigin.TANZIL -> "tanzil.net"
     }
 
     /** The e-mail for an error in an edition that has no form of its own (the same address as "Contact" in the settings). */

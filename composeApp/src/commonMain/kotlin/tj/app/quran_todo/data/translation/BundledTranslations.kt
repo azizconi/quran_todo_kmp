@@ -84,38 +84,75 @@ class BundledTranslations(
         }
     }
 
-    /** The ayahs of surah [number] of [key], in order; empty when [key] is not bundled or its file cannot be read. */
+    /**
+     * The ayahs of surah [number] of [key], in order; empty when [key] is not bundled or its file cannot be read. An edition with a
+     * declared [AyahRemap] for this surah gives its lines under the standard ayahs; an ayah the table leaves empty is not in the list.
+     */
     suspend fun surah(key: String, number: Int): List<BundledAyah> {
         val edition = edition(key) ?: return emptyList()
         val count = QuranFacts.ayahCount(number)
         if (count == 0) return emptyList()
         val first = QuranFacts.firstAyahNumber(number)
-        return runCatching {
+        val rows = runCatching {
             (0 until count).map { index ->
                 val row = edition.row(first + index)
                 BundledAyah(number, index + 1, first + index, row.text, row.footnotes)
             }
         }.getOrDefault(emptyList())
+        val remap = TranslationCatalog.byKey(key)?.ayahRemap?.takeIf { it.surah == number }
+        return if (remap == null || rows.isEmpty()) rows else remapped(remap, rows)
     }
 
-    /** The whole text of [key] by number of the ayah in the Quran; empty when [key] is not bundled or its file cannot be read. */
+    private fun remapped(remap: AyahRemap, rows: List<BundledAyah>): List<BundledAyah> {
+        val bySource = rows.associateBy { it.ayah }
+        return rows.mapNotNull { row ->
+            val parts = remap.sourcesOf(row.ayah).mapNotNull(bySource::get)
+            if (parts.isEmpty()) {
+                null
+            } else {
+                BundledAyah(
+                    row.surah, row.ayah, row.ayahNumber,
+                    text = parts.joinToString(" ") { it.text },
+                    footnotes = parts.map { it.footnotes }.filter { it.isNotEmpty() }.joinToString("\n"),
+                )
+            }
+        }
+    }
+
+    /**
+     * The whole text of [key] by number of the ayah in the Quran; empty when [key] is not bundled or its file cannot be read. An ayah
+     * that a declared [AyahRemap] leaves without text is not a key.
+     */
     suspend fun all(key: String): Map<Int, String> {
         val edition = edition(key) ?: return emptyMap()
-        return runCatching {
+        val map = runCatching {
             val map = LinkedHashMap<Int, String>(QuranFacts.AYAH_COUNT)
             for (number in 1..QuranFacts.AYAH_COUNT) map[number] = edition.row(number).text
             map
-        }.getOrDefault(emptyMap())
+        }.getOrDefault(emptyMap()).toMutableMap()
+        val remap = TranslationCatalog.byKey(key)?.ayahRemap
+        if (remap == null || map.isEmpty()) return map
+        val from = QuranFacts.firstAyahNumber(remap.surah)
+        for (offset in 0 until QuranFacts.ayahCount(remap.surah)) map[from + offset] = ""
+        surah(key, remap.surah).forEach { map[it.ayahNumber] = it.text }
+        // An ayah without text is no key at all (the order of the others is kept).
+        return map.filterValues { it.isNotEmpty() }
     }
 
     /** The footnotes of [key] by number of the ayah in the Quran; only the ayahs that have some. Not shown yet (stage 3b). */
     suspend fun footnotes(key: String): Map<Int, String> {
         val edition = edition(key) ?: return emptyMap()
-        return runCatching {
+        val map = runCatching {
             val map = LinkedHashMap<Int, String>()
             for (number in 1..QuranFacts.AYAH_COUNT) edition.row(number).footnotes.takeIf { it.isNotEmpty() }?.let { map[number] = it }
             map
-        }.getOrDefault(emptyMap())
+        }.getOrDefault(emptyMap()).toMutableMap()
+        val remap = TranslationCatalog.byKey(key)?.ayahRemap
+        if (remap == null) return map
+        val from = QuranFacts.firstAyahNumber(remap.surah)
+        for (offset in 0 until QuranFacts.ayahCount(remap.surah)) map[from + offset] = ""
+        surah(key, remap.surah).filter { it.footnotes.isNotEmpty() }.forEach { map[it.ayahNumber] = it.footnotes }
+        return map.filterValues { it.isNotEmpty() }
     }
 
     internal class Row(val text: String, val footnotes: String)

@@ -22,7 +22,8 @@ class ReadingPreviewSourceTest {
 
     @Test
     fun theSampleEqualsTheLineOfTheBundledFileForEveryBundledEdition() = runBlocking {
-        TranslationCatalog.bundledKeys.forEach { key ->
+        // Kalam Sharif is shown under the standard numbering of Al-Fatiha (its own test below), so its 1:2 is not the line "1\t2".
+        (TranslationCatalog.bundledKeys - "ru.kalam").forEach { key ->
             val edition = checkNotNull(TranslationCatalog.byKey(key))
             val line = gunzip(File(dir, key.replace(':', '_') + ".tsvgz").readBytes()).decodeToString()
                 .split('\n').first { it.startsWith("1\t2\t") }
@@ -30,6 +31,13 @@ class ReadingPreviewSourceTest {
             assertEquals(expected, ReadingPreviewSource.bundledText(edition, bundled), key)
             assertNotNull(expected)
         }
+    }
+
+    @Test
+    fun theSampleOfKalamIsTheFirstLineOfItsFileBecauseOfTheDeclaredMapping() = runBlocking {
+        val kalam = checkNotNull(TranslationCatalog.byKey("ru.kalam"))
+        val first = gunzip(File(dir, "ru.kalam.tsvgz").readBytes()).decodeToString().split('\n').first { it.startsWith("1\t1\t") }
+        assertEquals(TsvText.unescape(first.split('\t')[2]), ReadingPreviewSource.bundledText(kalam, bundled))
     }
 
     @Test

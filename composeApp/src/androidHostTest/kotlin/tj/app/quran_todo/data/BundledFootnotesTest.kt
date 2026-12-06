@@ -28,9 +28,10 @@ class BundledFootnotesTest {
         for (key in TranslationCatalog.bundledKeys) {
             val texts = bundled.all(key)
             val notes = bundled.footnotes(key)
-            assertEquals(QuranFacts.AYAH_COUNT, texts.size, key)
+            // An ayah that a declared mapping leaves empty (the basmala of Kalam Sharif) is no key.
+            assertEquals(QuranFacts.AYAH_COUNT - (TranslationCatalog.byKey(key)?.ayahRemap?.emptyAyahs(7)?.size ?: 0), texts.size, key)
             for (number in 1..QuranFacts.AYAH_COUNT) {
-                val marks = TranslationFootnotes.markerNumbers(texts.getValue(number))
+                val marks = TranslationFootnotes.markerNumbers(texts[number].orEmpty())
                 val parsed = TranslationFootnotes.parse(notes[number].orEmpty())
                 totalMarks += marks.size
                 assertEquals(marks.size, marks.toSet().size, "$key #$number: a mark repeats")
@@ -55,7 +56,7 @@ class BundledFootnotesTest {
                 TranslationFootnotes.parse(raw).forEach { (n, body) -> assertTrue(body.isNotBlank(), "$key #$number [$n] is empty") }
             }
             for (number in 1..QuranFacts.AYAH_COUNT step 7) {
-                val text = texts.getValue(number)
+                val text = texts[number] ?: continue
                 val joined = TranslationFootnotes.split(text).joinToString("") {
                     when (it) {
                         is TranslationSegment.Plain -> it.text

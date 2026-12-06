@@ -54,6 +54,17 @@
       "sha256": "fd0ca0409d82fdbad353837f7814f70e87611eb8d0e2c6bc8692121129ab091c",
       "fetchedAt": "2026-11-23T11:38:24Z",
       "source": "https://quranenc.com/en/browse/uzbek_sadiq"
+    },
+    {
+      "key": "ru.kalam",
+      "language": "ru",
+      "file": "ru.kalam.tsvgz",
+      "version": null,
+      "ayahs": 6236,
+      "bytes": 459390,
+      "sha256": "352c0bc6c0ff85fba9d661cf7a731008e3307588a7e85f5518654cb50a5eed69",
+      "fetchedAt": "2026-12-06T18:23:18Z",
+      "source": "https://tanzil.net/trans/?transID=ru.kalam"
     }
   ]
 }

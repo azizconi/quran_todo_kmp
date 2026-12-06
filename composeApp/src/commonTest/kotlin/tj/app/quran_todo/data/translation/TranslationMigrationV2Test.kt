@@ -87,11 +87,12 @@ class TranslationMigrationV2Test {
     fun noOldEditionCanComeBackOnEitherPlatform() = runTest {
         pinOldDefaults()
         migration().runOnce()
-        // Every old default is retired (owner decision 2026-12-01): the welcome says so, and there is no way back.
+        // Every old default is retired (owner decision 2026-12-01): the welcome says so, and there is no way back. Since 2026-12-06 the
+        // exception is Turkish: Elmalili (key "tr") passed the checks and is offered again, so "Keep" is real there.
         listOf(SourceProfile.Open, ios).forEach { profile ->
             AppLanguage.entries.forEach { language ->
                 val offer = assertNotNull(upgrade(language, profile).offer(), "$language")
-                assertFalse(offer.canKeepPrevious, "$language")
+                assertEquals(language == AppLanguage.TR, offer.canKeepPrevious, "$language")
                 assertEquals(TranslationCatalog.defaultFor(language).key, offer.newEditionKey)
             }
         }

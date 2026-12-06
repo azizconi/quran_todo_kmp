@@ -6,6 +6,7 @@ Three steps, each its own command:
     python3 scripts/translations/build_mirror.py fetch [key ...]   # QuranEnc -> build/translations_mirror/*.tsvgz + index.json
     python3 scripts/translations/build_mirror.py check             # checks every file -> build/translations_mirror/report.md
     python3 scripts/translations/build_mirror.py catalog           # writes GeneratedTranslations.kt for the app
+    python3 scripts/translations/build_mirror.py verify KEY... --dir DIR   # fetch + check_edition of any source (see below)
     python3 scripts/translations/build_mirror.py publish --repo OWNER/NAME [--all] [--yes]   # the mirror (stage 3)
 
 `fetch` downloads every edition of scripts/translations/wave_a.json and wave_b.json from QuranEnc, surah by surah (the same request the app
@@ -22,6 +23,12 @@ committed (25 languages are ~15 MB).
 an ayah number inside the text, markup, the same text as the previous ayah, letters of another script inside a word, and the
 Ismail/Israil pair checked against the Arabic ayah (the error found in Ayati 2:127). Every finding is decided in
 docs/redesign/TRANSLATION_QUALITY.md before the edition is approved.
+
+`verify` runs the same check_edition on editions of ANY source, by key: `qe:id` (QuranEnc), `qc:id` (quran.com), `tz:id`
+(tanzil.net, plain text `sura|aya|text`) or an alquran.cloud id (`de.zaidan`). The files go to --dir (outside the repository,
+never committed); the result is printed. An edition whose numbering differs from the standard one is checked after its declared
+mapping (REMAPS, the same table as AyahRemap in the catalog; text is not edited, only its place), and the ayahs the mapping
+leaves empty are listed in ALLOWED_EMPTY. `tz:` editions are also written as a bundled `.tsvgz` with --bundle (source numbering).
 
 `catalog` writes composeApp/.../data/translation/GeneratedTranslations.kt from wave_a.json and index.json: the new text
 languages and the editions. An edition with "approved": false in wave_a.json is in the catalog but never offered.
@@ -266,12 +273,53 @@ NAME_STEMS = {
 }
 
 
-def check_edition(rows, arabic, script):
+def pearson(xs, ys):
+    n = len(xs)
+    mx, my = sum(xs) / n, sum(ys) / n
+    sx = sum((x - mx) ** 2 for x in xs) ** 0.5
+    sy = sum((y - my) ** 2 for y in ys) ** 0.5
+    if sx == 0 or sy == 0:
+        return 0.0
+    return sum((x - mx) * (y - my) for x, y in zip(xs, ys)) / (sx * sy)
+
+
+def alignment_findings(rows, arabic, window=24, step=12, reach=4, gain=0.3):
+    """Lines of the edition that sit under the wrong Arabic ayah (the translator numbers the ayahs differently, or merges and
+    splits some): the length of every ayah is compared with the Arabic one, window by window, with the text shifted by 0, +-1 ... +-reach.
+    A window where a shift correlates clearly better than no shift is reported ("surah:first-last shift s"). Text is never moved,
+    this only finds what a person has to look at."""
+    found = []
+    for sura, count in enumerate(AYAHS, start=1):
+        if count < 8:
+            continue
+        ar = [len(arabic[(sura, a)]) for a in range(1, count + 1)]
+        ed = [len(rows.get((sura, a), "")) for a in range(1, count + 1)]
+        first = 0
+        while first < count:
+            last = min(count, first + window)
+            if last - first < 8:
+                break
+            best = (pearson(ar[first:last], ed[first:last]), 0)
+            for shift in range(-reach, reach + 1):
+                if shift == 0 or first + shift < 0 or last + shift > count:
+                    continue
+                best = max(best, (pearson(ar[first:last], ed[first + shift:last + shift]), shift))
+            zero = pearson(ar[first:last], ed[first:last])
+            if best[1] != 0 and best[0] - zero > gain and best[0] > 0.65:
+                found.append(f"{sura}:{first + 1}-{last} shift {best[1]:+d} (r {zero:.2f} -> {best[0]:.2f})")
+            first += step
+    return found
+
+
+def check_edition(rows, arabic, script, allowed_missing=frozenset()):
+    """allowed_missing: ayahs the edition legitimately has no text for (a declared mapping leaves them empty); rows then has them removed."""
     hard, soft = [], {}
-    if len(rows) != AYAH_COUNT:
-        hard.append(f"{len(rows)} ayahs, expected {AYAH_COUNT}")
+    if len(rows) + len(allowed_missing) != AYAH_COUNT:
+        hard.append(f"{len(rows)} ayahs, expected {AYAH_COUNT - len(allowed_missing)}")
     for sura, count in enumerate(AYAHS, start=1):
         for aya in range(1, count + 1):
+            if (sura, aya) in allowed_missing:
+                continue
             if not rows.get((sura, aya), "").strip():
                 hard.append(f"{sura}:{aya} empty")
     keys = sorted(rows)
@@ -316,6 +364,9 @@ def check_edition(rows, arabic, script):
             if has[a] and not has[b] and got[b] and not got[a]:
                 add(f"Arabic names {a.capitalize()}, the translation only {b.capitalize()}", key)
     coverage = f"{found} of {named} ayahs that name Ismail"
+    shifted = alignment_findings(rows, arabic)
+    if shifted:
+        soft["numbering looks shifted against the Arabic (lengths)"] = shifted
     return hard, soft, coverage
 
 
@@ -362,6 +413,114 @@ def cmd_check(args):
     print(f"report: {OUT / 'report.md'}")
     if failed:
         raise SystemExit(1)
+
+
+# -- verify: any source ----------------------------------------------------------------------------------------------------
+
+TANZIL = "https://tanzil.net/trans/?transID={id}&type=txt-2"
+
+# Editions whose numbering differs from the standard one (basmala of Al-Fatiha = 1:1). The same table as AyahRemap in
+# TranslationCatalog.kt: standard ayah -> the source ayahs shown there (joined with a space). The standard ayahs that are not
+# listed have no text (ALLOWED_EMPTY): Kalam Sharif does not count the basmala as an ayah (owner decision 2026-12-06).
+REMAPS = {
+    "tz:ru.kalam": {1: {2: [1], 3: [2], 4: [3], 5: [4], 6: [5], 7: [6, 7]}},
+}
+ALLOWED_EMPTY = {"tz:ru.kalam": {(1, 1)}}
+
+
+def fetch_tanzil(remote):
+    """Source rows (sura, aya) -> text of a tanzil.net edition, exactly as the file has them."""
+    raw = get_text(TANZIL.format(id=remote))
+    rows = {}
+    for line in raw.split("\n"):
+        line = line.rstrip("\r")
+        if not line.strip() or line.startswith("#"):
+            continue
+        sura, aya, text = line.split("|", 2)
+        rows[(int(sura), int(aya))] = text
+    return rows, raw
+
+
+def parse_tsv_bytes(raw):
+    rows = {}
+    for line in raw.decode("utf-8").split("\n"):
+        if line:
+            parts = line.split("\t")
+            rows[(int(parts[0]), int(parts[1]))] = unescape(parts[2])
+    return rows
+
+
+def fetch_source_rows(key):
+    if key.startswith("tz:"):
+        return fetch_tanzil(key[3:])[0]
+    return parse_tsv_bytes(fetch_edition(key))
+
+
+def apply_remap(key, rows):
+    """The rows of the source under the standard numbering; a surah without a mapping is taken as it is."""
+    remap = REMAPS.get(key)
+    if not remap:
+        return dict(rows)
+    out = {k: v for k, v in rows.items() if k[0] not in remap}
+    for sura, table in remap.items():
+        for aya in range(1, AYAHS[sura - 1] + 1):
+            parts = [rows[(sura, a)] for a in table.get(aya, [])]
+            out[(sura, aya)] = " ".join(parts)
+    return out
+
+
+def source_rows_ok(key, rows):
+    """Structure of the source file itself, before any mapping: how many lines, which surahs differ in length."""
+    notes = []
+    if len(rows) != AYAH_COUNT:
+        notes.append(f"source has {len(rows)} lines, expected {AYAH_COUNT}")
+    for sura, count in enumerate(AYAHS, start=1):
+        have = sum(1 for (s, _a) in rows if s == sura)
+        if have != count:
+            notes.append(f"surah {sura}: {have} lines in the source, standard {count}")
+    return notes
+
+
+def cmd_verify(args):
+    arabic = arabic_ayahs()
+    out_dir = Path(args.dir)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    worst = 0
+    for key in args.keys:
+        source = fetch_source_rows(key)
+        tsv = "".join(f"{s_}\t{a}\t{TsvEscape(t)}\t\n" for (s_, a), t in sorted(source.items()))
+        (out_dir / (key.replace(":", "_") + ".tsv")).write_text(tsv, "utf-8")
+        rows = apply_remap(key, source)
+        allowed = ALLOWED_EMPTY.get(key, set())
+        script = args.script
+        check_rows = {k: v for k, v in rows.items() if k not in allowed}
+        hard, soft, coverage = check_edition(check_rows, arabic, script, allowed_missing=allowed)
+        notes = source_rows_ok(key, source)
+        # Names are checked on the mapped text, which is what the person sees under that Arabic ayah.
+        print(f"== {key} ({script}) ==")
+        print(f"source: {len(source)} lines" + (f"; mapped {sum(1 for v in rows.values() if v.strip())} of {AYAH_COUNT} ayahs have text" if key in REMAPS else ""))
+        for n in notes:
+            print(f"  source note: {n}")
+        for h in hard[:20]:
+            print(f"  HARD: {h}")
+        print(f"  Ismail/Israil: name found in {coverage}")
+        if not soft:
+            print("  no other findings")
+        for kind, where in soft.items():
+            print(f"  {kind}: {len(where)} - " + ", ".join(where[:15]) + (f" ... (+{len(where) - 15})" if len(where) > 15 else ""))
+        if args.bundle and key.startswith("tz:"):
+            _, raw = fetch_tanzil(key[3:])
+            lines = [f"{s}\t{a}\t{TsvEscape(t)}\t" for (s, a), t in sorted(source.items())]
+            data = gzip.compress(("\n".join(lines) + "\n").encode("utf-8"), compresslevel=9, mtime=0)
+            Path(args.bundle).write_bytes(data)
+            print(f"  bundle: {args.bundle} {len(data)} bytes sha256 {hashlib.sha256(data).hexdigest()}")
+        worst |= bool(hard)
+    if worst:
+        raise SystemExit(1)
+
+
+def TsvEscape(field):
+    return field.replace("\\", "\\\\").replace("\n", "\\n").replace("\t", "\\t").replace("\r", "\\r")
 
 
 # -- catalog -------------------------------------------------------------------------------------------------------------
@@ -486,12 +645,17 @@ def main():
     fetch.add_argument("--refresh", action="store_true")
     sub.add_parser("check")
     sub.add_parser("catalog")
+    verify = sub.add_parser("verify")
+    verify.add_argument("keys", nargs="+", help="qe:id, qc:id, tz:id (tanzil.net) or an alquran.cloud id")
+    verify.add_argument("--dir", required=True, help="where the downloaded text goes (outside the repository)")
+    verify.add_argument("--script", required=True, choices=sorted(SCRIPTS), help="script of the edition")
+    verify.add_argument("--bundle", help="tz: only: also write the source as a bundled .tsvgz to this path")
     publish = sub.add_parser("publish")
     publish.add_argument("--repo", required=True, help="owner/name of the GitHub repository whose release is the mirror")
     publish.add_argument("--all", action="store_true", help="also the editions still waiting for approval")
     publish.add_argument("--yes", action="store_true", help="really publish (without it: a dry run)")
     args = parser.parse_args()
-    {"fetch": cmd_fetch, "check": cmd_check, "catalog": cmd_catalog, "publish": cmd_publish}[args.command](args)
+    {"fetch": cmd_fetch, "check": cmd_check, "catalog": cmd_catalog, "verify": cmd_verify, "publish": cmd_publish}[args.command](args)
 
 
 if __name__ == "__main__":

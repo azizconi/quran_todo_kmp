@@ -18,6 +18,12 @@ enum class TranslationOrigin {
      * requests. Its terms: the text is shown unchanged, the source (QuranEnc.com) and the version are named, the latest version is used.
      */
     QURAN_ENC,
+
+    /**
+     * `tanzil.net/trans`: plain text files (`sura|aya|text`), no API for one ayah or one surah. An edition that only Tanzil has
+     * (`ru.kalam`, not on alquran.cloud) ships inside the app ([TranslationCatalog.bundledKeys]); the network is never asked for it.
+     */
+    TANZIL,
 }
 
 /** A translation of the meanings of the Quran, or a tafsir (an explanation of the ayah). */
@@ -68,6 +74,8 @@ class TranslationEdition(
      * known, so a stored key still resolves, but it is never offered.
      */
     val approved: Boolean = true,
+    /** A declared difference in the numbering of one surah of the source (the text is not edited, only the place it is shown under). */
+    val ayahRemap: AyahRemap? = null,
 ) {
     /**
      * The text is in a script other than the one of the interface language: the sheet says "Cyrillic" next to it. Only for an
@@ -101,7 +109,8 @@ class TranslationEdition(
  * Two kinds of "default": the legacy default of a language is the edition the app used before translations were bundled (its key is
  * the code of the language, see [TranslationEdition.isLegacyDefault]); [defaultFor] is the edition a new install shows, one that
  * ships inside the app (`qc:84` Taqi Usmani, `ru.muntahab` Al-Muntakhab, QuranEnc `turkish_shahin`, `tajik_arifi`, `uzbek_sadiq`).
- * Since 2026-12-01 these five are also the ONLY editions the five interface languages offer (see [TranslationCatalog.retiredKeys]).
+ * From 2026-12-01 to 2026-12-06 these five were also the ONLY editions the five interface languages offered; since 2026-12-06 the
+ * second editions that passed the checks are offered after the default (see [TranslationCatalog.retiredKeys]).
  */
 object TranslationCatalog {
     private fun l(en: String, ru: String = en, tg: String = ru, uz: String = en, tr: String = en) = LocalizedText(en, ru, tg, uz, tr)
@@ -146,6 +155,15 @@ object TranslationCatalog {
         aq(
             "ru.kuliev", AppLanguage.RU, l("Kuliev", "Кулиев", "Қулиев", "Quliyev", "Kuliyev"),
             l("Elmir Kuliev", "Эльмир Кулиев", "Элмир Қулиев", "Elmir Quliyev", "Elmir Kuliyev"), 440, default = true,
+        ),
+        TranslationEdition(
+            "ru.kalam", TextLanguage.of(AppLanguage.RU), TranslationOrigin.TANZIL, "ru.kalam",
+            l("Kalam Sharif", "Калям Шариф", "Калам Шариф", "Kalam Sharif", "Kalâm Şerif"),
+            l(
+                "Spiritual Administration of Muslims of Tatarstan", "ДУМ Республики Татарстан", "Идораи рӯҳонии мусулмононии Тотористон",
+                "Tatariston musulmonlari diniy idorasi", "Tataristan Müslümanları Dinî İdaresi",
+            ),
+            TranslationScript.CYRILLIC, 449, ayahRemap = AyahRemap.KALAM_FATIHA,
         ),
         aq(
             "ru.abuadel", AppLanguage.RU, l("Abu Adel", "Абу Адель", "Абу Адел", "Abu Adel", "Ebu Adel"),
@@ -338,8 +356,29 @@ object TranslationCatalog {
         ),
     )
 
+    private fun language(code: String) = TextLanguage.byCode(code) ?: error("unknown text language $code")
+
+    /**
+     * Second editions of the languages of the generated list (waves A and B), after the edition of that list so that the first one of a
+     * language stays the first (docs/redesign/TRANSLATION_PICKER_PLAN.md; checks in docs/redesign/TRANSLATION_QUALITY.md).
+     */
+    private val secondEditions = listOf(
+        TranslationEdition(
+            "qe:french_rashid", language("fr"), TranslationOrigin.QURAN_ENC, "french_rashid",
+            l("Rachid Maach", "Рашид Маач", "Рашид Маач", "Rashid Maach", "Raşid Maâş"),
+            l("Rachid Maach", "Рашид Маач", "Рашид Маач", "Rashid Maach", "Raşid Maâş"),
+            TranslationScript.LATIN, 393, "1.0.3",
+        ),
+        TranslationEdition(
+            "de.zaidan", language("de"), TranslationOrigin.ALQURAN_CLOUD, "de.zaidan",
+            l("Amir Zaidan", "Амир Зайдан", "Амир Зайдон", "Amir Zaydan", "Amir Zeydan"),
+            l("Amir Zaidan (At-Tafsir)", "Амир Зайдан (ат-Тафсир)", "Амир Зайдон (ат-Тафсир)", "Amir Zaydan (at-Tafsir)", "Amir Zeydan (et-Tefsir)"),
+            TranslationScript.LATIN, 396,
+        ),
+    )
+
     /** Every edition, by language of the text in the order of the pickers. */
-    val all: List<TranslationEdition> = russian + turkish + tajik + uzbek + english + GeneratedEditions.all
+    val all: List<TranslationEdition> = russian + turkish + tajik + uzbek + english + GeneratedEditions.all + secondEditions
 
     private val byKey: Map<String, TranslationEdition> = all.associateBy { it.key }
 
@@ -348,8 +387,9 @@ object TranslationCatalog {
     /** The editions of one language of the text, the popular ones first. */
     fun editionsOf(language: AppLanguage): List<TranslationEdition> = editionsIn(TextLanguage.of(language))
 
-    /** The editions written in [language], the popular ones first. */
-    fun editionsIn(language: TextLanguage): List<TranslationEdition> = offered().filter { it.language == language }
+    /** The editions written in [language]: the default of the language first (the one inside the app), then in the order of [all]. */
+    fun editionsIn(language: TextLanguage): List<TranslationEdition> =
+        offered().filter { it.language == language }.sortedByDescending { it.isDefault }
 
     /** The text languages that have at least one edition on offer: the five of the interface first, then the others. */
     fun textLanguages(): List<TextLanguage> {
@@ -366,8 +406,14 @@ object TranslationCatalog {
         AppLanguage.UZ to "qe:uzbek_sadiq",
     )
 
-    /** Every edition that ships inside the app (the keys of the manifest `files/translations/index.json`). */
-    val bundledKeys: Set<String> = bundledDefaults.values.toSet()
+    /** The five editions a new install shows (one per language of the interface); each of them also ships inside the app. */
+    val defaultKeys: Set<String> = bundledDefaults.values.toSet()
+
+    /**
+     * Every edition that ships inside the app (the keys of the manifest `files/translations/index.json`): the five defaults and
+     * `ru.kalam`, which only Tanzil has and so cannot be fetched at run time (a plain file on tanzil.net, no API).
+     */
+    val bundledKeys: Set<String> = defaultKeys + "ru.kalam"
 
     /** The edition a language of the interface shows until a choice is made (a new install): the one bundled with the app. */
     fun defaultFor(language: AppLanguage): TranslationEdition = byKey.getValue(bundledDefaults.getValue(language))
@@ -395,6 +441,10 @@ object TranslationCatalog {
      * 2026-12-01 (owner): one edition per interface language, none with a Salafi reading of the attributes of Allah. Every other
      * edition of ru/en/tr/tg/uz is retired; the legacy keys `ru`, `en`, `tr`, `uz` (Kuliev, Saheeh of Tanzil, Elmalili, Sodiq of
      * quran.com) are among them. The kept ones: `ru.muntahab`, `qc:84`, `qe:turkish_shahin`, `qe:tajik_arifi`, `qe:uzbek_sadiq`.
+     *
+     * 2026-12-06 (owner plan, docs/redesign/TRANSLATION_PICKER_PLAN.md): second editions come back after the four gates of AGENTS.md
+     * (docs/redesign/TRANSLATION_QUALITY.md, TRANSLATION_AI_REVIEW_2026-12-06.md): `qc:85` Abdel Haleem, `en.yusufali` Yusuf Ali,
+     * `tr` (the key of Elmalili, Tanzil `tr.yazir`) and `qe:uzbek_mansour` are taken off this list. The defaults do not change.
      */
     val retiredKeys: Set<String> = setOf(
         "tg", "tr.diyanet", "tr.ozturk", "ru.porokhova", "ru.krachkovsky", "ru.sablukov",
@@ -402,13 +452,13 @@ object TranslationCatalog {
         // Russian
         "qe:russian_rwwad", "ru", "ru.abuadel", "ru.osmanov",
         // English
-        "qe:english_saheeh", "en", "en.hilali", "qc:85", "en.yusufali", "en.pickthall", "en.itani", "en.asad",
+        "qe:english_saheeh", "en", "en.hilali", "en.pickthall", "en.itani", "en.asad",
         // Turkish
-        "tr", "tr.vakfi", "tr.ates", "tr.bulac", "tr.golpinarli", "tr.yildirim", "tr.yuksel", "qc:210", "qc:124", "qe:turkish_shaban",
+        "tr.vakfi", "tr.ates", "tr.bulac", "tr.golpinarli", "tr.yildirim", "tr.yuksel", "qc:210", "qc:124", "qe:turkish_shaban",
         // Tajik
         "qc:139",
         // Uzbek
-        "uz", "qe:uzbek_mansour",
+        "uz",
     )
 
     fun isRetired(edition: TranslationEdition): Boolean = edition.key in retiredKeys

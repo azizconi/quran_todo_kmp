@@ -80,11 +80,14 @@ class AyahPreviewSource(
 /** The one-ayah requests of the three sources ([AyahPreviewSource.remote]); only the translation of one ayah is asked for. */
 class AyahPreviewRemote(private val client: HttpClient) {
     suspend fun fetch(edition: TranslationEdition, surah: Int, ayah: Int): String? {
+        // Tanzil has no request for one ayah: its editions are read from the file inside the app ([local] of the source).
+        if (edition.origin == TranslationOrigin.TANZIL) return null
         val response = when (edition.origin) {
             TranslationOrigin.QURAN_ENC -> client.get(Constants.QURAN_ENC_API_BASE_URL + "translation/aya/${edition.remoteId}/$surah/$ayah")
             TranslationOrigin.ALQURAN_CLOUD -> client.get(Constants.QURAN_API_BASE_URL + "ayah/$surah:$ayah/${edition.remoteId}")
             TranslationOrigin.QURAN_COM ->
                 client.get(Constants.QURAN_COM_API_BASE_URL + "quran/translations/${edition.remoteId}?verse_key=$surah:$ayah")
+            TranslationOrigin.TANZIL -> return null
         }
         if (!response.status.isSuccess()) return null
         val body: String = response.body()
@@ -92,6 +95,7 @@ class AyahPreviewRemote(private val client: HttpClient) {
             TranslationOrigin.QURAN_ENC -> AyahPreviewSource.parseQuranEnc(body)
             TranslationOrigin.ALQURAN_CLOUD -> AyahPreviewSource.parseAlquranCloud(body)
             TranslationOrigin.QURAN_COM -> AyahPreviewSource.parseQuranCom(body)
+            TranslationOrigin.TANZIL -> null
         }
     }
 }
