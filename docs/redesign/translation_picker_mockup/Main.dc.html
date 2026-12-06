@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Перевод смыслов</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri+Quran&amp;family=Inter:wght@400;500;600;700&amp;family=Noto+Serif:wght@600&amp;display=swap">
+<style>
+body{margin:0;font-family:Inter,-apple-system,"SF Pro Text",system-ui,sans-serif}
+a{color:#0E6B52}a:hover{color:#08392C}
+.qh-chips{scrollbar-width:none}.qh-chips::-webkit-scrollbar{display:none}
+.qh-btn{border:0;font:inherit;cursor:pointer;text-align:left}
+.qh-btn:focus-visible{outline:2px solid #58CDA2;outline-offset:2px}
+@keyframes qhLoad{from{width:6%}to{width:100%}}
+.qh-bar{animation:qhLoad 1.4s cubic-bezier(.3,.7,.3,1) forwards}
+@keyframes qhFade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.qh-fade{animation:qhFade .35s ease-out}
+@media (prefers-reduced-motion: reduce){.qh-fade{animation:none}.qh-bar{animation-duration:.01s}}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: {{c.scrim}}; font-family: Inter, -apple-system, system-ui, sans-serif;">
+  <div style="position: absolute; top: 0; left: 0; right: 0; height: 60px; padding: 18px 24px 0; box-sizing: border-box; color: {{c.scrimInk}}; font-size: 15px; font-weight: 600; display: flex; justify-content: space-between;">
+    <span>Аль-Фатиха</span><span>Аа</span>
+  </div>
+  <div style="position: absolute; top: 50px; left: 0; right: 0; bottom: 0; background: {{c.bg}}; border-radius: 28px 28px 0 0; display: flex; flex-direction: column; box-shadow: 0 -8px 30px rgba(0,0,0,.18);">
+    <div style="width: 36px; height: 5px; border-radius: 3px; background: {{c.grabber}}; margin: 8px auto 0;"></div>
+    <div style="display: flex; align-items: center; justify-content: space-between; padding: 10px 20px 12px;">
+      <h1 style="margin: 0; font-size: 22px; font-weight: 700; letter-spacing: -0.2px; color: {{c.ink}};">Перевод смыслов</h1>
+      <button class="qh-btn" aria-label="Закрыть" style="width: 32px; height: 32px; border-radius: 16px; background: {{c.muted}}; display: flex; align-items: center; justify-content: center; padding: 0;">
+        <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M1.5 1.5l9 9M10.5 1.5l-9 9" stroke="{{c.ink2}}" stroke-width="1.8" stroke-linecap="round" fill="none"></path></svg>
+      </button>
+    </div>
+
+    <div style="margin: 0 16px; background: {{c.surface}}; border: 1px solid {{c.hair}}; border-radius: 22px; padding: 16px 18px 18px; display: flex; flex-direction: column; gap: 10px;">
+      <div style="display: flex; justify-content: space-between; align-items: center;">
+        <span style="font-size: 12px; font-weight: 600; color: {{c.ink3}}; letter-spacing: .3px;">Аль-Фатиха · 5</span>
+        <span style="font-size: 12px; font-weight: 600; color: {{c.primary}}; background: {{c.primaryBox}}; padding: 3px 9px; border-radius: 10px;">{{cur.title}}</span>
+      </div>
+      <div dir="rtl" style="font-family: 'Amiri Quran', serif; font-size: 30px; line-height: 1.75; color: {{c.ink}}; text-align: right;">إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ</div>
+      <div style="height: 1px; background: {{c.hair}};"></div>
+      <sc-for list="{{previews}}" as="p" hint-placeholder-count="1">
+        <p class="qh-fade" style="margin: 0; font-size: 17px; line-height: 1.5; color: {{c.ink}}; min-height: 52px;">{{p.text}}</p>
+      </sc-for>
+    </div>
+
+    <div class="qh-chips" style="display: flex; gap: 8px; overflow-x: auto; padding: 16px 16px 4px;">
+      <sc-for list="{{langs}}" as="l" hint-placeholder-count="5">
+        <button class="qh-btn" onClick="{{l.pick}}" style="{{l.style}}">{{l.name}}</button>
+      </sc-for>
+      <button class="qh-btn" style="flex: none; height: 36px; padding: 0 14px; border-radius: 18px; background: transparent; border: 1px solid {{c.hair}}; color: {{c.ink}}; font-size: 15px; font-weight: 500; display: flex; align-items: center; gap: 6px;">
+        <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5" stroke="{{c.ink2}}" stroke-width="1.4" fill="none"></circle><path d="M1.5 8h13M8 1.5c2 2 2.6 4.2 2.6 6.5S10 12.5 8 14.5M8 1.5C6 3.5 5.4 5.7 5.4 8S6 12.5 8 14.5" stroke="{{c.ink2}}" stroke-width="1.4" fill="none"></path></svg>
+        Все языки · 24
+      </button>
+    </div>
+
+    <div style="padding: 14px 20px 8px; font-size: 13px; font-weight: 600; color: {{c.ink2}};">{{countLabel}}</div>
+
+    <div style="display: flex; flex-direction: column; gap: 10px; padding: 0 16px;">
+      <sc-for list="{{eds}}" as="e" hint-placeholder-count="3">
+        <div style="{{e.cardStyle}}">
+          <button class="qh-btn" onClick="{{e.pick}}" aria-label="{{e.title}}" style="flex: 1; min-width: 0; display: flex; gap: 14px; align-items: center; background: transparent; padding: 12px 0 12px 12px;">
+            <div style="position: relative; flex: none; width: 44px; height: 58px; border-radius: 4px 8px 8px 4px; background: {{e.color}}; display: flex; align-items: flex-start; justify-content: center; box-shadow: inset 3px 0 0 rgba(0,0,0,.18);">
+              <span style="font-family: 'Noto Serif', Georgia, serif; font-size: 19px; font-weight: 600; color: #FFF7E6; margin-top: 7px;">{{e.initial}}</span>
+              <svg width="20" height="22" viewBox="0 0 20 22" aria-hidden="true" style="position: absolute; bottom: 6px; left: 12px;"><path d="M3 21V11C3 6.5 6.5 3.2 10 1.5c3.5 1.7 7 5 7 9.5v10" stroke="rgba(255,236,196,.75)" stroke-width="1.3" fill="none"></path></svg>
+              <sc-if value="{{e.selected}}" hint-placeholder-val="{{ false }}">
+                <div style="position: absolute; top: -6px; right: -7px; width: 20px; height: 20px; border-radius: 10px; background: {{c.primary}}; border: 2px solid {{c.surface}}; display: flex; align-items: center; justify-content: center;">
+                  <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M1.8 5.2l2.1 2.1 4.3-4.6" stroke="{{c.onPrimary}}" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+                </div>
+              </sc-if>
+            </div>
+            <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px;">
+              <span style="font-size: 16px; font-weight: 600; color: {{c.ink}};">{{e.title}}</span>
+              <span style="font-size: 13px; color: {{c.ink2}}; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">{{e.author}}</span>
+              <div style="display: flex; gap: 8px; align-items: center; margin-top: 4px; flex-wrap: wrap;">
+                <span style="font-size: 12px; font-weight: 500; color: {{c.ink2}}; background: {{c.muted}}; padding: 2px 8px; border-radius: 8px;">{{e.tag}}</span>
+                <sc-if value="{{e.isLoading}}" hint-placeholder-val="{{ false }}">
+                  <span style="display: flex; align-items: center; gap: 6px; font-size: 12px; color: {{c.primary}}; font-weight: 500;">
+                    <span style="width: 54px; height: 4px; border-radius: 2px; background: {{c.primaryBox}}; overflow: hidden; display: block;"><span class="qh-bar" style="display: block; height: 4px; background: {{c.primary}}; border-radius: 2px;"></span></span>
+                    Загружаем
+                  </span>
+                </sc-if>
+                <sc-if value="{{e.isStored}}" hint-placeholder-val="{{ true }}">
+                  <span style="display: flex; align-items: center; gap: 4px; font-size: 12px; color: {{c.learned}}; font-weight: 500;">
+                    <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 6.3l2.5 2.5L10 3.2" stroke="{{c.learned}}" stroke-width="1.7" fill="none" stroke-linecap="round"></path></svg>
+                    {{e.storedLabel}}
+                  </span>
+                </sc-if>
+                <sc-if value="{{e.isRemote}}" hint-placeholder-val="{{ false }}">
+                  <span style="display: flex; align-items: center; gap: 4px; font-size: 12px; color: {{c.ink3}};">
+                    <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1.5v6.5M3.2 5.5L6 8.3l2.8-2.8M2 10.5h8" stroke="{{c.ink3}}" stroke-width="1.4" fill="none" stroke-linecap="round"></path></svg>
+                    {{e.size}}
+                  </span>
+                </sc-if>
+              </div>
+            </div>
+          </button>
+          <a href="Detail.dc.html" aria-label="Подробнее о переводе" style="flex: none; width: 44px; align-self: stretch; display: flex; align-items: center; justify-content: center; text-decoration: none;">
+            <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="9.3" stroke="{{c.ink3}}" stroke-width="1.4" fill="none"></circle><path d="M11 10v5.2" stroke="{{c.ink3}}" stroke-width="1.6" stroke-linecap="round"></path><circle cx="11" cy="7" r="1" fill="{{c.ink3}}"></circle></svg>
+          </a>
+        </div>
+      </sc-for>
+    </div>
+
+    <div style="margin-top: auto; padding: 12px 16px 34px; background: {{c.bg}};">
+      <button class="qh-btn" style="width: 100%; height: 50px; border-radius: 14px; background: {{c.primary}}; color: {{c.onPrimary}}; font-size: 17px; font-weight: 600; text-align: center;">Готово</button>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { lang: 'en', sel: { ru: 'muntahab', en: 'usmani', tr: 'shahin', tg: 'arifi', uz: 'sodiq' }, loading: null, got: {} };
+  }
+  data() {
+    return {
+      ru: { name: 'Русский', eds: [
+        { id: 'muntahab', title: 'Аль-Мунтахаб', author: 'Аль-Азхар, Египет', tag: 'С пояснениями', inApp: true, color: '#0E6B52', initial: 'М', text: 'Тебе одному мы поклоняемся и лишь к Тебе о помощи взываем:' }
+      ] },
+      en: { name: 'English', eds: [
+        { id: 'usmani', title: 'Taqi Usmani', author: 'Муфтий Таки Усмани, Карачи', tag: 'С пояснениями', inApp: true, color: '#0E6B52', initial: 'U', text: 'You alone do we worship, and from You alone do we seek help.' },
+        { id: 'haleem', title: 'Abdel Haleem', author: 'Оксфорд, 2004', tag: 'Простой язык', inApp: false, size: '≈ 1 МБ', color: '#26496E', initial: 'H', text: 'It is You we worship; it is You we ask for help.' },
+        { id: 'yusufali', title: 'Yusuf Ali', author: 'Абдулла Юсуф Али, 1934', tag: 'Старый слог', inApp: false, size: '≈ 1 МБ', color: '#8A3B2E', initial: 'Y', text: 'Thee do we worship, and Thine aid we seek.' }
+      ] },
+      tr: { name: 'Türkçe', eds: [
+        { id: 'shahin', title: 'Diyanet Vakfı', author: 'Али Озек и др., Турция', tag: 'С пояснениями', inApp: true, color: '#0E6B52', initial: 'D', text: '(Rabbimiz!) Ancak sana ibadet (kulluk) eder ve ancak senden yardım isteriz.' },
+        { id: 'yazir', title: 'Elmalılı', author: 'Элмалылы Хамди Языр', tag: 'Классика', inApp: false, size: '≈ 1 МБ', color: '#26496E', initial: 'E', text: 'Ancak sana ederiz kulluğu, ibadeti ve ancak senden dileriz yardımı, inayeti. (Ya Rab!).' }
+      ] },
+      tg: { name: 'Тоҷикӣ', eds: [
+        { id: 'arifi', title: 'Орифӣ', author: 'QuranEnc', tag: 'Ближе к тексту', inApp: true, color: '#0E6B52', initial: 'О', text: '[Парвардигоро] Танҳо Туро мепарастем ва танҳо аз Ту ёрӣ меҷӯем.' }
+      ] },
+      uz: { name: 'Oʻzbek', eds: [
+        { id: 'sodiq', title: 'Муҳаммад Содиқ', author: 'Муфтий, Ташкент', tag: 'С пояснениями', inApp: true, color: '#0E6B52', initial: 'С', text: 'Фақат Сенгагина ибодат қиламиз ва фақат Сендангина ёрдам сўраймиз.' },
+        { id: 'mansour', title: 'Алоуддин Мансур', author: 'Первый узбекский перевод, 1992', tag: 'Ближе к тексту', inApp: false, size: '≈ 1 МБ', color: '#26496E', initial: 'А', text: 'Сенгагина ибодат қиламиз ва Сендангина мадад сўраймиз.' }
+      ] }
+    };
+  }
+  colors(dark) {
+    return dark ? {
+      scrim: '#050807', scrimInk: 'rgba(236,242,238,.35)', bg: '#0D1311', surface: '#141C19', muted: '#1A2420', hair: '#27322D', grabber: '#3A4641',
+      ink: '#ECF2EE', ink2: '#A7B3AC', ink3: '#8A968F', primary: '#58CDA2', onPrimary: '#003324', primaryBox: '#10392C', learned: '#58CDA2', chipInk: '#0D1311'
+    } : {
+      scrim: '#5F6763', scrimInk: 'rgba(255,255,255,.55)', bg: '#FAF7F1', surface: '#FFFFFF', muted: '#F0EBE1', hair: '#E6E0D4', grabber: '#D5CFC3',
+      ink: '#16201C', ink2: '#4E5A55', ink3: '#636D68', primary: '#0E6B52', onPrimary: '#FFFFFF', primaryBox: '#E6F1EC', learned: '#0E6B52', chipInk: '#FFFFFF'
+    };
+  }
+  pickEd(lang, e) {
+    const sel = Object.assign({}, this.state.sel, { [lang]: e.id });
+    if (!e.inApp && !this.state.got[e.id]) {
+      this.setState({ sel, loading: e.id });
+      clearTimeout(this.timer);
+      this.timer = setTimeout(() => {
+        this.setState({ loading: null, got: Object.assign({}, this.state.got, { [e.id]: true }) });
+      }, 1500);
+    } else {
+      this.setState({ sel });
+    }
+  }
+  componentWillUnmount() { clearTimeout(this.timer); }
+  renderVals() {
+    const dark = this.props.dark ?? false;
+    const c = this.colors(dark);
+    const all = this.data();
+    const lang = this.state.lang;
+    const group = all[lang];
+    const selId = this.state.sel[lang];
+    const eds = group.eds.map((e) => {
+      const selected = e.id === selId;
+      const isLoading = this.state.loading === e.id;
+      const isStored = !isLoading && (e.inApp || !!this.state.got[e.id]);
+      return Object.assign({}, e, {
+        selected, isLoading, isStored, isRemote: !isLoading && !isStored,
+        storedLabel: e.inApp ? 'В приложении' : 'Скачано',
+        cardStyle: 'display:flex;align-items:stretch;border-radius:18px;background:' + (selected ? c.primaryBox : c.surface) +
+          ';border:' + (selected ? '2px solid ' + c.primary : '1px solid ' + c.hair) + ';margin:' + (selected ? '0' : '1px') + ';transition:background .2s,border-color .2s',
+        pick: () => this.pickEd(lang, e)
+      });
+    });
+    const cur = eds.find((e) => e.selected) || eds[0];
+    const langs = Object.keys(all).map((k) => {
+      const on = k === lang;
+      return {
+        name: all[k].name,
+        style: 'flex:none;height:36px;padding:0 16px;border-radius:18px;font-size:15px;font-weight:' + (on ? '600' : '500') + ';background:' +
+          (on ? c.ink : c.surface) + ';color:' + (on ? c.chipInk : c.ink) + ';border:1px solid ' + (on ? c.ink : c.hair),
+        pick: () => this.setState({ lang: k })
+      };
+    });
+    const n = eds.length;
+    const countLabel = n === 1 ? '1 издание' : (n < 5 ? n + ' издания' : n + ' изданий');
+    return { c, eds, cur, langs, countLabel, previews: [{ text: cur.text, key: cur.id }] };
+  }
+}
+</script>
+</body>
+</html>

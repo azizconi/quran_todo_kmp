@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Язык перевода</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Noto+Sans+Ethiopic:wght@600&amp;family=Noto+Sans+Tamil:wght@600&amp;family=Noto+Naskh+Arabic:wght@600&amp;display=swap">
+<style>
+body{margin:0;font-family:Inter,-apple-system,system-ui,sans-serif}
+a{color:#0E6B52}a:hover{color:#08392C}
+.qh-btn{border:0;font:inherit;cursor:pointer;text-align:left}
+.qh-btn:focus-visible{outline:2px solid #0E6B52;outline-offset:2px}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #5F6763; font-family: Inter, -apple-system, system-ui, sans-serif;">
+  <div style="position: absolute; top: 50px; left: 0; right: 0; bottom: 0; background: #FAF7F1; border-radius: 28px 28px 0 0; display: flex; flex-direction: column;">
+    <div style="width: 36px; height: 5px; border-radius: 3px; background: #D5CFC3; margin: 8px auto 0;"></div>
+    <div style="display: flex; align-items: center; gap: 6px; padding: 10px 16px 12px 8px;">
+      <a href="Main.dc.html" aria-label="Назад" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center;">
+        <svg width="11" height="18" viewBox="0 0 11 18" aria-hidden="true"><path d="M9 1.5L2 9l7 7.5" stroke="#16201C" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+      </a>
+      <h1 style="margin: 0; font-size: 22px; font-weight: 700; color: #16201C;">Язык перевода</h1>
+    </div>
+    <label for="lang-search" style="margin: 0 16px; height: 44px; border-radius: 12px; background: #F0EBE1; display: flex; align-items: center; gap: 8px; padding: 0 12px;">
+      <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="5.3" stroke="#636D68" stroke-width="1.6" fill="none"></circle><path d="M11 11l3.5 3.5" stroke="#636D68" stroke-width="1.6" stroke-linecap="round"></path></svg>
+      <input id="lang-search" placeholder="Найти язык" style="border: 0; background: transparent; font: inherit; font-size: 16px; color: #16201C; flex: 1; outline: none;">
+    </label>
+
+    <div style="padding: 18px 20px 8px; font-size: 13px; font-weight: 600; color: #4E5A55;">Для вас</div>
+    <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding: 0 16px;">
+      <sc-for list="{{mine}}" as="l" hint-placeholder-count="4">
+        <button class="qh-btn" style="{{l.style}}">
+          <span style="font-size: 17px; font-weight: 600; color: #16201C;">{{l.native}}</span>
+          <span style="font-size: 12px; color: #4E5A55;">{{l.count}}</span>
+        </button>
+      </sc-for>
+    </div>
+
+    <div style="padding: 20px 20px 8px; font-size: 13px; font-weight: 600; color: #4E5A55;">Все языки</div>
+    <div style="margin: 0 16px; background: #FFFFFF; border: 1px solid #E6E0D4; border-radius: 18px; overflow: hidden;">
+      <sc-for list="{{others}}" as="l" hint-placeholder-count="8">
+        <button class="qh-btn" style="width: 100%; min-height: 48px; display: flex; align-items: center; gap: 12px; padding: 0 16px; background: transparent; border-bottom: 1px solid #EFEAE0;">
+          <span style="flex: 1; display: flex; flex-direction: column;">
+            <span style="font-size: 16px; font-weight: 500; color: #16201C; font-family: Inter, 'Noto Sans Ethiopic', 'Noto Sans Tamil', 'Noto Naskh Arabic', system-ui, sans-serif;">{{l.native}}</span>
+          </span>
+          <span style="font-size: 13px; color: #636D68;">{{l.local}}</span>
+          <svg width="7" height="12" viewBox="0 0 7 12" aria-hidden="true"><path d="M1 1l5 5-5 5" stroke="#9AA39E" stroke-width="1.6" fill="none" stroke-linecap="round"></path></svg>
+        </button>
+      </sc-for>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const tile = (on) => 'display:flex;flex-direction:column;gap:2px;padding:12px 14px;border-radius:16px;min-height:64px;justify-content:center;' +
+      (on ? 'background:#E6F1EC;border:2px solid #0E6B52;' : 'background:#FFFFFF;border:1px solid #E6E0D4;margin:1px;');
+    const mine = [
+      { native: 'Русский', count: '1 издание' },
+      { native: 'English', count: '3 издания · выбран', on: true },
+      { native: 'Türkçe', count: '2 издания' },
+      { native: 'Тоҷикӣ', count: '1 издание' },
+      { native: 'Oʻzbek', count: '2 издания' },
+      { native: 'Deutsch', count: '2 издания' }
+    ].map((l) => Object.assign({}, l, { style: tile(l.on) }));
+    const others = [
+      { native: 'Français', local: 'Французский' },
+      { native: 'Bahasa Melayu', local: 'Малайский' },
+      { native: 'Bosanski', local: 'Боснийский' },
+      { native: 'Kiswahili', local: 'Суахили' },
+      { native: 'Português', local: 'Португальский' },
+      { native: 'Українська', local: 'Украинский' },
+      { native: '中文', local: 'Китайский' },
+      { native: 'دری', local: 'Дари' },
+      { native: 'አማርኛ', local: 'Амхарский' },
+      { native: 'தமிழ்', local: 'Тамильский' }
+    ];
+    return { mine, others };
+  }
+}
+</script>
+</body>
+</html>
