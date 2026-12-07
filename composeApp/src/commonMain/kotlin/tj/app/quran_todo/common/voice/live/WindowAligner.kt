@@ -13,7 +13,7 @@ import tj.app.quran_todo.common.voice.WordVerdict
  * The log-probabilities are passed in from frame `offset` on (row 0 is frame `offset`): a long recitation may drop the frames before
  * [droppable] (the settled words), so an hour of reading does not keep an hour of model output.
  */
-class WindowAligner(private val words: List<String>, private val maxFinishCells: Long = MaxFinishCells) {
+class WindowAligner(private val words: List<String>, private val maxFinishCells: Long = MaxFinishCells, private val openEarly: Boolean = true) {
     private val labels = words.map { PhonemeClasses.labels(it) }
     private val aligner = ForcedAligner()
 
@@ -39,7 +39,7 @@ class WindowAligner(private val words: List<String>, private val maxFinishCells:
         if (frames.toLong() * states(window) > MaxAlignCells) return null
         // The window that ends the passage opens its last word without the closing pause sign, which the model does not write when
         // nothing follows (a passage's last word otherwise never opens, so the session never ends).
-        val result = aligner.align(from(logProbs, anchorFrame - offset, steps - offset), frames, window, prefix = true, closeOnStop = windowEnd == words.size)
+        val result = aligner.align(from(logProbs, anchorFrame - offset, steps - offset), frames, window, prefix = true, closeOnStop = windowEnd == words.size, openEarly = openEarly)
         val progress = PhoneticCheck.Progress(anchorWord + result.marks.size, settled + result.verdicts)
         if (result.marks.size > AnchorLag) {
             // Settle up to the last clearly read word (with an end on the path) at least AnchorKeep words back.

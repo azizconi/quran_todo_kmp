@@ -206,6 +206,113 @@ class FatihaTickScheduleEvalTest {
         File(System.getenv("QH_REPORT") ?: "/tmp/qh_damage.txt").writeText(text)
     }
 
+    /**
+     * How soon a word opens: per word the feed time of the tick at which it was first shown, minus the word's start (QH_SCRIBE: the
+     * `s` times of a scribe json in word order; else the start on the path of the ayah heard alone). Regular ticks of QH_STEP (0.25 s).
+     * Needs QH_LAG=1 and QH_TIMELINE (feed_timeline.json).
+     */
+    @Test
+    fun lag() {
+        val python = System.getenv("QH_PYTHON") ?: return
+        val modelPath = System.getenv("QH_MODEL") ?: return
+        val feedPath = System.getenv("QH_FEED") ?: return
+        val timeline = System.getenv("QH_TIMELINE") ?: return
+        val surah = System.getenv("QH_SURAH")?.toInt() ?: 1
+        val scripts = PhoneticScripts.parse(File(root(), "composeApp/src/androidMain/assets/voice/quran-phonetics.tsv").readText())
+        val spans = Regex("\"$surah:(\\d+)\":\\s*\\[\\s*([\\d.]+),\\s*([\\d.]+)").findAll(File(timeline).readText())
+            .map { Triple(it.groupValues[1].toInt(), it.groupValues[2].toDouble(), it.groupValues[3].toDouble()) }.toList()
+        val ayahWords = spans.map { scripts.ayah(surah, it.first)!! }
+        val words = ayahWords.flatten()
+        val raw = File(feedPath).readBytes()
+        val feed = FloatArray(raw.size / 4).also { ByteBuffer.wrap(raw).order(ByteOrder.LITTLE_ENDIAN).asFloatBuffer().get(it) }
+        val filters = File(root(), "voiceproto/src/androidMain/assets/voice/mel-80.bin").readBytes().let {
+            FloatArray(it.size / 4).also { f -> ByteBuffer.wrap(it).order(ByteOrder.LITTLE_ENDIAN).asFloatBuffer().get(f) }
+        }
+        val out = StringBuilder()
+        ModelProcess(python, modelPath).use { model ->
+            val hearing = PhonemeHearing(model, LogMel(filters))
+            val starts = DoubleArray(words.size) { Double.NaN }
+            val scribe = System.getenv("QH_SCRIBE")
+            if (scribe != null) {
+                Regex("\"s\":\\s*([\\d.]+)").findAll(File(scribe).readText()).forEachIndexed { i, m -> if (i < starts.size) starts[i] = m.groupValues[1].toDouble() }
+            } else {
+                var at = 0
+                for ((k, span) in spans.withIndex()) {
+                    val pcm = feed.copyOfRange((span.second * 16000).toInt(), minOf(feed.size, ((span.third + 0.3) * 16000).toInt()))
+                    val heard = hearing.hear(pcm)
+                    val r = tj.app.quran_todo.common.voice.ForcedAligner().align(heard.logProbs!!, heard.steps, ayahWords[k].map { tj.app.quran_todo.common.voice.PhonemeClasses.labels(it) })
+                    for (i in ayahWords[k].indices) if (r.starts[i] >= 0) starts[at + i] = span.second + (r.starts[i] * 320 - 6400) / 16000.0
+                    at += ayahWords[k].size
+                }
+            }
+            val step = System.getenv("QH_STEP")?.toDouble() ?: 0.25
+            val follower = LiveFollower(hearing, words)
+            val openedAt = DoubleArray(words.size) { Double.NaN }
+            var pushed = 0
+            var t = step
+            var endTicks = 0
+            val total = feed.size / 16000.0 + 6
+            while (t <= total) {
+                val upTo = (Math.floor(t * 10) / 10 * 16000).toInt()
+                if (upTo > pushed) {
+                    follower.push(FloatArray(upTo - pushed) { feed.getOrElse(pushed + it) { 0f } })
+                    pushed = upTo
+                }
+                val state = follower.tick()
+                for (w in 0 until state.shown) if (openedAt[w].isNaN()) openedAt[w] = t
+                t += step
+            }
+            val final = follower.finish()
+            val lags = ArrayList<Double>()
+            for (w in words.indices) {
+                val lag = openedAt[w] - starts[w]
+                out.append("%2d %-12s start=%6.2f open=%6.2f lag=%5.2f\n".format(w, words[w], starts[w], openedAt[w], lag))
+                if (!lag.isNaN()) lags += lag
+            }
+            lags.sort()
+            out.append("median=%.2f max=%.2f n=%d bad=%s\n".format(lags[lags.size / 2], lags.last(), lags.size,
+                final.judgement.verdicts.withIndex().filter { it.value != WordVerdict.Correct }.map { it.index }))
+        }
+        File(System.getenv("QH_REPORT") ?: "/tmp/qh_lag.txt").writeText(out.toString())
+    }
+
+    /** Guards of the early opening: silence, and another ayah read, must open (almost) nothing. Needs QH_GUARDS=dir with fatiha.f32, ikhlas.f32. */
+    @Test
+    fun guards() {
+        val python = System.getenv("QH_PYTHON") ?: return
+        val modelPath = System.getenv("QH_MODEL") ?: return
+        val dir = System.getenv("QH_GUARDS")?.let { File(it) } ?: return
+        val scripts = PhoneticScripts.parse(File(root(), "composeApp/src/androidMain/assets/voice/quran-phonetics.tsv").readText())
+        fun floats(f: File) = f.readBytes().let { FloatArray(it.size / 4).also { o -> ByteBuffer.wrap(it).order(ByteOrder.LITTLE_ENDIAN).asFloatBuffer().get(o) } }
+        val filters = floats(File(root(), "voiceproto/src/androidMain/assets/voice/mel-80.bin"))
+        val fatiha = floats(File(dir, "fatiha.f32"))
+        val ikhlas = floats(File(dir, "ikhlas.f32"))
+        val fatihaWords = (1..7).flatMap { scripts.ayah(1, it)!! }
+        val ikhlasWords = (1..4).flatMap { scripts.ayah(112, it)!! }
+        val out = StringBuilder()
+        ModelProcess(python, modelPath).use { model ->
+            val hearing = PhonemeHearing(model, LogMel(filters))
+            fun maxShown(name: String, words: List<String>, feed: FloatArray) {
+                val follower = LiveFollower(hearing, words)
+                var pushed = 0
+                var best = 0
+                var t = 0.25
+                while (t <= feed.size / 16000.0 + 3) {
+                    val upTo = (Math.floor(t * 10) / 10 * 16000).toInt()
+                    if (upTo > pushed) { follower.push(FloatArray(upTo - pushed) { feed.getOrElse(pushed + it) { 0f } }); pushed = upTo }
+                    best = maxOf(best, follower.tick().shown)
+                    t += 0.25
+                }
+                out.append("%-34s max shown %d of %d\n".format(name, best, words.size))
+            }
+            maxShown("silence 10 s vs fatiha", fatihaWords, FloatArray(160000))
+            maxShown("fatiha audio vs ikhlas words", ikhlasWords, fatiha)
+            maxShown("ikhlas audio vs fatiha words", fatihaWords, ikhlas)
+            maxShown("fatiha audio from 1:2 vs fatiha 1:1-7", fatihaWords, fatiha.copyOfRange((5.5 * 16000).toInt(), fatiha.size))
+        }
+        File(System.getenv("QH_REPORT") ?: "/tmp/qh_guards.txt").writeText(out.toString())
+    }
+
     /** The model's frames of the last words under several cuts of the audio: marks and losses, the signs with times. */
     @Test
     fun lastWordProbe() {

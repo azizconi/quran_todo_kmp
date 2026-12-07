@@ -107,6 +107,8 @@ class ForcedAligner(private val params: Params = Params.Default) {
         val losses: DoubleArray,
         /** The last frame of every word on the path; -1 for a skipped word, one the path never reached, or one without sound. */
         val ends: IntArray = IntArray(losses.size) { -1 },
+        /** The first frame of every word on the path (-1 as for [ends]). */
+        val starts: IntArray = IntArray(losses.size) { -1 },
     ) {
         val verdicts: List<WordVerdict>
             get() = marks.map {
@@ -203,9 +205,13 @@ class ForcedAligner(private val params: Params = Params.Default) {
      * Aligns the expected [words] (their sign classes, [PhonemeClasses.labels]) with [steps] rows of [logProbs] ([PhonemeClasses.Count]
      * values a row). With [prefix] the path may end inside the text (live: the reciter has not finished) and only the words it has
      * finished get a mark. With [closeOnStop] (live, when [words] end the passage) the last word counts as read once its last real sign
-     * is through, without waiting for its closing pause sign (see [PhonemeClasses.StopClass]). Blocking.
+     * is through, without waiting for its closing pause sign (see [PhonemeClasses.StopClass]). With [openEarly] (live, prefix) a word counts as
+     * begun, and is part of the progress, as soon as the path is in the first half of its signs with a small loss so far (the first half of its signs); its
+     * mark is still that of the frames heard so far. The last word of the text is not opened early (it ends the session). Blocking.
      */
-    fun align(logProbs: FloatArray, steps: Int, words: List<IntArray>, prefix: Boolean = false, closeOnStop: Boolean = false): Result {
+    fun align(
+        logProbs: FloatArray, steps: Int, words: List<IntArray>, prefix: Boolean = false, closeOnStop: Boolean = false, openEarly: Boolean = false,
+    ): Result {
         val n = words.size
         val withSound = words.indices.filter { words[it].isNotEmpty() }
         if (steps <= 0) {
@@ -301,6 +307,9 @@ class ForcedAligner(private val params: Params = Params.Default) {
         val lossSum = DoubleArray(g.n)
         val seen = BooleanArray(g.n)
         val lastFrame = IntArray(g.n) { -1 }
+        val deepest = IntArray(g.n) { -1 }
+        val firstFrame = IntArray(g.n) { -1 }
+        val framesIn = IntArray(g.n)
         val fillerSigns = IntArray(g.n + 1)
         var reached = -1
         // Live (prefix + closeOnStop) only, for the last word of the text: a word that ends with the pause sign (ڇ) is read once its last real sign is
@@ -320,6 +329,9 @@ class ForcedAligner(private val params: Params = Params.Default) {
                     lossSum[w] += bestClass[t] - logProbs[t * classes + g.label[st]]
                     seen[w] = true
                     lastFrame[w] = t
+                    framesIn[w]++
+                    if (firstFrame[w] < 0) firstFrame[w] = t
+                    deepest[w] = maxOf(deepest[w], (st - g.first[w]) / 2)
                     reached = maxOf(reached, if (st == g.lastB[w] || st >= closeState[w]) w else w - 1)
                 }
                 Graph.F -> {
@@ -327,6 +339,16 @@ class ForcedAligner(private val params: Params = Params.Default) {
                     reached = maxOf(reached, g.word[st] - 1)
                 }
                 else -> reached = maxOf(reached, g.word[st] - 1)
+            }
+        }
+        if (prefix && openEarly) {
+            // A word is begun when the path has passed the first half of its signs (at least two) in at least 5 frames, and what the
+            // frames so far gave up, per sign passed, is small. The last word of the text waits for its end (the session stops on it).
+            for (w in 0 until g.n - 1) {
+                val size = g.signs[w]
+                if (size < 2 || !seen[w] || framesIn[w] < EarlyFrames) continue
+                if (deepest[w] < 1) continue
+                if (lossSum[w] / (deepest[w] + 1) <= params.okLoss) reached = maxOf(reached, w)
             }
         }
         val losses = DoubleArray(g.n) { Double.NaN }
@@ -373,10 +395,12 @@ class ForcedAligner(private val params: Params = Params.Default) {
         val full = MutableList(n) { Mark.Ok }
         val fullLosses = DoubleArray(n)
         val fullEnds = IntArray(n) { -1 }
+        val fullStarts = IntArray(n) { -1 }
         for ((gi, wi) in withSound.withIndex()) {
             full[wi] = marks[gi]
             fullLosses[wi] = losses[gi]
             fullEnds[wi] = lastFrame[gi]
+            fullStarts[wi] = firstFrame[gi]
         }
         if (prefix) {
             val shown = when {
@@ -384,7 +408,7 @@ class ForcedAligner(private val params: Params = Params.Default) {
                 reached < withSound.size -> withSound[reached] + 1
                 else -> n
             }
-            return Result(full.subList(0, shown).toList(), emptyList(), fullLosses, fullEnds)
+            return Result(full.subList(0, shown).toList(), emptyList(), fullLosses, fullEnds, fullStarts)
         }
         val extras = ArrayList<PhoneticCheck.Extra>()
         for (j in 0..g.n) {
@@ -392,10 +416,13 @@ class ForcedAligner(private val params: Params = Params.Default) {
                 extras += PhoneticCheck.Extra(if (j < withSound.size) withSound[j] else n, fillerSigns[j])
             }
         }
-        return Result(full, extras, fullLosses, fullEnds)
+        return Result(full, extras, fullLosses, fullEnds, fullStarts)
     }
 
     companion object {
         private const val Neg = -1e9
+
+        /** Frames (20 ms) a word needs on the path before it can be opened early. */
+        private const val EarlyFrames = 5
     }
 }

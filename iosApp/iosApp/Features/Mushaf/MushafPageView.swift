@@ -211,7 +211,7 @@ struct MushafPageView: View {
                         .blur(radius: veiled && !letters && !blank ? blur : 0)
                         .opacity(spriteAlpha)
                         // A word opens right after it is said: a short ease-out (0.2 s, was 0.55 s ease-in-out whose first half is barely visible).
-                        .animation(reduced ? nil : .easeOut(duration: 0.2), value: veiled)
+                        .animation(reduced ? nil : .easeOut(duration: 0.12), value: veiled)
                         .animation(reduced ? nil : .easeOut(duration: 0.3), value: spriteAlpha)
                         .animation(reduced ? nil : .easeOut(duration: 0.3), value: isWrong || isHinted || look == .hard)
                         .offset(x: left + w.x - sprite.pad, y: center - sprite.image.size.height / 2)

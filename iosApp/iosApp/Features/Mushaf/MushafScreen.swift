@@ -230,6 +230,14 @@ struct MushafContent: View {
         .statusBarHidden(!chrome && check == nil)
         .animation(reduced ? nil : QhMotion.gentle, value: chrome)
         .animation(reduced ? nil : QhMotion.gentle, value: focusHint)
+        #if DEBUG
+        // QA (taps are not scriptable): `-qhAutoMemory YES` starts «По памяти» from 1:1 to the end of the surah by itself.
+        .task {
+            guard UserDefaults.standard.bool(forKey: "qhAutoMemory") else { return }
+            try? await Task.sleep(nanoseconds: 3_000_000_000)
+            startMemory(page: 1, from: AyahRef(1, 1), end: .surah)
+        }
+        #endif
         .task(id: focusHint) {
             guard focusHint else { return }
             try? await Task.sleep(nanoseconds: 2_600_000_000)
