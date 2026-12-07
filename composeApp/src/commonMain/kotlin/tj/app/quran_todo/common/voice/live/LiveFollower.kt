@@ -3,6 +3,7 @@ package tj.app.quran_todo.common.voice.live
 import kotlin.math.ceil
 import kotlin.time.TimeSource
 import tj.app.quran_todo.common.voice.PhonemeClasses
+import tj.app.quran_todo.common.voice.live.PhonemeHearing.Companion.RowSamples
 import tj.app.quran_todo.common.voice.PhoneticCheck
 import tj.app.quran_todo.common.voice.SilenceSplitter
 import tj.app.quran_todo.common.voice.WordVerdict
@@ -82,6 +83,9 @@ class LiveFollower(private val hearing: PhonemeHearing, private val words: List<
     private var probOffset = 0
     private val aligner = WindowAligner(words)
     private var lastTickSize = 0
+
+    /** True when the last finished piece was cut by force (in the middle of a sound): the audio after it is heard with some audio before it. */
+    private var contextWanted = false
     private val matcher = LiveMatcher(words)
 
     /** Per-tick latency, for the debug screen and the gate G1. */
@@ -108,30 +112,30 @@ class LiveFollower(private val hearing: PhonemeHearing, private val words: List<
         val started = TimeSource.Monotonic.markNow()
         var melMillis = 0L
         var modelMillis = 0L
-        var tail = audio.copyOfRange(finishedEnd, size)
-        fun closePiece(piece: FloatArray) {
-            val heard = hearing.hear(piece)
+        val base = finishedEnd
+        fun closePiece(from: Int, to: Int, lookTo: Int, forced: Boolean) {
+            val heard = hearRange(from, to, lookTo)
             melMillis += heard.melMillis
             modelMillis += heard.modelMillis
-            finishedEnd += piece.size
+            finishedEnd = to
             finished += heard.script
             appendProbs(heard.logProbs)
+            contextWanted = forced
         }
-        val pieces = SilenceSplitter.split(tail)
-        for (piece in pieces.dropLast(1)) closePiece(tail.copyOfRange(piece.first, piece.last + 1))
-        tail = tail.copyOfRange(pieces.last().first, tail.size)
-        val forced = MaxTailSeconds * Hearing.SampleRate
-        while (tail.size > forced) {
-            // Cut at the quietest moment near the end of the piece (not in the middle of a word): nothing is heard twice.
-            val cut = quietestCut(tail, forced)
-            closePiece(tail.copyOfRange(0, cut))
-            tail = tail.copyOfRange(cut, tail.size)
+        val pieces = SilenceSplitter.split(audio.copyOfRange(base, size))
+        for (piece in pieces.dropLast(1)) closePiece(base + piece.first, base + piece.last + 1, base + piece.last + 1, false)
+        val forcedLen = MaxTailSeconds * Hearing.SampleRate
+        while (size - finishedEnd > forcedLen) {
+            // Cut at the quietest moment near the end of the piece (not in the middle of a word): nothing is heard twice as a word.
+            // The cut is a whole number of model rows, and the piece is heard with some audio after it (see hearRange).
+            val cut = maxOf(RowSamples, quietestCut(audio.copyOfRange(finishedEnd, size), forcedLen) / RowSamples * RowSamples)
+            closePiece(finishedEnd, finishedEnd + cut, minOf(size, finishedEnd + cut + LookaheadSamples), true)
         }
         compactAudio()
         var script = finished.joinToString("")
         var tailProbs: FloatArray? = FloatArray(0)
-        if (tail.size >= MinTailSamples) {
-            val heard = hearing.hear(tail)
+        if (size - finishedEnd >= MinTailSamples) {
+            val heard = hearRange(finishedEnd, size, size)
             melMillis += heard.melMillis
             modelMillis += heard.modelMillis
             script += heard.script
@@ -166,6 +170,28 @@ class LiveFollower(private val hearing: PhonemeHearing, private val words: List<
             audioSeconds = sampleCount / Hearing.SampleRate.toDouble(),
         )
         return state
+    }
+
+
+    /**
+     * Hears the audio from [from] to [to] (indexes of [audio]). A piece cut in the middle of a long sound (a forced cut: the
+     * 6-count madd of «الضالين» lasts 3 s) is not heard on its own: a model that starts inside a sound writes a sign that is not there
+     * (a "qa" before the sound goes on), and the word is then marked wrong. So when the audio before [from] is a forced cut the piece
+     * is heard with [ContextSamples] of the audio before it, and a piece that ends at a forced cut with the audio up to [lookTo]
+     * after it; the rows of that audio are dropped again (rows are 20 ms, [PhonemeHearing.RowSamples]), so every frame is kept once.
+     */
+    private fun hearRange(from: Int, to: Int, lookTo: Int): Heard {
+        val whole = hearing.givesProbs
+        val context = if (whole && contextWanted && from == finishedEnd) minOf(ContextSamples, from) / RowSamples * RowSamples else 0
+        val look = if (whole && lookTo > to) lookTo - to else 0
+        if ((context == 0 && look == 0) || context + (to - from) + look > MaxContextedSamples) return hearing.hear(audio.copyOfRange(from, to))
+        val heard = hearing.hear(audio.copyOfRange(from - context, to + look))
+        val probs = heard.logProbs ?: return heard
+        val pad = PhonemeHearing.Pad / RowSamples
+        val endRow = minOf(heard.steps, if (look > 0) pad + (context + (to - from)) / RowSamples else heard.steps)
+        val startRow = minOf(endRow, if (context > 0) pad + context / RowSamples else 0)
+        val kept = probs.copyOfRange(startRow * PhonemeClasses.Count, endRow * PhonemeClasses.Count)
+        return Heard(PhonemeClasses.greedy(kept, endRow - startRow), heard.melMillis, heard.modelMillis, kept)
     }
 
     /**
@@ -230,14 +256,15 @@ class LiveFollower(private val hearing: PhonemeHearing, private val words: List<
         probOffset = frame
     }
 
-    /** Drops the audio of the finished pieces (heard once, never again) when there is a lot of it. */
+    /** Drops the audio of the finished pieces (heard once, never again) when there is a lot of it; the last [ContextSamples] stay, see [hearRange]. */
     private fun compactAudio() {
         if (finishedEnd < KeepSamples) return
-        audio.copyInto(audio, 0, finishedEnd, size)
-        size -= finishedEnd
-        lastTickSize = maxOf(0, lastTickSize - finishedEnd)
-        droppedSamples += finishedEnd
-        finishedEnd = 0
+        val drop = finishedEnd - ContextSamples
+        audio.copyInto(audio, 0, drop, size)
+        size -= drop
+        lastTickSize = maxOf(0, lastTickSize - drop)
+        droppedSamples += drop
+        finishedEnd = ContextSamples
     }
 
     /** The audio after the finished pieces (the open tail), for the follower that takes over in a long session. */
@@ -251,8 +278,9 @@ class LiveFollower(private val hearing: PhonemeHearing, private val words: List<
         val restProbs = ArrayList<FloatArray?>()
         val rest = audio.copyOfRange(minOf(finishedEnd, size), size)
         if (rest.isNotEmpty()) {
+            val restFrom = minOf(finishedEnd, size)
             for (range in SilenceSplitter.split(rest)) {
-                val heard = hearing.hear(rest.copyOfRange(range.first, range.last + 1))
+                val heard = hearRange(restFrom + range.first, restFrom + range.last + 1, restFrom + range.last + 1)
                 script += heard.script
                 melMillis += heard.melMillis
                 modelMillis += heard.modelMillis
@@ -285,6 +313,13 @@ class LiveFollower(private val hearing: PhonemeHearing, private val words: List<
          * [CutSearchSeconds], so no audio is heard twice and no word is split when there is a breath to cut at.
          */
         const val MaxTailSeconds = 4
+
+        /** Audio heard before a piece that starts at a forced cut, and after a piece that ends at one (see [hearRange]). */
+        const val ContextSamples = Hearing.SampleRate
+        const val LookaheadSamples = Hearing.SampleRate / 2
+
+        /** Longer than this (with its context) a piece is heard alone: the model takes 30 s at most, one run. */
+        const val MaxContextedSamples = Hearing.SampleRate * 20
         const val CutSearchSeconds = 1
 
         /**

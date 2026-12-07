@@ -45,6 +45,9 @@ class Heard(val script: String, val melMillis: Long, val modelMillis: Long, val 
 
 /** The model with the transform in front of it: pads the audio, makes the log-mel, trims the frames and asks the [Hearing]. */
 class PhonemeHearing(private val hearing: Hearing, private val mel: LogMel) {
+    /** True when [hear] gives the log-probabilities ([Heard.logProbs]): the rows of the output then line up with the audio (see [RowSamples]). */
+    val givesProbs: Boolean get() = hearing is ProbHearing
+
     /** Hears [pcm] (16 kHz mono floats). Audio longer than 28 s is cut into pieces first. Blocking. */
     fun hear(pcm: FloatArray): Heard {
         val piece = Hearing.PieceSeconds * Hearing.SampleRate
@@ -85,6 +88,9 @@ class PhonemeHearing(private val hearing: Hearing, private val mel: LogMel) {
     companion object {
         /** 0.4 s of zeros at both ends of the audio, as the model was trained. */
         const val Pad = 6400
+
+        /** Samples of audio an output row of the model stands for (20 ms): row `r` of a piece is the audio at sample `r * RowSamples - Pad`. */
+        const val RowSamples = 320
 
         /** The arrays one after another. */
         fun join(parts: List<FloatArray>): FloatArray {
