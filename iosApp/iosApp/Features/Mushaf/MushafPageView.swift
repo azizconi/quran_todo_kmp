@@ -95,10 +95,7 @@ struct MushafPageView: View {
     private func numberY(size: CGSize, bodyHeight: CGFloat) -> CGFloat {
         let normal = size.height - bottom + 8
         guard case .ready(let data) = state, let layout = sprites?.layout else { return normal }
-        let compact = model.compact.value.boolValue, wide = model.fullWidth.value.boolValue
-        let glyph = layout.glyphSize
-        _ = (compact, wide)
-        let slot = MushafLayout.slotHeight(body: bodyHeight, glyph: glyph, lineCount: Int(data.page.lineCount))
+        let slot = MushafLayout.slotHeight(body: bodyHeight, glyph: layout.glyphSize, lineCount: Int(data.page.lineCount))
         let areaTop = top + MushafLayout.pageTop(height: bodyHeight, slot: slot, lineCount: layout.lineCount)
         let pageEnd = areaTop + CGFloat(layout.lineCount) * slot
         return max(normal, pageEnd + 2)

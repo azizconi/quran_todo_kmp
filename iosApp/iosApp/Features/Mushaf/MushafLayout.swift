@@ -58,7 +58,7 @@ final class MushafLayout {
     /// The space between two words drawn in a reading face, in glyph sizes: tight, as in a printed mushaf, so the widest line fits with
     /// bigger letters (0.22 left the words small and far apart).
     static let textGapEm: CGFloat = 0.12
-    static let fullLineShare: CGFloat = 0.9, minSlot: CGFloat = 1.38, maxSlot: CGFloat = 2.3, sideMargin: CGFloat = 14, maxBlock: CGFloat = 520
+    static let fullLineShare: CGFloat = 0.9, minSlot: CGFloat = 1.5, maxSlot: CGFloat = 2.3, sideMargin: CGFloat = 14, maxBlock: CGFloat = 520
 
     /// The compact 1421 print (`MushafFontChoice.v2Compact`): the same glyphs with a narrow margin and no spare room on the widest line, so
     /// they come out larger (`PageGeometry` of the shared module has the same numbers).
