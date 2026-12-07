@@ -63,7 +63,7 @@ struct MushafPageView: View {
                 case .ready(let data): pageBody(size: size, bodyHeight: bodyHeight, data: data)
                 }
                 Text("\(page)").qhText({ $0.label }, color: { $0.inkTertiary }).monospacedDigit()
-                    .frame(width: size.width).offset(y: size.height - bottom + 8)
+                    .frame(width: size.width).offset(y: numberY(size: size, bodyHeight: bodyHeight))
                     .opacity(showsNumber ? 1 : 0)
                     .animation(reduced ? nil : .easeOut(duration: 0.2), value: showsNumber)
                     .accessibilityHidden(true)
@@ -88,6 +88,20 @@ struct MushafPageView: View {
                 state = .missing
             }
         }
+    }
+
+    /// The page number sits under the last line: in the room below the body, or, when the page is squeezed and its lines run past the body
+    /// (the «По памяти» summary panel), right under the last line, so it never lands on the text.
+    private func numberY(size: CGSize, bodyHeight: CGFloat) -> CGFloat {
+        let normal = size.height - bottom + 8
+        guard case .ready(let data) = state, let layout = sprites?.layout else { return normal }
+        let compact = model.compact.value.boolValue, wide = model.fullWidth.value.boolValue
+        let glyph = layout.glyphSize
+        _ = (compact, wide)
+        let slot = MushafLayout.slotHeight(body: bodyHeight, glyph: glyph, lineCount: Int(data.page.lineCount))
+        let areaTop = top + MushafLayout.pageTop(height: bodyHeight, slot: slot, lineCount: layout.lineCount)
+        let pageEnd = areaTop + CGFloat(layout.lineCount) * slot
+        return max(normal, pageEnd + 2)
     }
 
     @ViewBuilder private func pageBody(size: CGSize, bodyHeight: CGFloat, data: MushafPageData) -> some View {
