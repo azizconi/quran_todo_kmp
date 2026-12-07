@@ -261,7 +261,8 @@ class VoiceSession(private val scope: CoroutineScope) {
     }
 
     private companion object {
-        const val TickNormal = 500L
+        // 250 ms, not 500: the voice check opens a word at the next run after it is said, so the run period is most of the delay.
+        const val TickNormal = 250L
         const val TickHot = 1_500L
         const val TickMinGap = 150L
 

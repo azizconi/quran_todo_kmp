@@ -15,6 +15,13 @@ object PhonemeClasses {
     /** The blank and the signs. */
     const val Count = 43
 
+    /**
+     * The class of the closing sign of a pause (ڇ, U+0687), which ends a word before a stop. The model writes it only when it hears more
+     * after the pause: with silence after the last word of a passage it stays out (measured: "...ءَحَد" and nothing else for 4 s), so the
+     * live check must not wait for it (see [ForcedAligner.align], `prefix`).
+     */
+    val StopClass: Int = Signs.indexOf(0x0687.toChar()) + 1
+
     private val classOf: Map<Char, Int> = Signs.withIndex().associate { (index, sign) -> sign to index + 1 }
 
     /** The classes of a word of the phonetic script ("-", a word without a sound of its own, has none). Unknown signs are left out. */
@@ -195,9 +202,10 @@ class ForcedAligner(private val params: Params = Params.Default) {
     /**
      * Aligns the expected [words] (their sign classes, [PhonemeClasses.labels]) with [steps] rows of [logProbs] ([PhonemeClasses.Count]
      * values a row). With [prefix] the path may end inside the text (live: the reciter has not finished) and only the words it has
-     * finished get a mark. Blocking.
+     * finished get a mark. With [closeOnStop] (live, when [words] end the passage) the last word counts as read once its last real sign
+     * is through, without waiting for its closing pause sign (see [PhonemeClasses.StopClass]). Blocking.
      */
-    fun align(logProbs: FloatArray, steps: Int, words: List<IntArray>, prefix: Boolean = false): Result {
+    fun align(logProbs: FloatArray, steps: Int, words: List<IntArray>, prefix: Boolean = false, closeOnStop: Boolean = false): Result {
         val n = words.size
         val withSound = words.indices.filter { words[it].isNotEmpty() }
         if (steps <= 0) {
@@ -295,6 +303,15 @@ class ForcedAligner(private val params: Params = Params.Default) {
         val lastFrame = IntArray(g.n) { -1 }
         val fillerSigns = IntArray(g.n + 1)
         var reached = -1
+        // Live (prefix + closeOnStop) only, for the last word of the text: a word that ends with the pause sign (ڇ) is read once its last real sign is
+        // through, because with silence after the passage the model never writes that sign (nothing would ever follow to open the word, and
+        // the session would not end). closeState = the blank after the last real sign; Int.MAX_VALUE = the word must be finished as before.
+        val closeState = IntArray(g.n) { Int.MAX_VALUE }
+        if (prefix && closeOnStop && g.n > 0) {
+            val w = g.n - 1
+            val last = words[withSound[w]]
+            if (last.size >= 2 && last.last() == PhonemeClasses.StopClass) closeState[w] = g.first[w] + 2 * (last.size - 2) + 1
+        }
         for (t in 0 until steps) {
             val st = path[t]
             when (g.kind[st]) {
@@ -303,7 +320,7 @@ class ForcedAligner(private val params: Params = Params.Default) {
                     lossSum[w] += bestClass[t] - logProbs[t * classes + g.label[st]]
                     seen[w] = true
                     lastFrame[w] = t
-                    reached = maxOf(reached, if (st == g.lastB[w]) w else w - 1)
+                    reached = maxOf(reached, if (st == g.lastB[w] || st >= closeState[w]) w else w - 1)
                 }
                 Graph.F -> {
                     if (signBest[t] - params.filler > logProbs[t * classes]) fillerSigns[g.word[st]]++

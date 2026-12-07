@@ -10,7 +10,6 @@ import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearOutSlowInEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.runtime.Composable
@@ -272,7 +271,8 @@ private fun rememberMarksFade(marks: PageMarks, reduced: Boolean): MarksFade {
         fade.tone.snapTo(0f)
         coroutineScope {
             launch { fade.tone.animateTo(1f, tween(300)) }
-            launch { fade.veil.animateTo(1f, tween(550, easing = FastOutSlowInEasing)) }
+            // Short on purpose: a word opens right after it is said (was 550 ms with a slow start).
+            launch { fade.veil.animateTo(1f, tween(200, easing = LinearOutSlowInEasing)) }
         }
         fade.prev = marks
     }

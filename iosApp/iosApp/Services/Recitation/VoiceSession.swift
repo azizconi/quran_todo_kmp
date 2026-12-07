@@ -80,6 +80,7 @@ final class VoiceSession {
     init() {
         // After a call, Siri or a change of headphones the same follower goes on by itself (the button of the panel is the way back).
         mic.resumesByItself = true
+        mic.normalInterval = .milliseconds(250)
         mic.onStateChange = { [weak self] state in self?.micChanged(state) }
     }
 
@@ -169,6 +170,12 @@ final class VoiceSession {
 
     private func ticked(_ state: LiveState) {
         guard phase == .listening else { return }
+        #if DEBUG
+        // DEBUG lag measurement: the feed time (seconds of audio heard) at which the shown count changed, with the cost of the tick.
+        if Int(state.shown) != shown || Int(state.shown) >= words.count {
+            NSLog("QHLAG shown=%d/%d audio=%.2f tickMs=%d melMs=%d modelMs=%d followMs=%d", Int(state.shown), words.count, state.audioSeconds, Int(state.tickMillis), Int(state.melMillis), Int(state.modelMillis), Int(state.followMillis))
+        }
+        #endif
         shown = Int(state.shown)
         marks = state.marks
         if stopsWhenDone, !words.isEmpty, shown >= words.count {

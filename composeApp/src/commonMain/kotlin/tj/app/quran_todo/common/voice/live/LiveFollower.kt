@@ -287,8 +287,11 @@ class LiveFollower(private val hearing: PhonemeHearing, private val words: List<
         const val MaxTailSeconds = 4
         const val CutSearchSeconds = 1
 
-        /** A run needs at least 0.4 s of audio that was not heard yet (the tick is 0.5 s: the highlight follows the voice at once). */
-        const val MinNewSamples = Hearing.SampleRate * 2 / 5
+        /**
+         * A run needs at least 0.2 s of audio that was not heard yet (was 0.4 s: with a 0.5 s tick a word waited for the next run for
+         * 0.25 s on average, the main part of the delay measured on the simulator; the voice check now ticks every 0.25 s).
+         */
+        const val MinNewSamples = Hearing.SampleRate / 5
 
         /** Less than half a second of new audio is not worth a run. */
         const val MinTailSamples = Hearing.SampleRate / 2

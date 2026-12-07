@@ -37,7 +37,9 @@ class WindowAligner(private val words: List<String>, private val maxFinishCells:
         val frames = steps - anchorFrame
         if (frames <= 0) return PhoneticCheck.Progress(anchorWord, settled.toList())
         if (frames.toLong() * states(window) > MaxAlignCells) return null
-        val result = aligner.align(from(logProbs, anchorFrame - offset, steps - offset), frames, window, prefix = true)
+        // The window that ends the passage opens its last word without the closing pause sign, which the model does not write when
+        // nothing follows (a passage's last word otherwise never opens, so the session never ends).
+        val result = aligner.align(from(logProbs, anchorFrame - offset, steps - offset), frames, window, prefix = true, closeOnStop = windowEnd == words.size)
         val progress = PhoneticCheck.Progress(anchorWord + result.marks.size, settled + result.verdicts)
         if (result.marks.size > AnchorLag) {
             // Settle up to the last clearly read word (with an end on the path) at least AnchorKeep words back.

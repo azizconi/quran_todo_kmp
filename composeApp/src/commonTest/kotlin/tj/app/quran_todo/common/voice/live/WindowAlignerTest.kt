@@ -112,4 +112,21 @@ class WindowAlignerTest {
         assertEquals(WordVerdict.Missed, judgement.verdicts[120])
         assertEquals(1, judgement.verdicts.count { it != WordVerdict.Correct }, "${judgement.verdicts}")
     }
+
+    @Test
+    fun theLastWordOpensWithoutItsClosingPauseSignWhenSilenceFollows() {
+        // The real model writes the closing pause sign (ڇ) of a word only when more speech follows; after the last word of a
+        // passage it is never written, and the word used to stay shut for good (the session never ended).
+        val stop = PhonemeClasses.Signs[PhonemeClasses.StopClass - 1].toString()
+        val passage = listOf("abc".map { PhonemeClasses.Signs[it - 'a'] }.joinToString(""), PhonemeClasses.Signs[3].toString() + PhonemeClasses.Signs[4] + stop)
+        // The model hears the whole passage but leaves the stop sign out of the last word; then a second of silence.
+        val heard = passage.dropLast(1) + passage.last().dropLast(1)
+        val (lp, steps) = sure(heard)
+        val progress = WindowAligner(passage).progress(lp.copyOf(steps * PhonemeClasses.Count), steps)!!
+        assertEquals(passage.size, progress.shown, "the last word did not open: ${progress.shown}")
+        assertEquals(List(passage.size) { WordVerdict.Correct }, progress.verdicts)
+        // Not before it is said: only the first word heard, the last stays shut.
+        val (lp1, steps1) = sure(heard.take(1))
+        assertEquals(1, WindowAligner(passage).progress(lp1.copyOf(steps1 * PhonemeClasses.Count), steps1)!!.shown)
+    }
 }

@@ -219,12 +219,16 @@ final class MicLoop {
         }
     }
 
-    /// The pause between two runs: 0.5 s, three times that when the phone is hot. The shared follower skips a run that has less than a second
-    /// of new audio, and a run that took long is never followed at once by another (at least `minimumGap`).
+    /// The pause of a cool phone. The voice check (`VoiceSession`) sets 250 ms: a word opens at the first run after it is said, so the run
+    /// period is most of the delay between the voice and the page.
+    var normalInterval: Duration = .milliseconds(500)
+
+    /// The pause between two runs: `normalInterval`, three times that (1.5 s) when the phone is hot. The shared follower skips a run that has
+    /// less than 0.2 s of new audio, and a run that took long is never followed at once by another (at least `minimumGap`).
     private var tickInterval: Duration {
         switch ProcessInfo.processInfo.thermalState {
         case .serious, .critical: return .milliseconds(1500)
-        default: return .milliseconds(500)
+        default: return normalInterval
         }
     }
 

@@ -153,7 +153,8 @@ struct MushafPageView: View {
         let blur = layout.glyphSize * 0.32
         var read: [AyahRef: Int] = [:]
         if let ref = memoryCurrent {
-            read[ref] = max(Int((memoryProgress * Double(layout.wordCount(of: ref))).rounded(.down)), memoryHintedOpen)
+            // + 1e-6: k / n * n may come out as k - 0.0000001 and then a word would open one step late.
+            read[ref] = max(Int((memoryProgress * Double(layout.wordCount(of: ref)) + 1e-6).rounded(.down)), memoryHintedOpen)
         }
         var gilded: [AyahRef: Set<Int>] = [:]
         for (ref, hinted) in memoryHinted where layout.wordCount(of: ref) == hinted.count {
@@ -198,7 +199,8 @@ struct MushafPageView: View {
                         .frame(width: sprite.image.size.width, height: sprite.image.size.height)
                         .blur(radius: veiled && !letters && !blank ? blur : 0)
                         .opacity(spriteAlpha)
-                        .animation(reduced ? nil : .easeInOut(duration: 0.55), value: veiled)
+                        // A word opens right after it is said: a short ease-out (0.2 s, was 0.55 s ease-in-out whose first half is barely visible).
+                        .animation(reduced ? nil : .easeOut(duration: 0.2), value: veiled)
                         .animation(reduced ? nil : .easeOut(duration: 0.3), value: spriteAlpha)
                         .animation(reduced ? nil : .easeOut(duration: 0.3), value: isWrong || isHinted || look == .hard)
                         .offset(x: left + w.x - sprite.pad, y: center - sprite.image.size.height / 2)
