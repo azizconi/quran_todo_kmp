@@ -473,6 +473,16 @@ final class MemoryRecital {
         }
         // Until the words are known every ayah of the passage waits.
         if items.allSatisfy({ $0.count == 0 }) && !finished { for item in here { out[item.ref] = item.ref == items.first?.ref ? .hidden : .waiting } }
+        #if DEBUG
+        // Reel capture (`-qhAutoMemoryLast`): the ayahs after the passage on its page stay hidden too, so the page is not half readable.
+        if UserDefaults.standard.string(forKey: "qhAutoMemoryLast") != nil, let end = items.last?.ref {
+            var ayah = end.ayah + 1
+            while ayah <= Int(QuranMeta.shared.ayahCount(surah: Int32(end.surah))), MemoryRecital.page(of: AyahRef(end.surah, ayah)) == page {
+                out[AyahRef(end.surah, ayah)] = .waiting
+                ayah += 1
+            }
+        }
+        #endif
         return out
     }
 

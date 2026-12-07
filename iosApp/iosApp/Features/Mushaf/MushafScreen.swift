@@ -235,7 +235,13 @@ struct MushafContent: View {
         .task {
             guard UserDefaults.standard.bool(forKey: "qhAutoMemory") else { return }
             try? await Task.sleep(nanoseconds: 3_000_000_000)
-            startMemory(page: 1, from: AyahRef(1, 1), end: .surah)
+            // `-qhAutoMemoryLast 1:4` ends the passage at that ayah instead (a short reel).
+            let parts = (UserDefaults.standard.string(forKey: "qhAutoMemoryLast") ?? "").split(separator: ":").compactMap { Int($0) }
+            if parts.count == 2 {
+                startMemory(from: AyahRef(1, 1), last: AyahRef(parts[0], parts[1]))
+            } else {
+                startMemory(page: 1, from: AyahRef(1, 1), end: .surah)
+            }
         }
         #endif
         .task(id: focusHint) {
