@@ -635,7 +635,7 @@ private fun ReaderContent(
                 headerVisible = true
                 viewModel.toggleArabic(index)
             },
-            offerTranslation = !prefs.showTranslation && !offerAnswered,
+            offerTranslation = !prefs.showTranslation && !offerAnswered && !view.showsTranslation,
             onOfferAnswer = { yes ->
                 AppTelemetry.logEvent("translation_offer_answer", mapOf("answer" to if (yes) "yes" else "no"))
                 uiPrefs.setTranslationOfferAnswered(true)
@@ -648,8 +648,8 @@ private fun ReaderContent(
                 viewModel.onWordTap(index, startMs)
             },
             onMore = { index -> sheet = ReaderSheet.Ayah(index) },
-            onOpenNext = { onOpenReader(Dest.Reader(surah = surahNumber + 1, origin = Origin.NEXT)) },
-            onStartOver = { onOpenReader(Dest.Reader(surah = 1, origin = Origin.NEXT)) },
+            onOpenNext = { onOpenReader(Dest.Reader(surah = surahNumber + 1, origin = Origin.NEXT, withTranslation = viewModel.carriesTranslation)) },
+            onStartOver = { onOpenReader(Dest.Reader(surah = 1, origin = Origin.NEXT, withTranslation = viewModel.carriesTranslation)) },
         )
 
         AnimatedVisibility(
@@ -818,7 +818,7 @@ private fun ReaderContent(
                         }
                     } else {
                         // Another surah: the normal open-at-ayah request, replacing this reader.
-                        onReplaceReader(ReaderRouting.goTo(target.surah, target.ayah))
+                        onReplaceReader(ReaderRouting.goTo(target.surah, target.ayah, viewModel.carriesTranslation))
                     }
                 },
                 onDismiss = { sheet = null },
@@ -1039,6 +1039,7 @@ private fun ReaderList(
                 translationMissing = translationMissing && index == 0,
                 onRetryTranslation = onRetryTranslation,
                 rowPrefs = rowPrefs,
+                ayahLabel = if (view.showsAyahLabel) ReaderView.ayahLabel(ayah.surahNumber, ayah.numberInSurah) else null,
                 follow = if (index == followIndex) {
                     remember(index, followPlaying, onWordTap) { WordFollow(followPlaying) { startMs -> onWordTap(index, startMs) } }
                 } else {

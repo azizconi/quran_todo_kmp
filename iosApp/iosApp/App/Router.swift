@@ -30,7 +30,7 @@ enum AppTab: String, CaseIterable, Hashable {
 /// Every destination that can sit on a tab's navigation stack (`Dest` of Kotlin, without Onboarding / Home / Progress / Catalog).
 /// A `Hashable` Swift value so `NavigationStack(path:)` can hold it; `dest` gives the Kotlin `Dest` for the view-model factories.
 enum Route: Hashable {
-    case reader(surah: Int, ayah: Int?, origin: String, hifz: Bool, rangeStart: Int?, rangeEnd: Int?)
+    case reader(surah: Int, ayah: Int?, origin: String, hifz: Bool, rangeStart: Int?, rangeEnd: Int?, withTranslation: Bool = false)
     case mushaf(page: Int, ayahKey: String?)
     case lesson
     /// «Заучивание»: the lesson world as a pushed screen (phase 2).
@@ -64,8 +64,9 @@ enum Route: Hashable {
 
     /// The text reader on [surah] with the usual optional arguments. Use `Router.openReader` to honour the mode "Pages".
     static func reader(_ surah: Int, ayah: Int? = nil, origin: String = "list", hifz: Bool = false,
-                       rangeStart: Int? = nil, rangeEnd: Int? = nil) -> Route {
-        .reader(surah: surah, ayah: ayah, origin: origin, hifz: hifz, rangeStart: rangeStart, rangeEnd: rangeEnd)
+                       rangeStart: Int? = nil, rangeEnd: Int? = nil, withTranslation: Bool = false) -> Route {
+        .reader(surah: surah, ayah: ayah, origin: origin, hifz: hifz, rangeStart: rangeStart, rangeEnd: rangeEnd,
+                withTranslation: withTranslation)
     }
 
     /// Name for analytics (`AppTelemetry.logScreen`).
@@ -102,9 +103,10 @@ enum Route: Hashable {
     /// The Kotlin destination, for `IosUi.shared.reader(route:)`, `mushaf(route:)`, `tafsir(route:)`.
     var dest: Dest {
         switch self {
-        case let .reader(surah, ayah, origin, hifz, start, end):
+        case let .reader(surah, ayah, origin, hifz, start, end, withTranslation):
             return DestReader(surah: Int32(surah), ayah: ayah.map { KotlinInt(int: Int32($0)) }, origin: origin, hifz: hifz,
-                               rangeStart: start.map { KotlinInt(int: Int32($0)) }, rangeEnd: end.map { KotlinInt(int: Int32($0)) })
+                               rangeStart: start.map { KotlinInt(int: Int32($0)) }, rangeEnd: end.map { KotlinInt(int: Int32($0)) },
+                              withTranslation: withTranslation)
         case let .mushaf(page, key): return DestMushaf(page: Int32(page), ayahKey: key, memory: nil)
         case .lesson: return DestLesson.shared
         case .memorize: return DestMemorize.shared
@@ -137,7 +139,7 @@ enum Route: Hashable {
         switch dest {
         case let d as DestReader:
             self = .reader(surah: Int(d.surah), ayah: d.ayah.map { Int(truncating: $0) }, origin: d.origin, hifz: d.hifz,
-                           rangeStart: d.rangeStart.map { Int(truncating: $0) }, rangeEnd: d.rangeEnd.map { Int(truncating: $0) })
+                           rangeStart: d.rangeStart.map { Int(truncating: $0) }, rangeEnd: d.rangeEnd.map { Int(truncating: $0) }, withTranslation: d.withTranslation)
         case let d as DestMushaf: self = .mushaf(page: Int(d.page), ayahKey: d.ayahKey)
         case is DestLesson: self = .lesson
         case is DestMemorize: self = .memorize
@@ -229,7 +231,7 @@ extension Route {
     /// The surah a reader / mushaf route is on (nil for the mushaf without an ayah), to mark its row in the list.
     var surahNumber: Int? {
         switch self {
-        case let .reader(surah, _, _, _, _, _): return surah
+        case let .reader(surah, _, _, _, _, _, _): return surah
         case let .mushaf(m): return m.ayahKey.flatMap { $0.split(separator: ":").first.flatMap { Int($0) } }
         default: return nil
         }
@@ -364,7 +366,7 @@ final class Router {
         let mode: String
         var origin = "goto"
         switch top {
-        case let .reader(s, _, o, _, _, _): surah = s; mode = "list"; origin = o
+        case let .reader(s, _, o, _, _, _, _): surah = s; mode = "list"; origin = o
         case let .mushaf(page, key):
             if let key, let first = key.split(separator: ":").first, let s = Int(first) { surah = s }
             else { surah = Int(MushafPages.shared.firstAyahOf(page: Int32(page)).surah) }
@@ -436,13 +438,16 @@ final class Router {
     /// [readAlong] leaves a `pendingReadAlong` for the reader to start the voice.
     /// [zoomID] is the card the reader zooms out of; it is remembered for the routed screen, so it also holds when the mode "Pages" sends
     /// the reader to the mushaf.
-    func openReader(_ surah: Int, ayah: Int? = nil, origin: String, in tab: AppTab? = nil, readAlong: Bool = false, zoomID: String? = nil) {
+    /// [withTranslation] is for entrances that show the translation of an ayah (its notification, the translation search): the text reader
+    /// opens with the translation for this visit even in the mode "Pages", and the saved view is not changed.
+    func openReader(_ surah: Int, ayah: Int? = nil, origin: String, in tab: AppTab? = nil, readAlong: Bool = false, zoomID: String? = nil,
+                    withTranslation: Bool = false) {
         let request = DestReader(surah: Int32(surah), ayah: ayah.map { KotlinInt(int: Int32($0)) }, origin: origin, hifz: false,
-                                  rangeStart: nil, rangeEnd: nil)
+                                  rangeStart: nil, rangeEnd: nil, withTranslation: withTranslation)
         let routed = ReaderRouting.shared.route(dest: request, layout: IosUi.shared.uiPrefs.readerLayout.value,
                                                 lastRead: IosUi.shared.uiPrefs.lastReadPosition.value)
         if readAlong { pendingReadAlong = ReadAlongRequest(surah: surah, ayah: ayah ?? 1) }
-        let route = Route(dest: routed) ?? .reader(surah, ayah: ayah, origin: origin)
+        let route = Route(dest: routed) ?? .reader(surah, ayah: ayah, origin: origin, withTranslation: withTranslation)
         // Keyed by the stable key of the destination (not the whole route), so a route that was rebuilt still finds its card; the entry
         // goes when the same screen is opened without a card, and old ones only when no stack holds their screen any more.
         if let key = route.zoomKey {
@@ -465,7 +470,7 @@ final class Router {
     /// The first surah of the detail pane: the reading place, or Al-Fatiha. Not counted as an opened surah.
     func selectQuranDetail(_ surah: Int, ayah: Int?) {
         let request = DestReader(surah: Int32(surah), ayah: ayah.map { KotlinInt(int: Int32($0)) }, origin: "list", hifz: false,
-                                  rangeStart: nil, rangeEnd: nil)
+                                  rangeStart: nil, rangeEnd: nil, withTranslation: false)
         let routed = ReaderRouting.shared.route(dest: request, layout: IosUi.shared.uiPrefs.readerLayout.value,
                                                 lastRead: IosUi.shared.uiPrefs.lastReadPosition.value)
         setQuranDetail(Route(dest: routed) ?? .reader(surah, ayah: ayah, origin: "list"), report: false)
@@ -473,11 +478,13 @@ final class Router {
 
     /// The next surah from the end of one (the card «Следующая сура»): pushed without the push animation (the screen has already played
     /// its own hand-over), so Back returns to the surah before it.
-    func continueReader(_ surah: Int, origin: String) {
-        let request = DestReader(surah: Int32(surah), ayah: nil, origin: origin, hifz: false, rangeStart: nil, rangeEnd: nil)
+    /// [withTranslation] keeps a visit that reads with the translation going on in the next surah.
+    func continueReader(_ surah: Int, origin: String, withTranslation: Bool = false) {
+        let request = DestReader(surah: Int32(surah), ayah: nil, origin: origin, hifz: false, rangeStart: nil, rangeEnd: nil,
+                                 withTranslation: withTranslation)
         let routed = ReaderRouting.shared.route(dest: request, layout: IosUi.shared.uiPrefs.readerLayout.value,
                                                 lastRead: IosUi.shared.uiPrefs.lastReadPosition.value)
-        let route = Route(dest: routed) ?? .reader(surah, ayah: nil, origin: origin)
+        let route = Route(dest: routed) ?? .reader(surah, ayah: nil, origin: origin, withTranslation: withTranslation)
         var quiet = Transaction()
         quiet.disablesAnimations = true
         withTransaction(quiet) { push(route) }
@@ -495,8 +502,10 @@ final class Router {
     func openBookmarks(in tab: AppTab? = nil) { push(.bookmarks, in: tab) }
 
     /// The reader on a bookmark / a place the way the Quran tab opens it: the shared place, `ReaderRouting` decides text or pages.
-    func openReadingPlace(_ surah: Int, _ ayah: Int, origin: String = "bookmarks") {
-        openReader(surah, ayah: ayah, origin: origin)
+    /// `withTranslation`: the row of the list shows the translation of the ayah, so the reader opens with it for this visit, in the
+    /// mode "Pages" too (owner decision 2026-12-08); nothing is saved.
+    func openReadingPlace(_ surah: Int, _ ayah: Int, origin: String = "bookmarks", withTranslation: Bool = false) {
+        openReader(surah, ayah: ayah, origin: origin, withTranslation: withTranslation)
     }
 
     /// Replaces the top of the stack (Reader / Mushaf do this for "Go to", Text <-> Pages, "Open as text"). On the lesson cover the root
@@ -640,7 +649,7 @@ final class Router {
         case .listen:
             // The widget's "Listen": the Quran tab at home, and the surah starts on the mini player (back from the reader lands here too).
             if let surah { pendingListen = ListenRequest(surah: surah, ayah: ayah ?? 1) }
-        case .reader: if let surah { pendingSource = linkSource; openReader(surah, ayah: ayah, origin: "reminder", in: .quran) }
+        case .reader: if let surah { pendingSource = linkSource; openReader(surah, ayah: ayah, origin: "reminder", in: .quran, withTranslation: target.withTranslation) }
         case .follow: if let surah { pendingSource = linkSource; openReader(surah, ayah: ayah, origin: "follow", in: .quran, readAlong: true) }
         case .mushaf: if let page = target.page { pendingSource = linkSource; openStack([.mushaf(page: Int(truncating: page), ayahKey: nil)], in: .quran) }
         case .tafsir: if let surah, let ayah { openStack([.tafsir(surah: surah, ayah: ayah, tafsirId: nil)], in: .quran) }

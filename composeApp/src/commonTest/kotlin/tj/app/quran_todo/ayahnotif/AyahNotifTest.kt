@@ -70,7 +70,7 @@ class AyahNotifTest {
         val notice = AyahNotifContent.notice(pick, "text", "Аш-Шарх", AppLanguage.RU)
         assertEquals("Аш-Шарх · 94:5–6", notice.title)
         assertEquals("text", notice.body)
-        assertEquals("quranhifz://reader/94/5", notice.link)
+        assertEquals("quranhifz://reader/94/5?view=translation", notice.link)
         assertTrue(notice.shareText.startsWith("text\n— Аш-Шарх, 94:5–6\nПеревод смыслов: "), notice.shareText)
         assertTrue("…" !in notice.shareText)
     }

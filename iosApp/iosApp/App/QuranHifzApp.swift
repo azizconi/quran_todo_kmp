@@ -126,6 +126,11 @@ struct QuranHifzApp: App {
                 if UserDefaults.standard.object(forKey: "qhMushaf") != nil {
                     IosUi.shared.uiPrefs.setReaderLayout(value: UserDefaults.standard.bool(forKey: "qhMushaf") ? .mushaf : .list)
                 }
+                // QA and screenshots: `-qhView translation` saves that view of the reader (a key of `ReaderView`: arabic_translation,
+                // translation, arabic, pages), for the views that otherwise need a tap in «Aa».
+                if let key = UserDefaults.standard.string(forKey: "qhView"), let view = ReaderView.companion.fromKey(key: key) {
+                    IosUi.shared.uiPrefs.setReaderView(value: view, source: AnalyticsValues.shared.SOURCE_UNKNOWN)
+                }
                 // QA and screenshots: `-qhOpen quranhifz://plan` as a launch argument opens that place (simulator taps are not scriptable).
                 if let link = UserDefaults.standard.string(forKey: "qhOpen"), let url = URL(string: link) {
                     try? await Task.sleep(for: .milliseconds(600))

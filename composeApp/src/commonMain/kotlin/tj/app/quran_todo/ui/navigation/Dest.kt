@@ -21,6 +21,12 @@ sealed interface Dest {
         val hifz: Boolean = false,
         val rangeStart: Int? = null,
         val rangeEnd: Int? = null,
+        /**
+         * The person comes for the translation of this ayah (the ayah notification, the day-ayah widget, the ayah of the day): this visit
+         * shows the translation whatever the saved view is, and stays in the text reader in the mode "Pages" too. Nothing is saved: the
+         * next opening follows the saved view again. A saved view that already shows the translation is kept as it is.
+         */
+        val withTranslation: Boolean = false,
     ) : Dest
 
     /**

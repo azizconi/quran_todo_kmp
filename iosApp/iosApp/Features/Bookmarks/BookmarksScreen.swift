@@ -69,7 +69,7 @@ struct BookmarksScreen: View {
 
     private func rowView(_ row: BookmarkRow) -> some View {
         Button { Track.tap("bookmarks_open_reading_place");
-            router.openReadingPlace(Int(row.surah), Int(row.ayah))
+            router.openReadingPlace(Int(row.surah), Int(row.ayah), withTranslation: true)
         } label: {
             VStack(alignment: .leading, spacing: QhSpacing.x1) {
                 HStack(spacing: QhSpacing.x2) {

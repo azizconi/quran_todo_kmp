@@ -129,7 +129,8 @@ fun BookmarksScreen(
                         modifier = undoRowMotion(),
                         row = row,
                         deleteLabel = deleteLabel,
-                        onOpen = { onOpenReader(Dest.Reader(surah = row.surah, ayah = row.ayah, origin = Origin.SEARCH)) },
+                        // The row shows the translation of the ayah, so the reader opens with it for this visit (owner decision 2026-12-08).
+                        onOpen = { onOpenReader(Dest.Reader(surah = row.surah, ayah = row.ayah, origin = Origin.SEARCH, withTranslation = true)) },
                         onDelete = { store.remove(row.surah, row.ayah)?.let { undo.offer(it) } },
                     )
                 }

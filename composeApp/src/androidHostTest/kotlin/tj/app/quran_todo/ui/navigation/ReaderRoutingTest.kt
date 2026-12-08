@@ -74,4 +74,18 @@ class ReaderRoutingTest {
         assertEquals(Dest.Mushaf(page = 42), ReaderRouting.pagesFor(2, 255))
         assertEquals(Dest.Mushaf(page = 1), ReaderRouting.pagesFor(1, 1))
     }
+
+    @Test
+    fun aRequestThatCameForTheTranslationStaysInTheTextReaderInThePagesMode() {
+        // The ayah notification: a page of the mushaf has no translation, so the request is not turned into a page.
+        val fromNotification = Dest.Reader(surah = 94, ayah = 5, origin = "link", withTranslation = true)
+        assertSame(fromNotification, ReaderRouting.route(fromNotification, ReaderLayout.MUSHAF))
+        assertSame(fromNotification, ReaderRouting.route(fromNotification, ReaderLayout.LIST))
+        assertEquals(false, ReaderRouting.canOpenAsPage(fromNotification))
+        // The same place without the mark follows the saved mode as before.
+        assertEquals(
+            Dest.Mushaf(page = 596, ayahKey = "94:5"),
+            ReaderRouting.route(fromNotification.copy(withTranslation = false), ReaderLayout.MUSHAF),
+        )
+    }
 }

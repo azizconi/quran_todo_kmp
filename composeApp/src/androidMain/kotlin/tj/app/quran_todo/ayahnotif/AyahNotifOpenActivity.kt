@@ -2,10 +2,12 @@ package tj.app.quran_todo.ayahnotif
 
 import android.app.Activity
 import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
 import androidx.core.app.NotificationManagerCompat
 import tj.app.quran_todo.MainActivity
 import tj.app.quran_todo.common.analytics.NotificationTelemetry
+import tj.app.quran_todo.ui.navigation.DeepLink
 
 /**
  * The invisible step between the ayah notification and the app (no window, finishes at once): counts the tap, then opens
@@ -29,8 +31,10 @@ class AyahNotifOpenActivity : Activity() {
                 val how = intent.getStringExtra(EXTRA_HOW) ?: AyahNotifAnalytics.ACTION_TAP
                 AyahNotifAnalytics.opened(theme, how)
                 if (how == AyahNotifAnalytics.ACTION_TAP) NotificationTelemetry.opened("ayah") else NotificationTelemetry.opened("ayah", how)
+                // A notification posted by the previous version still holds the link without the mark; this notification shows the translation,
+                // so its tap must open the reader with the translation too.
                 startActivity(
-                    Intent(Intent.ACTION_VIEW, link, this, MainActivity::class.java)
+                    Intent(Intent.ACTION_VIEW, Uri.parse(DeepLink.withTranslation(link.toString())), this, MainActivity::class.java)
                         .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP),
                 )
             }

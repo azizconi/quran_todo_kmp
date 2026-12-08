@@ -26,6 +26,16 @@ class DeepLinkRoutesTest {
     }
 
     @Test
+    fun theTranslationMarkKeepsTheTextReaderEvenWhenThePersonReadsInPages() {
+        val stack = route("quranhifz://reader/94/5?view=translation", ReaderLayout.MUSHAF).stack
+        assertEquals(
+            listOf<Dest>(Dest.Reader(surah = 94, ayah = 5, origin = DeepLinkRoutes.ReaderOrigin, withTranslation = true)),
+            stack,
+        )
+        assertTrue(route("quranhifz://reader/94/5", ReaderLayout.MUSHAF).stack.single() is Dest.Mushaf)
+    }
+
+    @Test
     fun settingsTabsAndTheirChildren() {
         assertEquals(DeepLinkRoute(TabId.SETTINGS, emptyList()), route("quranhifz://settings"))
         assertEquals(DeepLinkRoute(TabId.SETTINGS, listOf(Dest.TextSize)), route("quranhifz://settings/text"))

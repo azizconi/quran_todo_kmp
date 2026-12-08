@@ -415,6 +415,12 @@ class ReminderNoticesTest {
     }
 
     @Test
+    fun theTranslationMarkOfTheReaderLinkIsKept() {
+        assertEquals(ReminderTarget.Reader(18, 12, withTranslation = true), ReminderLink.parse("reader", 18, 12, withTranslation = true))
+        assertEquals(false, (ReminderLink.parse("reader", 18, 12) as ReminderTarget.Reader).withTranslation)
+    }
+
+    @Test
     fun anythingElseIsNotALink() {
         assertNull(ReminderLink.parse(null, 18, 12))
         assertNull(ReminderLink.parse("settings", 0, 0))

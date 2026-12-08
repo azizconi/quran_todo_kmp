@@ -12,6 +12,9 @@ import tj.app.quran_todo.data.translation.TranslationChoice
 import tj.app.quran_todo.data.translation.TranslationEdition
 import tj.app.quran_todo.data.translation.TranslationVersions
 import tj.app.quran_todo.data.translation.TranslationFootnotes
+import tj.app.quran_todo.ui.navigation.DeepLink
+import tj.app.quran_todo.ui.navigation.DeepLinkKind
+import tj.app.quran_todo.ui.navigation.DeepLinkTarget
 
 /** What one notification says and where it leads. [body] is exactly the bundled translation of the place. */
 data class AyahNotice(
@@ -119,8 +122,12 @@ object AyahNotifContent {
     /** "Ash-Sharh · 94:5–6". */
     fun title(pick: AyahPick, surahName: String): String = "$surahName · ${pick.reference}"
 
-    /** The reader at the first ayah of the place. */
-    fun link(pick: AyahPick): String = "quranhifz://reader/${pick.surah}/${pick.from}"
+    /**
+     * The reader at the first ayah of the place, with the translation on this visit (`?view=translation`): the notification is the
+     * translation, so the person must find it again whatever view they saved (the pages and "Arabic" have none).
+     */
+    fun link(pick: AyahPick): String =
+        DeepLink.build(DeepLinkTarget(DeepLinkKind.READER, surah = pick.surah, ayah = pick.from, withTranslation = true))
 
     /** The text, "— Ash-Sharh, 94:5–6" and the source of the translation. No link to a store. */
     fun shareText(

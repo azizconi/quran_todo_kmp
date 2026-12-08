@@ -570,5 +570,7 @@ class FeedViewModelTest {
         assertEquals(2, route.surah)
         assertEquals(255, route.ayah)
         assertEquals("scroll", route.origin)
+        // The page of «Листать» shows the translation, so the reader it opens does too, in the mode "Pages" as well.
+        assertTrue(route.withTranslation)
     }
 }

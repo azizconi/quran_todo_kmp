@@ -161,6 +161,8 @@ internal fun AyahRow(
     onToggleArabic: (Int) -> Unit = {},
     /** Read once by the list ([rememberAyahRowPrefs]); null: the row reads the settings itself. */
     rowPrefs: AyahRowPrefs? = null,
+    /** The place in plain digits ("94:5") shown above the text in the views that show the translation (`ReaderView.showsAyahLabel`); null: none. */
+    ayahLabel: String? = null,
 ) {
     val colors = QhTheme.colors
     val reduced = LocalReducedMotion.current
@@ -251,6 +253,12 @@ internal fun AyahRow(
             if (marked && (model.ayah.numberInSurah > 1 || model.ayah.surahNumber != 1)) {
                 MushafMarkLine(line = remember(model.marks, mushaf) { mushaf.markLine(model.marks.copy(page = null)) })
             }
+            if (hifz == null && ayahLabel != null) {
+                // The place in plain digits above the text, like the verse key of other Quran apps; the end sign keeps the mushaf form.
+                // The dot of a weak ayah belongs to the end sign; the label takes it over only while the Arabic (and its sign) is hidden.
+                AyahLabel(text = ayahLabel, status = model.status, weak = model.weak && arabicHidden)
+                Spacer(Modifier.height(QhSpacing.x2))
+            }
             if (hifz != null) {
                 // Memorize mode keeps its own number ring with the status (the recall controls hang under the text).
                 Row(
@@ -285,7 +293,10 @@ internal fun AyahRow(
                     animationSpec = if (reduced) tween(150) else tween(260),
                     label = "ayah-arabic",
                 ) { hidden ->
-                    if (hidden) {
+                    if (hidden && ayahLabel != null) {
+                        // The label above stands in place of the lone sign: nothing is drawn here.
+                        Spacer(Modifier.fillMaxWidth().height(0.dp))
+                    } else if (hidden) {
                         Text(
                             text = hiddenEndMark,
                             style = QhTheme.type.quranInline(getQuranFontFamily(), 28.sp),
@@ -327,7 +338,8 @@ internal fun AyahRow(
                         color = colors.inkSecondary,
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(top = QhSpacing.x3),
+                            // Under the label alone the 8 dp below it are the whole gap.
+                            .padding(top = if (arabicHidden && ayahLabel != null) 0.dp else QhSpacing.x3),
                     )
                 } else if (translationMissing) {
                     TranslationMissingNote(copy = copy, onRetry = onRetryTranslation)

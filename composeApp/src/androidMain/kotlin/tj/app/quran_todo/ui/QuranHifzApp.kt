@@ -523,7 +523,9 @@ private fun AppNavigation() {
             openPlan = { navController.navigateOnce(Dest.Plan) },
             openProgress = { navController.navigateOnce(Dest.Progress) },
             openFeed = { surah, ayah -> navController.navigateOnce(Dest.Feed(surah = surah, ayah = ayah)) },
-            openDayAyah = { surah, ayah -> openReader(Dest.Reader(surah = surah, ayah = ayah, origin = "day_ayah")) },
+            // The card shows the Arabic and the translation and its button says "Tafsir", so the tap opens the tafsir of that ayah (like iOS),
+            // not the reader by the saved view.
+            openDayAyah = { surah, ayah -> navController.navigateOnce(Dest.Tafsir(surah = surah, ayah = ayah)) },
             openKhatm = { navController.navigateOnce(Dest.Khatm()) },
             openKhatmPicker = { navController.navigateOnce(Dest.Khatm(pickTarget = true)) },
             openMushaf = { page -> navController.navigateOnce(Dest.Mushaf(page = page)) },
@@ -1011,7 +1013,7 @@ private fun NavController.openFromReminder(target: ReminderTarget, uiPrefs: UiPr
         ReminderTarget.Season -> popBackStack<Dest.Home>(inclusive = false)
         is ReminderTarget.Reader -> navigate(
             SurahOpenLog.route(
-                Dest.Reader(surah = target.surah, ayah = target.ayah, origin = ReminderOrigin),
+                Dest.Reader(surah = target.surah, ayah = target.ayah, origin = ReminderOrigin, withTranslation = target.withTranslation),
                 uiPrefs.readerLayout.value,
                 uiPrefs.lastReadPosition.value,
             ),

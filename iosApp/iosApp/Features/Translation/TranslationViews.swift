@@ -153,7 +153,7 @@ struct TranslationSearchView: View {
             QhRowDivider(startIndent: QhSpacing.screen)
         }
         .contentShape(Rectangle())
-        .pressable(scale: 0.995) { Track.tap("translation_open_reader"); router.openReader(Int(hit.surah), ayah: Int(hit.ayahInSurah), origin: "search") }
+        .pressable(scale: 0.995) { Track.tap("translation_open_reader"); router.openReader(Int(hit.surah), ayah: Int(hit.ayahInSurah), origin: "search", withTranslation: true) }
         .accessibilityElement(children: .combine)
     }
 }

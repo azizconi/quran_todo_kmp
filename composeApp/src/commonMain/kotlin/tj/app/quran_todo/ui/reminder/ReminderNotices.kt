@@ -32,7 +32,12 @@ sealed interface ReminderTarget {
     data object Season : ReminderTarget
 
     /** The reader at [surah]; [ayah] is the number in the surah, null when only the surah is known. */
-    data class Reader(val surah: Int, val ayah: Int?) : ReminderTarget
+    data class Reader(
+        val surah: Int,
+        val ayah: Int?,
+        /** The tap came from something that showed the translation of this ayah (the wide "Ayah of the day" widget): `Dest.Reader.withTranslation`. */
+        val withTranslation: Boolean = false,
+    ) : ReminderTarget
 }
 
 /** The notification as it will be posted. */

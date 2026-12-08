@@ -521,10 +521,14 @@ class FeedViewModel(
         prefs.markHintDone()
     }
 
-    /** «Открыть в чтении»: the reader on the current ayah; the stack opens it and the place follows. */
+    /**
+     * «Открыть в чтении»: the reader on the current ayah; the stack opens it and the place follows. The page here shows the ayah with
+     * its translation, so the reader opens with the translation for this visit whatever the saved view is
+     * (`Dest.Reader.withTranslation`; owner, 2026-12-08).
+     */
     fun openInReader(): Dest.Reader {
         val position = FeedMath.positionOf(index.value)
-        return Dest.Reader(surah = position.surah, ayah = position.ayah, origin = Origin.SCROLL)
+        return Dest.Reader(surah = position.surah, ayah = position.ayah, origin = Origin.SCROLL, withTranslation = true)
     }
 
     /** The sound moved: the pager follows it while the person listens here; the end of a surah stops it on the end page. */

@@ -10,13 +10,15 @@ import tj.app.quran_todo.ui.state.ReaderLayout
  * `NavController.openReader`, which sends it through [route]: with the reader in the mode "Pages" ([ReaderLayout.MUSHAF]) the same
  * request opens [Dest.Mushaf] on the page of the ayah, in the mode "Text" it stays what it was.
  *
- * Two requests stay in the text reader whatever the mode is: "Check yourself" of the lesson (`hifz = true`, which hides the ayahs of a
- * passage in the text) and a request for a range of ayahs (`rangeStart` / `rangeEnd`, the passages of the lesson and of "Listen to the
- * old"): both need the text.
+ * Three requests stay in the text reader whatever the mode is: "Check yourself" of the lesson (`hifz = true`, which hides the ayahs of a
+ * passage in the text), a request for a range of ayahs (`rangeStart` / `rangeEnd`, the passages of the lesson and of "Listen to the
+ * old"): both need the text; and a request that comes for the translation of an ayah (`withTranslation`, the ayah notification): a page
+ * of the mushaf has no translation, so the person would not see what they came for.
  */
 object ReaderRouting {
-    /** A request for the reader that the mode "Pages" may show as a page: not the check of the lesson and not a passage. */
-    fun canOpenAsPage(dest: Dest.Reader): Boolean = !dest.hifz && dest.rangeStart == null && dest.rangeEnd == null
+    /** A request for the reader that the mode "Pages" may show as a page: not the check of the lesson, not a passage, not "with the translation". */
+    fun canOpenAsPage(dest: Dest.Reader): Boolean =
+        !dest.hifz && dest.rangeStart == null && dest.rangeEnd == null && !dest.withTranslation
 
     /**
      * Where [dest] goes in the mode [layout]. [lastRead] is where the person stopped reading: a surah opened with no ayah in the mode
@@ -43,8 +45,12 @@ object ReaderRouting {
     /** Origin of a reader opened by "Go to" from the title of another surah: it matches no shared element, so it simply slides in. */
     const val FROM_GOTO = "goto"
 
-    /** The text reader on [ayah] of [surah]: what "Go to" asks for when the surah is another one (the mode is the text already). */
-    fun goTo(surah: Int, ayah: Int): Dest.Reader = Dest.Reader(surah = surah, ayah = ayah, origin = FROM_GOTO)
+    /**
+     * The text reader on [ayah] of [surah]: what "Go to" asks for when the surah is another one (the mode is the text already).
+     * [withTranslation] carries on a visit that came for the translation (`ReaderViewModel.carriesTranslation`).
+     */
+    fun goTo(surah: Int, ayah: Int, withTranslation: Boolean = false): Dest.Reader =
+        Dest.Reader(surah = surah, ayah = ayah, origin = FROM_GOTO, withTranslation = withTranslation)
 
     /** The text reader on the first ayah of [page]: what the switch "Pages to Text" and "Open as text" open. */
     fun textFor(page: Int): Dest.Reader {

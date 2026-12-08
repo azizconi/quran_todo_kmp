@@ -114,6 +114,9 @@ struct AyahRowData: Equatable {
     var similar: Bool
     /// The word the voice has got to in this ayah ("Follow my reading"); nil for every other ayah.
     var voiceWord: Int?
+    /// The place of the ayah in plain digits («94:5») above the text, in the views that show the translation
+    /// (`ReaderView.showsAyahLabel`); nil: none.
+    var label: String?
 }
 
 struct AyahRowCallbacks {
@@ -147,9 +150,19 @@ struct AyahRowView: View, Equatable {
             if let line = data.markLine {
                 MushafMarkLineView(start: line[0], end: line[1], spoken: data.markSpoken).padding(.bottom, 2)
             }
+            if let label = data.label {
+                // The weak dot belongs to the end sign; the label shows it only while no sign is drawn (the Arabic is hidden).
+                AyahLabelChip(text: label, status: data.status, weak: data.weak && data.arabicHidden)
+                    .padding(.bottom, QhSpacing.x2)
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel(data.arabicHidden ? endSign.spoken : "")
+                    .accessibilityHidden(!data.arabicHidden)
+            }
             arabic
             if let t = data.translation, !t.isEmpty {
-                FootnotedTextCore(text: t, footnotes: data.footnotes, onOpen: callbacks.openNote).translationAlignment(t).padding(.top, QhSpacing.x3)
+                // Under the label alone («Только перевод») the gap of the label is the whole distance; under the Arabic it is one step more.
+                FootnotedTextCore(text: t, footnotes: data.footnotes, onOpen: callbacks.openNote).translationAlignment(t)
+                    .padding(.top, data.arabicHidden && data.label != nil ? 0 : QhSpacing.x3)
             } else if data.translationMissing {
                 HStack(spacing: 0) {
                     Text("\(copy.reader.translationNotLoaded) \u{00B7} ").qhText({ $0.callout }, color: { $0.inkSecondary })
@@ -212,7 +225,10 @@ struct AyahRowView: View, Equatable {
     }
 
     @ViewBuilder private var arabic: some View {
-        if data.arabicHidden {
+        if data.arabicHidden && data.label != nil {
+            // «Только перевод» with the label: nothing stands in place of the Arabic, the label above already names the place.
+            EmptyView()
+        } else if data.arabicHidden {
             // «Только перевод»: only the sign with the number stays where the Arabic would be, so the place in the surah is known.
             HStack(spacing: 0) {
                 AyahEndSign(spec: endSign, face: data.face, fontSize: 28)
@@ -242,6 +258,37 @@ struct AyahRowView: View, Equatable {
             QuranText(ayah: data.ayah, face: data.face, readingSize: CGFloat(data.size), showTajweed: data.tajweed, endSign: endSign,
                       single: true)
                 .equatable()
+        }
+    }
+}
+
+/// The place of an ayah, «94:5», in plain digits above its text in the views that show the translation: Arabic digits inside the end sign
+/// are hard to read next to a translation, so the sign stays as the mushaf prints it and this label carries the number. The look follows
+/// the outlined verse-key box of other Quran apps, in our palette: a capsule with an outline and no fill, coloured by the status of the
+/// ayah (learning, learned), a weak ayah gets a small dot after it.
+struct AyahLabelChip: View {
+    @Environment(\.qh) private var qh
+    let text: String
+    let status: QhStatus?
+    let weak: Bool
+
+    var body: some View {
+        let c = qh.colors
+        let textColor: Color
+        let outline: Color
+        switch status {
+        case .learned: textColor = c.learned; outline = c.learned
+        case .learning: textColor = c.learning; outline = c.learning
+        default: textColor = c.inkSecondary; outline = c.gold.opacity(0.45)
+        }
+        return HStack(spacing: 6) {
+            Text(text)
+                .font(.custom("Manrope-Bold", fixedSize: 12))
+                .monospacedDigit()
+                .foregroundStyle(textColor)
+                .padding(.horizontal, 8).padding(.vertical, 3)
+                .overlay(Capsule().strokeBorder(outline, lineWidth: 1))
+            if weak { Circle().fill(c.due).frame(width: 6, height: 6) }
         }
     }
 }
@@ -438,7 +485,8 @@ struct ReaderRowHost: View, Equatable {
                 meaningsOn: prefs.wordMeanings && !recallPresent, meaningWord: meaningWord,
                 tajweed: prefs.tajweed, face: prefs.face, size: prefs.size,
                 similar: prefs.similarMarks && !recallPresent && SimilarService.shared.hasSimilar(surah: model.number, ayah: Int(ayah.numberInSurah)),
-                voiceWord: voiceWord
+                voiceWord: voiceWord,
+                label: view.showsAyahLabel ? ReaderView.companion.ayahLabel(surah: Int32(model.number), ayah: ayah.numberInSurah) : nil
             )
             let callbacks = AyahRowCallbacks(select: actions.select, more: actions.more, retryTranslation: { model.vm.retryTranslation() },
                                              wordTap: actions.wordTap, openNote: actions.openNote)

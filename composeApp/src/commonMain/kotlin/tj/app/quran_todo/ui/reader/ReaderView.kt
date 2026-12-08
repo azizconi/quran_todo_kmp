@@ -21,6 +21,14 @@ enum class ReaderView(val key: String) {
     /** False for ARABIC and PAGES. */
     val showsTranslation: Boolean get() = this == ARABIC_TRANSLATION || this == TRANSLATION
 
+    /**
+     * The row of an ayah carries a small label with its place in plain digits ([ayahLabel], 94:5) above the text, the way the apps
+     * that show a translation do (Quran.com, Quran for Android, Muslim Pro, the cards of Tarteel): a person who reads the translation
+     * may not read the Eastern Arabic digits of the sign that closes the Arabic (owner, 2026-12-08). The sign itself stays as the
+     * mushaf prints it. True for the views that show the translation; ARABIC keeps the look of the mushaf, and PAGES is the mushaf.
+     */
+    val showsAyahLabel: Boolean get() = showsTranslation
+
     companion object {
         fun fromKey(key: String?): ReaderView? = entries.firstOrNull { it.key == key }
 
@@ -30,6 +38,17 @@ enum class ReaderView(val key: String) {
             showTranslation -> ARABIC_TRANSLATION
             else -> ARABIC
         }
+
+        /**
+         * The view of one visit of the text reader. [withTranslation] is a visit that came for the translation
+         * (`Dest.Reader.withTranslation`): a saved view that hides it (ARABIC, PAGES) is shown as ARABIC_TRANSLATION, one that shows it
+         * stays. Nothing is stored.
+         */
+        fun forVisit(saved: ReaderView, withTranslation: Boolean): ReaderView =
+            if (withTranslation && !saved.showsTranslation) ARABIC_TRANSLATION else saved
+
+        /** The text of the label of an ayah ([showsAyahLabel]): surah and ayah in plain digits in every language, 94:5. */
+        fun ayahLabel(surah: Int, ayah: Int): String = "$surah:$ayah"
 
         /** The rows of «Aa» that are stored views; the fifth row, «По одному аяту», is a jump into «Листать», not a view. */
         val Offered: List<ReaderView> = listOf(ARABIC_TRANSLATION, TRANSLATION, ARABIC, PAGES)

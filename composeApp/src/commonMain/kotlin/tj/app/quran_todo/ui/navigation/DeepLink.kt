@@ -44,6 +44,11 @@ data class DeepLinkTarget(
     val page: Int? = null,
     /** The link carries `src=share`: it came from a shared ayah or card. Not part of the place; see [DeepLink.noteOpened]. */
     val fromShare: Boolean = false,
+    /**
+     * A `reader` link that carries `view=translation`: the person comes for the translation of this ayah (the ayah notification, the
+     * day-ayah widget), so the reader shows it on this visit whatever the saved view is ([Dest.Reader.withTranslation]).
+     */
+    val withTranslation: Boolean = false,
 ) {
     /**
      * Phase 2 (three tabs): where the link lands. Settings links and "My goals" land on [TabId.SETTINGS], "quran" and the places of the
@@ -77,6 +82,9 @@ data class DeepLinkTarget(
  * `quranhifz://mushaf/50`, `quranhifz://tafsir/2/255`. Stage 3: `quranhifz://scroll`, `quranhifz://scroll/2`, `quranhifz://scroll/2/255` (the
  * same target as `feed`, which is still read) and `quranhifz://bookmarks`. A link that points at a place that does not exist (surah 115, ayah 300 of
  * Al-Baqarah, page 605) is rejected whole.
+ *
+ * Two query marks ride on a link without changing its place: `src=share` ([SHARE_MARK]) and, on a `reader` link, `view=translation`
+ * ([TRANSLATION_MARK]: the ayah notification and the "Ayah of the day" widget, whose reader shows the translation on that visit).
  */
 object DeepLink {
     const val SCHEME = "quranhifz"
@@ -86,12 +94,30 @@ object DeepLink {
     /** The query mark of a link that a share put out (`quranhifz://reader/2/255?src=share`). */
     const val SHARE_MARK = "src=share"
 
+    /** The query mark of a `reader` link that asks for the translation on this visit (`quranhifz://reader/94/5?view=translation`). */
+    const val TRANSLATION_MARK = "view=translation"
+
     /** The target of [url], or null when it is not a link of the app or points at a place that does not exist. */
     fun parse(url: String): DeepLinkTarget? {
         val target = parsePlace(url) ?: return null
         val rest = url.trim().substringAfter("://", "").substringBefore('#')
-        val shared = '?' in rest && parseQuery(rest.substringAfter('?'))["src"].equals("share", ignoreCase = true)
-        return if (shared) target.copy(fromShare = true) else target
+        if ('?' !in rest) return target
+        val query = parseQuery(rest.substringAfter('?'))
+        val shared = query["src"].equals("share", ignoreCase = true)
+        val translation = target.kind == DeepLinkKind.READER && query["view"].equals("translation", ignoreCase = true)
+        return if (shared || translation) target.copy(fromShare = shared, withTranslation = translation) else target
+    }
+
+    /**
+     * [url] as a link that asks for the translation ([TRANSLATION_MARK]). For the ayah notifications that were put out before the mark
+     * existed (iOS schedules them days ahead, Android keeps one in the shade): the one who opens them adds it. A link that is not a
+     * `reader` link of the app comes back as it is.
+     */
+    fun withTranslation(url: String): String {
+        val target = parse(url) ?: return url
+        if (target.kind != DeepLinkKind.READER || target.withTranslation) return url
+        val base = url.trim().substringBefore('#')
+        return base + (if ('?' in base) "&" else "?") + TRANSLATION_MARK
     }
 
     /**
@@ -211,11 +237,12 @@ object DeepLink {
             DeepLinkKind.TAFSIR -> withPlace("tafsir", target)
             DeepLinkKind.MUSHAF -> target.page?.let { "mushaf/$it" } ?: "mushaf"
         }
-        return Prefix + path
+        val translation = target.withTranslation && target.kind == DeepLinkKind.READER
+        return Prefix + path + if (translation) "?$TRANSLATION_MARK" else ""
     }
 
     /** [build] with the mark of a share: the link a shared ayah or card carries, so that opening it is counted ([noteOpened]). */
-    fun buildForShare(target: DeepLinkTarget): String = build(target) + "?" + SHARE_MARK
+    fun buildForShare(target: DeepLinkTarget): String = build(target).let { it + (if ('?' in it) "&" else "?") + SHARE_MARK }
 
     private fun withPlace(name: String, target: DeepLinkTarget): String {
         val surah = target.surah ?: return name

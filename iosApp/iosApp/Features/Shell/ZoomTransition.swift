@@ -28,7 +28,7 @@ extension Route {
     /// that opened it and the route the stack holds). Every mushaf page is one key, since the Pages mode reroutes the reader to it.
     var zoomKey: String? {
         switch self {
-        case let .reader(surah, _, _, _, _, _): return "reader.\(surah)"
+        case let .reader(surah, _, _, _, _, _, _): return "reader.\(surah)"
         case .mushaf: return "mushaf"
         default: return nil
         }
@@ -41,7 +41,7 @@ extension Route {
         if let remembered { return remembered }
         switch self {
         case .lesson: return tab == .quran ? QhZoomID.lessonStrip : QhZoomID.lesson
-        case let .reader(surah, _, _, _, _, _): return tab == .quran ? QhZoomID.surah(surah) : nil
+        case let .reader(surah, _, _, _, _, _, _): return tab == .quran ? QhZoomID.surah(surah) : nil
         default: return nil
         }
     }

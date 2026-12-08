@@ -77,25 +77,27 @@ internal data class PaneTarget(
     val page: Int,
     val ayahKey: String,
     val origin: String,
+    /** The text reader shows the translation on this visit whatever the saved view is ([Dest.Reader.withTranslation]). */
+    val withTranslation: Boolean = false,
 ) {
-    val reader: Dest.Reader get() = Dest.Reader(surah = surah, ayah = ayah.takeIf { it > 0 }, origin = origin)
+    val reader: Dest.Reader get() = Dest.Reader(surah = surah, ayah = ayah.takeIf { it > 0 }, origin = origin, withTranslation = withTranslation)
     val mushafRoute: Dest.Mushaf get() = Dest.Mushaf(page = page, ayahKey = ayahKey.ifEmpty { null })
 
     /** The part of the target that makes a new screen: the same surah at another ayah is another reader too. */
-    val key: String get() = "$mushaf/$surah/$ayah/$page/$ayahKey"
+    val key: String get() = "$mushaf/$surah/$ayah/$page/$ayahKey/$withTranslation"
 
     companion object {
         fun of(dest: Dest): PaneTarget? = when (dest) {
-            is Dest.Reader -> PaneTarget(false, dest.surah, dest.ayah ?: 0, 0, "", dest.origin)
+            is Dest.Reader -> PaneTarget(false, dest.surah, dest.ayah ?: 0, 0, "", dest.origin, dest.withTranslation)
             is Dest.Mushaf -> PaneTarget(true, 0, 0, dest.page, dest.ayahKey.orEmpty(), Origin.LIST)
             else -> null
         }
 
         val Saver: Saver<PaneTarget?, Any> = listSaver(
-            save = { t -> if (t == null) emptyList() else listOf(t.mushaf, t.surah, t.ayah, t.page, t.ayahKey, t.origin) },
+            save = { t -> if (t == null) emptyList() else listOf(t.mushaf, t.surah, t.ayah, t.page, t.ayahKey, t.origin, t.withTranslation) },
             restore = { list ->
                 if (list.isEmpty()) null
-                else PaneTarget(list[0] as Boolean, list[1] as Int, list[2] as Int, list[3] as Int, list[4] as String, list[5] as String)
+                else PaneTarget(list[0] as Boolean, list[1] as Int, list[2] as Int, list[3] as Int, list[4] as String, list[5] as String, list.getOrNull(6) as? Boolean ?: false)
             },
         )
     }

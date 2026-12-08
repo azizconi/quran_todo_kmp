@@ -17,6 +17,7 @@ internal object ReminderLink {
     const val EXTRA_OPEN = "tj.app.quran_todo.extra.REMINDER_OPEN"
     const val EXTRA_SURAH = "tj.app.quran_todo.extra.REMINDER_SURAH"
     const val EXTRA_AYAH = "tj.app.quran_todo.extra.REMINDER_AYAH"
+    const val EXTRA_TRANSLATION = "tj.app.quran_todo.extra.REMINDER_TRANSLATION"
 
     /** Who made the link: the home screen widget says so (task F5b), the notification leaves it out. */
     const val EXTRA_SOURCE = "tj.app.quran_todo.extra.REMINDER_SOURCE"
@@ -48,6 +49,7 @@ internal object ReminderLink {
                         putExtra(EXTRA_OPEN, OPEN_READER)
                         putExtra(EXTRA_SURAH, target.surah)
                         target.ayah?.let { putExtra(EXTRA_AYAH, it) }
+                        if (target.withTranslation) putExtra(EXTRA_TRANSLATION, true)
                     }
                 }
             }
@@ -64,6 +66,7 @@ internal object ReminderLink {
             open = intent.getStringExtra(EXTRA_OPEN),
             surah = intent.getIntExtra(EXTRA_SURAH, 0),
             ayah = intent.getIntExtra(EXTRA_AYAH, 0),
+            withTranslation = intent.getBooleanExtra(EXTRA_TRANSLATION, false),
         )
     }
 
@@ -79,15 +82,16 @@ internal object ReminderLink {
         intent.removeExtra(EXTRA_OPEN)
         intent.removeExtra(EXTRA_SURAH)
         intent.removeExtra(EXTRA_AYAH)
+        intent.removeExtra(EXTRA_TRANSLATION)
     }
 
     /** The extras as values; a reader link with a surah outside 1..114 is not a link. [ayah] 0 means "not given". */
-    fun parse(open: String?, surah: Int, ayah: Int): ReminderTarget? = when (open) {
+    fun parse(open: String?, surah: Int, ayah: Int, withTranslation: Boolean = false): ReminderTarget? = when (open) {
         OPEN_LESSON -> ReminderTarget.Lesson
         OPEN_RAMADAN -> ReminderTarget.Ramadan
         OPEN_NIGHTS -> ReminderTarget.RamadanNights
         OPEN_SEASON -> ReminderTarget.Season
-        OPEN_READER -> if (surah in 1..114) ReminderTarget.Reader(surah, ayah.takeIf { it > 0 }) else null
+        OPEN_READER -> if (surah in 1..114) ReminderTarget.Reader(surah, ayah.takeIf { it > 0 }, withTranslation) else null
         else -> null
     }
 }

@@ -132,7 +132,12 @@ class AyahOfDayWidget : GlanceAppWidget() {
     private fun Content(context: Context, model: AyahWidgetModel, wide: Boolean) {
         val c = GlanceTheme.colors
         val open = actionStartActivity(
-            ReminderLink.intentFor(context, ReminderTarget.Reader(model.surah, model.ayah), source = ReminderLink.SOURCE_WIDGET),
+            // Only the wide size draws the translation; the tap then opens the reader with it (the small size shows Arabic only).
+            ReminderLink.intentFor(
+                context,
+                ReminderTarget.Reader(model.surah, model.ayah, withTranslation = wide && model.translation != null),
+                source = ReminderLink.SOURCE_WIDGET,
+            ),
         )
         Box(
             modifier = GlanceModifier.fillMaxSize().appWidgetBackground().background(c.surface).cornerRadius(22.dp).clickable(open),

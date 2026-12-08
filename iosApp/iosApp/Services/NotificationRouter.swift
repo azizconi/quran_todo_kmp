@@ -46,7 +46,10 @@ final class NotificationRouter: NSObject, UNUserNotificationCenterDelegate {
         let action = response.actionIdentifier
         guard action == UNNotificationDefaultActionIdentifier || (isAyah && (action == ayah.ACTION_READ || action == ayah.ACTION_SHARE)),
               let text = content.userInfo["url"] as? String,
-              let url = URL(string: text) else { return }
+              let link = URL(string: text) else { return }
+        // Notifications scheduled before the update (up to 28 days ahead, and delivered ones in Notification Center) carry a link
+        // without the mark; the ayah notification shows the translation, so its tap opens the reader with it.
+        let url = (isAyah ? URL(string: DeepLink.shared.withTranslation(url: link.absoluteString)) : nil) ?? link
         if isAyah {
             let theme = content.userInfo[ayah.KEY_THEME] as? String
             let how = action == ayah.ACTION_SHARE ? IosAyahNotif.shared.actionShare

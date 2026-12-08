@@ -177,7 +177,7 @@ private struct ReaderContent: View {
                     }
                     NextSurahCardView(next: model.nextSurah(copy: copy),
                                       onOpen: { Track.tap("reader_open"); goNextSurah(proxy) },
-                                      onStartOver: { Track.tap("reader_start_over"); router.openReader(1, origin: "next") })
+                                      onStartOver: { Track.tap("reader_start_over"); router.openReader(1, origin: "next", withTranslation: model.vm.carriesTranslation) })
                         .opacity(enter * cardFade).trackRow(total + 1, space: space, tracker: tracker, changed: refreshReading)
                         .padding(.bottom, QhSpacing.x4)
                         .id(total)
@@ -479,7 +479,7 @@ private struct ReaderContent: View {
         QhHaptics.shared.perform(.step)
         let next = model.number + 1
         if reduced {
-            router.continueReader(next, origin: "next")
+            router.continueReader(next, origin: "next", withTranslation: model.vm.carriesTranslation)
             return
         }
         leaving = true
@@ -490,7 +490,7 @@ private struct ReaderContent: View {
             withAnimation(.easeOut(duration: 0.18)) { cardFade = 0 }
         }
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.66) {
-            router.continueReader(next, origin: "next")
+            router.continueReader(next, origin: "next", withTranslation: model.vm.carriesTranslation)
         }
         // This surah stays under the next one: once covered, its end comes back as it was (the card, no extra room), for Back.
         DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) {
@@ -778,7 +778,7 @@ private struct ReaderContent: View {
             following = false
             scrollTarget = index
         } else {
-            let dest = ReaderRouting.shared.goTo(surah: Int32(surah), ayah: Int32(ayah))
+            let dest = ReaderRouting.shared.goTo(surah: Int32(surah), ayah: Int32(ayah), withTranslation: model.vm.carriesTranslation)
             if let route = Route(dest: dest) { navigateAfterSheet { router.replaceTop(with: route) } }
         }
     }

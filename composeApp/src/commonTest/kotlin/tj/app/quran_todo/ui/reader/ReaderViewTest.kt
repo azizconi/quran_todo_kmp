@@ -33,6 +33,30 @@ class ReaderViewTest {
     }
 
     @Test
+    fun aVisitThatCameForTheTranslationShowsItAndKeepsAViewThatAlreadyDoes() {
+        // The pages and "Arabic" have no translation: the visit reads as Arabic with the translation.
+        assertEquals(ReaderView.ARABIC_TRANSLATION, ReaderView.forVisit(ReaderView.PAGES, withTranslation = true))
+        assertEquals(ReaderView.ARABIC_TRANSLATION, ReaderView.forVisit(ReaderView.ARABIC, withTranslation = true))
+        // A view that shows it is the person's own choice and stays.
+        assertEquals(ReaderView.TRANSLATION, ReaderView.forVisit(ReaderView.TRANSLATION, withTranslation = true))
+        assertEquals(ReaderView.ARABIC_TRANSLATION, ReaderView.forVisit(ReaderView.ARABIC_TRANSLATION, withTranslation = true))
+        // Any other visit is the saved view.
+        ReaderView.entries.forEach { assertEquals(it, ReaderView.forVisit(it, withTranslation = false)) }
+    }
+
+    @Test
+    fun theAyahHasALabelInPlainDigitsWhereverTheTranslationIsShown() {
+        assertTrue(ReaderView.ARABIC_TRANSLATION.showsAyahLabel)
+        assertTrue(ReaderView.TRANSLATION.showsAyahLabel)
+        // The Arabic alone keeps the look of the mushaf; a visit that came for the translation shows it, so it has the label.
+        assertFalse(ReaderView.ARABIC.showsAyahLabel)
+        assertFalse(ReaderView.PAGES.showsAyahLabel)
+        assertTrue(ReaderView.forVisit(ReaderView.PAGES, withTranslation = true).showsAyahLabel)
+        assertEquals("94:5", ReaderView.ayahLabel(94, 5))
+        assertEquals("2:255", ReaderView.ayahLabel(2, 255))
+    }
+
+    @Test
     fun keysRoundTripAndOfferedHasTheFourViews() {
         ReaderView.entries.forEach { assertEquals(it, ReaderView.fromKey(it.key)) }
         assertNull(ReaderView.fromKey("one_by_one"))

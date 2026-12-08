@@ -46,7 +46,8 @@ import kotlin.coroutines.resume
  * Runs after the lesson reminder in `IosReminderPlanner.sync` (the start, every foreground, the background refresh, every change of a
  * switch). Since the app is open when it runs in the foreground, nothing is planned for today then ("the app was opened today").
  *
- * A tap opens `userInfo["url"]` (`quranhifz://reader/S/A`) through `NotificationRouter`; the category [CATEGORY] has "Read" and "Share".
+ * A tap opens `userInfo["url"]` (`quranhifz://reader/S/A?view=translation`: the reader with the translation on that visit) through
+ * `NotificationRouter`; the category [CATEGORY] has "Read" and "Share".
  */
 @OptIn(ExperimentalForeignApi::class)
 object IosAyahNotifPlanner {

@@ -577,7 +577,8 @@ private fun HomeContent(
                             language = copy.language,
                             sizeLabel = { bytes -> downloadsCopy(copy.language).sizeLabel(bytes) },
                             surahName = { number -> ui.rows.firstOrNull { it.number == number }?.name ?: number.toString() },
-                            onOpen = { surah, ayah -> open(Dest.Reader(surah = surah, ayah = ayah, origin = Origin.SEARCH)) },
+                            // The person tapped a line of translation, so the reader opens with the translation on this visit.
+                            onOpen = { surah, ayah -> open(Dest.Reader(surah = surah, ayah = ayah, origin = Origin.SEARCH, withTranslation = true)) },
                             onDownload = actions.downloadTranslation,
                             onRetry = actions.retryTranslation,
                         )

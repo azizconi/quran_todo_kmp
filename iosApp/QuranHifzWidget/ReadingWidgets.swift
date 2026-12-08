@@ -224,13 +224,19 @@ struct AyahWidgetEntryView: View {
     @Environment(\.colorScheme) private var scheme
     let entry: AyahEntry
 
+    /// The medium and the lock-screen rectangle show the translation, so their tap opens the reader with it (the small one is Arabic
+    /// only, the inline one is the reference). The framework is not linked here, so the query is written out.
+    private func showsTranslation(_ day: ReadingSnapshot.Day) -> Bool {
+        (family == .systemMedium || family == .accessoryRectangular) && !(day.translation ?? "").isEmpty
+    }
+
     var body: some View {
         let palette = WidgetPalette.of(entry.snapshot.palette, dark: scheme == .dark)
         AyahWidgetView(snapshot: entry.snapshot, day: entry.day, family: family, palette: palette)
             .containerBackground(for: .widget) {
                 if family == .accessoryRectangular || family == .accessoryInline { Color.clear } else { palette.surface }
             }
-            .widgetURL(entry.day.flatMap { URL(string: "quranhifz://reader/\($0.surah)/\($0.ayah)?w=ayah") })
+            .widgetURL(entry.day.flatMap { URL(string: "quranhifz://reader/\($0.surah)/\($0.ayah)?w=ayah" + (showsTranslation($0) ? "&view=translation" : "")) })
     }
 }
 

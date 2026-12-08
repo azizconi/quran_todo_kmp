@@ -307,6 +307,20 @@ class ReaderViewModel(
     private val _prefs = MutableStateFlow(loadPrefs())
     val prefs: StateFlow<SurahReaderPreferences> = _prefs
 
+    /**
+     * This visit came for the translation ([Dest.Reader.withTranslation]: the ayah notification and the like): it is shown whatever
+     * the saved view is ([view]). Nothing is saved, so the next reader opens in the saved view; it ends when the person picks a view
+     * in «Aa» or answers the translation switch, which are saved as always.
+     */
+    private val visitTranslation = MutableStateFlow(route.withTranslation)
+
+    /**
+     * True while this visit shows the translation because its entrance asked for it: the readers opened from inside it (the next surah
+     * at the end, "Go to" another surah) pass it on as `Dest.Reader.withTranslation`, so the reading goes on the same way and does not
+     * fall back to the pages or to the Arabic alone in the middle.
+     */
+    val carriesTranslation: Boolean get() = visitTranslation.value
+
     private val _practice = MutableStateFlow(ReaderPracticeSettings())
 
     /** Repeat/pause settings of this surah. */
@@ -317,8 +331,8 @@ class ReaderViewModel(
      * "Translation not loaded · Retry" in place of the translation.
      */
     val translationMissing: StateFlow<Boolean> =
-        combine(surahViewModel.translationFailedSurah, _prefs, _translations) { failedSurah, prefs, translations ->
-            failedSurah == surahNumber && prefs.showTranslation && translations.isEmpty()
+        combine(surahViewModel.translationFailedSurah, _prefs, _translations, visitTranslation) { failedSurah, prefs, translations, visit ->
+            failedSurah == surahNumber && (prefs.showTranslation || visit) && translations.isEmpty()
         }
             .distinctUntilChanged()
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
@@ -443,14 +457,20 @@ class ReaderViewModel(
 
     // -- The way to read (stage 3) -----------------------------------------------------------------------------
 
-    /** How the person reads: the four views of «Aa» (PAGES is the mushaf; the screen leaves for it through `ReaderRouting.pagesFor`). */
-    val view: StateFlow<ReaderView> = uiPrefs.readerView
+    /**
+     * How the person reads: the four views of «Aa» (PAGES is the mushaf; the screen leaves for it through `ReaderRouting.pagesFor`).
+     * The saved view, but for a visit that came for the translation ([visitTranslation]): there a view without it reads as
+     * ARABIC_TRANSLATION ([ReaderView.forVisit]).
+     */
+    val view: StateFlow<ReaderView> = combine(uiPrefs.readerView, visitTranslation) { saved, visit -> ReaderView.forVisit(saved, visit) }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, ReaderView.forVisit(uiPrefs.readerView.value, route.withTranslation))
 
     /**
      * Picks a view in «Aa». PAGES only writes the choice: the screen takes the person to the mushaf on the same ayah. The text views
      * change the translation switch of the reader with them, so the preferences and the translation are read again.
      */
     fun setView(value: ReaderView) {
+        visitTranslation.value = false
         uiPrefs.setReaderView(value, AnalyticsValues.SOURCE_READER)
         reloadPrefs()
         if (value != ReaderView.PAGES) {
@@ -541,7 +561,7 @@ class ReaderViewModel(
         }
         viewModelScope.launch {
             // Another view of reading shows the Arabic of every ayah again as the view says.
-            uiPrefs.readerView.drop(1).collect { _revealedArabic.value = emptySet() }
+            view.drop(1).collect { _revealedArabic.value = emptySet() }
         }
         viewModelScope.launch {
             // Reading position: written 400 ms after the first visible ayah stops changing.
@@ -615,7 +635,7 @@ class ReaderViewModel(
     fun ensureTranslations() {
         val language = language ?: return
         val surah = _surah.value ?: return
-        if (_prefs.value.showTranslation) {
+        if (_prefs.value.showTranslation || visitTranslation.value) {
             surahViewModel.loadTranslations(surahNumber, language, surah.ayahs.size)
         }
     }
@@ -942,6 +962,7 @@ class ReaderViewModel(
 
     /** Turns the translation under the Arabic text on or off. */
     fun setShowTranslation(show: Boolean) {
+        visitTranslation.value = false
         SettingTelemetry.logIfChanged(AnalyticsValues.SETTING_KEY_TRANSLATION, _prefs.value.showTranslation, show)
         commitSettings(_prefs.value.copy(showTranslation = show), _practice.value)
         uiPrefs.onTranslationSwitched(show)
@@ -1018,7 +1039,7 @@ class ReaderViewModel(
         val now = playback.nowPlaying.value ?: return null
         if (now.surahNumber == surahNumber) return null
         val ayah = now.ayahs.getOrNull(playback.state.value.index)?.numberInSurah
-        return Dest.Reader(surah = now.surahNumber, ayah = ayah, origin = Origin.PLAYER)
+        return Dest.Reader(surah = now.surahNumber, ayah = ayah, origin = Origin.PLAYER, withTranslation = carriesTranslation)
     }
 
     companion object {

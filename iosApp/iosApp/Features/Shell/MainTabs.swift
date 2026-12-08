@@ -64,7 +64,8 @@ struct MainTabs: View {
                 onClose: { Track.tap("shell_close"); router.feed = nil },
                 onOpenReader: { surah, ayah in Track.tap("shell_open_reader");
                     router.feed = nil
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { router.openReader(surah, ayah: ayah, origin: "list") }
+                    // The page of «Листать» shows the translation, so the reader opens with it (same rule as `FeedViewModel.openInReader`).
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { router.openReader(surah, ayah: ayah, origin: "list", withTranslation: true) }
                 }
             )
             .environment(\.qhZoomNamespace, zoomNamespace)

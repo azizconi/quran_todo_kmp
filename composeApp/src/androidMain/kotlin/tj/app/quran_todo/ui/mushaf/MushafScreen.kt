@@ -484,8 +484,14 @@ fun MushafScreen(
             ?: check?.page
         if (anchor == leftPage && leftPage <= MushafPages.COUNT) leftPage else rightPage
     }
-    LaunchedEffect(Unit) {
-        if (flash != null) {
+    // The mark is only drawn once its page is ready, so the time of the flash counts from then (on a cold start it would be over
+    // before the page is drawn); a page that is missing has nothing to mark.
+    val flashLoad = flash?.let { loads[MushafPages.pageOf(it.surah, it.ayah)] }
+    LaunchedEffect(flash, flashLoad is PageLoad.Ready, flashLoad is PageLoad.Missing) {
+        if (flash == null) return@LaunchedEffect
+        if (flashLoad is PageLoad.Missing) {
+            flash = null
+        } else if (flashLoad is PageLoad.Ready) {
             delay(FlashMillis)
             flash = null
         }

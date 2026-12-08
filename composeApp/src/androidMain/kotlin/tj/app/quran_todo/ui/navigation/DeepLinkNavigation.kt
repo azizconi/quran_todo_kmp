@@ -43,7 +43,7 @@ internal object DeepLinkRoutes {
     fun of(target: DeepLinkTarget, layout: ReaderLayout, lastRead: LastReadPosition?): DeepLinkRoute {
         fun reader(): List<Dest> {
             val surah = target.surah ?: return emptyList()
-            return listOf(SurahOpenLog.route(Dest.Reader(surah = surah, ayah = target.ayah, origin = ReaderOrigin), layout, lastRead))
+            return listOf(SurahOpenLog.route(Dest.Reader(surah = surah, ayah = target.ayah, origin = ReaderOrigin, withTranslation = target.withTranslation), layout, lastRead))
         }
         val stack: List<Dest> = when (target.kind) {
             // DEBUG screenshots: `qhDemoState=translations` opens "Reading and translation" (its translation sheet opens by itself)
