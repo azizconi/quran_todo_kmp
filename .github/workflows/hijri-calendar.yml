@@ -1,7 +1,7 @@
 name: hijri-calendar
 
 # Builds calendar.json (Hijri month starts per country group, from the Aladhan API) and publishes it to the gh-pages branch,
-# where GitHub Pages serves it at https://azizconi.github.io/quran_todo_kmp/calendar.json (the app reads that address).
+# where GitHub Pages serves it at https://quranhifz.net/calendar.json (the app reads that address).
 # A failed run keeps the last published file and opens (or comments on) an issue; the next good run closes it.
 # Needs: Settings -> Pages -> Source: branch gh-pages, folder / (root). See scripts/hijri_calendar.py.
 

@@ -53,7 +53,7 @@ Ders, okuma, mushaf, meal, tefsir, dinleme, hatim, Ramazan, «Okumayı izle» ve
 Tanıma modeli bir kez indirilir. Uygulama yanılabilir, harekeleri ve tecvidi denetlemez, hocanın yerini tutmaz.
 Yıllık: $59,99 (7 gün deneme), aylık: $9,99, ömür boyu: $149,99; ülkenizde fiyat farklı olabilir. Ödeme onayda Apple ID’nizden alınır. Abonelik, dönem bitmeden en az 24 saat önce otomatik yenileme kapatılmazsa kendiliğinden yenilenir; Apple ID ayarlarından yönetebilirsiniz. Satın alımları geri yükleme: Ayarlar > Hifz+.
 Koşullar: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
-Gizlilik: https://azizconi.github.io/quran_todo_kmp/privacy/
+Gizlilik: https://quranhifz.net/privacy/
 
 VERİLERİNİZ
 Hesap gerekmez. İlerlemeniz cihazınızda saklanır; iCloud’u açarsanız iCloud’unuz üzerinden eşitlenir. Dosya ile de taşıyabilirsiniz. Uygulama anonim kullanım istatistikleri ve çökme raporları toplar; sesiniz kaydedilmez.

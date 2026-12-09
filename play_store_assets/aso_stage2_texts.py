@@ -11,7 +11,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 TERMS = "https://www.apple.com/legal/internet-services/itunes/dev/stdeula/"
-PRIVACY = "https://azizconi.github.io/quran_todo_kmp/privacy/"
+PRIVACY = "https://quranhifz.net/privacy/"
 
 # ---------------------------------------------------------------- Arabic
 AR_BODY = """Quran Hifz يساعدك على حفظ القرآن الكريم خطوة بخطوة. كل يوم درس جاهز: حفظ جديد، ومراجعة القريب، ومراجعة البعيد. افتح المصحف، وشغّل «من الذاكرة» (From memory)، واقرأ غيبًا بصوتك: تظهر الآيات التي تلوتَها، وتُعلَّم الأخطاء.

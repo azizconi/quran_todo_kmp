@@ -53,7 +53,7 @@ The lesson, reading, mushaf, translation, tafsir, listening, khatm, Ramadan, "Fo
 A recognition model is downloaded once. The app can be wrong, does not check vowel marks or tajweed, and does not replace a teacher.
 Year: $59.99 (7-day trial), month: $9.99, lifetime: $149.99; the price in your country may differ. Payment is charged to your Apple ID at confirmation. It renews automatically unless auto-renew is turned off 24 hours before the period ends; manage it in Apple ID settings. Restore purchases: Settings > Hifz+.
 Terms: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
-Privacy: https://azizconi.github.io/quran_todo_kmp/privacy/
+Privacy: https://quranhifz.net/privacy/
 
 YOUR DATA
 No account needed. Your progress is stored on your device; if you turn on iCloud, it syncs through your iCloud. You can also move it with a file. The app collects anonymous usage statistics and crash reports; your voice is not recorded.

@@ -39,4 +39,4 @@ HIFZ+ (LANGGANAN)
 Pelajaran, membaca, mushaf, mendengarkan, khatam, Ramadhan, «Ikuti bacaan saya», dan laporan bisa dipakai tanpa langganan. Hifz+ menghapus batas harian pemeriksaan suara (tanpa langganan: satu kali sehari) dan menambahkan langkah «Ingat» dengan suara, riwayat kesalahan, serta murojaah pintar.
 Tahunan: US$59,99 (uji coba 7 hari), bulanan: US$9,99, seumur hidup: US$149,99; harga di negara Anda bisa berbeda. Pembayaran ditagih ke Akun Apple saat konfirmasi. Langganan diperpanjang otomatis kecuali perpanjangan dimatikan paling lambat 24 jam sebelum periode berakhir; kelola di pengaturan Akun Apple.
 Ketentuan: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
-Privasi: https://azizconi.github.io/quran_todo_kmp/privacy/
+Privasi: https://quranhifz.net/privacy/

@@ -28,7 +28,7 @@ extension Copy {
 
 /// Where things live outside the app: the privacy policy, the contact address, the store listing.
 enum SettingsLinks {
-    private static let policyBase = "https://azizconi.github.io/quran_todo_kmp/privacy"
+    private static let policyBase = "https://quranhifz.net/privacy"
     /// The developer's contact address for privacy questions (same as Android `ContactEmail`).
     static let contactEmail: String? = "azizconi1@gmail.com"
     /// The App Store id of the app (GAP-4); while empty the rate row is hidden.

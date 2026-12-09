@@ -412,4 +412,12 @@ class BannerRulesTest {
         val f = file(BuiltInBanners.HIFZ_PLUS.copy(id = "copy"))
         assertEquals(emptySet(), BannerRules.imageUrls(f, "ru"))
     }
+
+    @Test
+    fun photosComeFromTheNewAndTheOldSiteAddress() {
+        assertTrue(BannerRules.isAllowedImage("https://quranhifz.net/banners/a.jpg"))
+        assertTrue(BannerRules.isAllowedImage("https://azizconi.github.io/quran_todo_kmp/banners/a.jpg"))
+        assertFalse(BannerRules.isAllowedImage("http://quranhifz.net/banners/a.jpg"))
+        assertFalse(BannerRules.isAllowedImage("https://quranhifz.net.evil.com/a.jpg"))
+    }
 }

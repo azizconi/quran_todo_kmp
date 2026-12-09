@@ -18,7 +18,7 @@ import kotlin.random.Random
 import tj.app.quran_todo.ui.platform.KeyValueStore
 
 /** Where `banners.json` lives (next to `calendar.json`). After the repo is renamed, change it here and keep a copy at the old address. */
-const val BANNERS_FILE_URL = "https://azizconi.github.io/quran_todo_kmp/banners.json"
+const val BANNERS_FILE_URL = "https://quranhifz.net/banners.json"
 
 private val bannerJson = Json { ignoreUnknownKeys = true; isLenient = true; coerceInputValues = true }
 

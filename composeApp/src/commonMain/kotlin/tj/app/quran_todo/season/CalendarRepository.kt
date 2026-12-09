@@ -14,7 +14,7 @@ fun interface RegionProvider {
 }
 
 /** The one place that knows where the calendar file lives. After the repo is renamed, change it here (and keep a copy at the old address). */
-const val CALENDAR_FILE_URL = "https://azizconi.github.io/quran_todo_kmp/calendar.json"
+const val CALENDAR_FILE_URL = "https://quranhifz.net/calendar.json"
 
 /**
  * Keeps the last good calendar file (in [store]) and fetches a new one when it is due: a week after the last fetch, a day in

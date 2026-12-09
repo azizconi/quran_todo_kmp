@@ -23,7 +23,7 @@ internal fun privacyPolicyUrl(language: AppLanguage): String = when (language) {
     AppLanguage.EN, AppLanguage.TR -> "$PrivacyPolicyBase/"
 }
 
-private const val PrivacyPolicyBase = "https://azizconi.github.io/quran_todo_kmp/privacy"
+private const val PrivacyPolicyBase = "https://quranhifz.net/privacy"
 
 /** The developer's contact address for privacy questions (also in `play_store_assets/privacy-policy-*.md`). */
 internal const val ContactEmail = "azizconi1@gmail.com"

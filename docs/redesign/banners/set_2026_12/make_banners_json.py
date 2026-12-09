@@ -9,6 +9,7 @@ import sys
 from pathlib import Path
 
 LANGS = ["ru", "en", "tg", "uz", "tr"]
+# Keep github.io (it redirects to quranhifz.net): versions before the 2026-12-09 move allow only this image host.
 BASE = "https://azizconi.github.io/quran_todo_kmp/banners"
 END = "2026-12-14"
 

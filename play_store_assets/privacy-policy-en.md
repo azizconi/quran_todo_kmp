@@ -40,7 +40,7 @@ To download translations, surah names, mushaf pages and recitation audio, the Ap
 - `verses.quran.com` (recitation audio and the fonts of the mushaf pages, Quran.com);
 - `cdn.islamic.network` (recitation audio, Islamic Network);
 - `mirrors.quranicaudio.com` (recitation audio, QuranicAudio);
-- `azizconi.github.io` (our website: short announcements of new features on the home screen and their pictures).
+- `quranhifz.net` and its old address `azizconi.github.io` (our website: short announcements of new features on the home screen and their pictures, the Hijri calendar file).
 
 These servers receive the technical data every internet request contains, in particular your **IP address**, and a description of what is requested (for example a surah, a mushaf page, a translation, an audio file or a font). We do not send them your progress, notes, settings or any other study data. What you download is kept on your device so that it works offline.
 

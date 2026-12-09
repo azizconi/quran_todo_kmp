@@ -100,8 +100,11 @@ object BannerRules {
     /** The key of `minApp` / `maxApp` / `appVersions` that holds for every platform without its own key. */
     const val ALL_PLATFORMS = "all"
 
-    /** Photos come only from our own site (next to `banners.json`). */
-    val ALLOWED_IMAGE_HOSTS = setOf("azizconi.github.io")
+    /**
+     * Photos come only from our own site (next to `banners.json`). The site moved to quranhifz.net on 2026-12-09; the file keeps
+     * the old github.io addresses (they redirect) as long as versions that allow only that host are installed.
+     */
+    val ALLOWED_IMAGE_HOSTS = setOf("quranhifz.net", "azizconi.github.io")
 
     const val DEFAULT_IMAGE_RATIO = 2f
 
@@ -112,7 +115,7 @@ object BannerRules {
     const val MAX_IMAGE_BYTES = 1_500_000
 
     /** The only web hosts a banner may open; anything else is dropped. */
-    val ALLOWED_WEB_HOSTS = setOf("quranenc.com", "azizconi.github.io")
+    val ALLOWED_WEB_HOSTS = setOf("quranenc.com", "quranhifz.net", "azizconi.github.io")
 
     /** [images]: photo url → its downloaded file ([BannerRepository.images]); a banner whose photo is not there yet is skipped. */
     /**
