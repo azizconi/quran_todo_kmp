@@ -255,9 +255,10 @@ internal fun SurahSheet(
 /**
  * «Только часть ›» under the status cards: opens the wheel «До аята N» and one button «Отметить N аятов» (bulk «Знаю наизусть» up to
  * ayah N, `KnownController.markSurahUpTo`). The bar «Отмечено · Отменить» then shows at the root of the app.
+ * Also on the status page of the reader's surah sheet (`ui/reader/components/SurahSheet.kt`), as on iOS.
  */
 @Composable
-private fun PartOfSurah(surah: Int, ayahCount: Int, covered: Set<Int>, onMarked: () -> Unit) {
+internal fun PartOfSurah(surah: Int, ayahCount: Int, covered: Set<Int>, onMarked: () -> Unit) {
     val known = rememberKnownCopy()
     val controller = koinInject<KnownController>()
     val colors = QhTheme.colors

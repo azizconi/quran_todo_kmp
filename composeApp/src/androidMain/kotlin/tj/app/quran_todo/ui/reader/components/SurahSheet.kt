@@ -1,5 +1,6 @@
 package tj.app.quran_todo.ui.reader.components
 
+import tj.app.quran_todo.ui.home.components.PartOfSurah
 import tj.app.quran_todo.common.analytics.tracked
 import tj.app.quran_todo.common.analytics.AnalyticsValues
 import androidx.compose.animation.AnimatedContent
@@ -113,6 +114,10 @@ fun SurahSheet(
     status: SurahTodoStatus?,
     /** How many ayahs of the surah are covered by passages; "not started" with some asks first. */
     learnedAyahs: Int,
+    /** For «Только часть ›» on the status page (BULK_MARK_PLAN §3.1): the surah, its ayah count and the covered ayahs. 0: no row. */
+    surahNumber: Int = 0,
+    ayahCount: Int = 0,
+    coveredAyahs: Set<Int> = emptySet(),
     copy: ReaderCopy,
     onChoice: (SurahTarget) -> Unit,
     onGoTo: () -> Unit,
@@ -170,6 +175,9 @@ fun SurahSheet(
                             close()
                         },
                         onCancel = close,
+                        part = if (surahNumber > 0 && ayahCount > 0) {
+                            { PartOfSurah(surah = surahNumber, ayahCount = ayahCount, covered = coveredAyahs, onMarked = close) }
+                        } else null,
                     )
                 }
             }
@@ -253,6 +261,8 @@ private fun StatusPage(
     copy: ReaderCopy,
     onSelect: (SurahTarget) -> Unit,
     onCancel: () -> Unit,
+    /** «Только часть ›» under the cards (not on the removal question). */
+    part: (@Composable () -> Unit)? = null,
 ) {
     // The choices mean what they mean on Home: SurahStatusChange is the one place that says when something is lost.
     val current = when (status) {
@@ -302,6 +312,10 @@ private fun StatusPage(
                 onClick = tracked("choose_choose_3") { choose(SurahTarget.Known) },
                 modifier = Modifier.weight(1f),
             )
+        }
+        if (part != null) {
+            Spacer(Modifier.height(QhSpacing.x4))
+            part()
         }
     }
 }
