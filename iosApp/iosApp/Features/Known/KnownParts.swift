@@ -122,7 +122,7 @@ struct JuzSheetView: View {
                 }
                 .padding(.top, QhSpacing.x2)
 
-                QhSectionHeader(copy.home.sheetStatus).padding(.top, QhSpacing.x6).padding(.bottom, QhSpacing.x3)
+                Spacer().frame(height: QhSpacing.x6)
                 HStack(spacing: QhSpacing.x3) {
                     KnownStatusCard(label: k.juzNotStarted, icon: "circle", accent: qh.colors.inkSecondary, container: qh.colors.surfaceMuted,
                                     selected: model?.status == .notStarted) { chooseNotStarted() }

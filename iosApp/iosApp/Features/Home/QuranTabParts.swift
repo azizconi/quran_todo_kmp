@@ -349,9 +349,9 @@ struct JuzActionItems: View {
             Button {
                 Track.tap("juz_menu_known"); KnownMark.success()
                 IosUi.shared.known.markJuz(juz: row.juz, from: AnalyticsValues.shared.KNOWN_FROM_JUZ_SHEET)
-            } label: { Label(copy.known.juzKnown, systemImage: "checkmark.circle") }
+            } label: { Label(copy.known.knownTitle, systemImage: "checkmark.circle") }
         }
-        Button { Track.tap("juz_menu_sheet"); openSheet() } label: { Label(copy.home.sheetStatus, systemImage: "slider.horizontal.3") }
+        Button { Track.tap("juz_menu_sheet"); openSheet() } label: { Label(copy.known.juzStatus, systemImage: "slider.horizontal.3") }
     }
 }
 

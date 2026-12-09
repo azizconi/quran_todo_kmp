@@ -9,7 +9,7 @@ struct AyahLearnSheet: View {
     let ui: AyahSheetUi
     let checkFromHere: (() -> Void)?
     var checkIsMemory = false
-    @State private var upTo = true
+    @State private var upTo = false  // the safe choice first, as on Android
     let learnFromSurah: () -> Void
     /// `true`: «С начала суры до {ref}», `false`: «Только этот аят». The host closes the whole ayah sheet afterwards.
     let markKnown: (_ upTo: Bool) -> Void
@@ -90,7 +90,7 @@ struct KnownChoiceRow: View {
         }
         .padding(.horizontal, QhSpacing.x3).padding(.vertical, QhSpacing.x2)
         .frame(maxWidth: .infinity, minHeight: QhSpacing.minTouch, alignment: .leading)
-        .background(selected ? qh.colors.primaryContainer : qh.colors.surfaceMuted, in: qh.shapes.mdShape)
+        .background(selected ? qh.colors.primaryContainer : Color.clear, in: qh.shapes.mdShape)
         .pressable(haptic: .segment, shape: qh.shapes.mdShape) { Track.tap("known_choice"); action() }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel([title, note].compactMap { $0 }.joined(separator: ", "))

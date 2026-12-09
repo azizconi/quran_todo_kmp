@@ -65,17 +65,21 @@ class KnownCopy(val language: AppLanguage) {
     fun juzTitle(juz: Int): String = t("Джуз $juz", "Juz $juz", "Ҷузъи $juz", "$juz-juz", "$juz. cüz")
 
     val juzNotStarted: String get() = t("Не начат", "Not started", "Оғоз нашудааст", "Boshlanmagan", "Başlanmadı")
-    val juzKnown: String get() = t("Знаю наизусть", "I know it by heart", "Аз ёд медонам", "Yoddan bilaman", "Ezbere biliyorum")
-    val juzPartly: String get() = t("Выучен частично", "Partly learned", "Қисман ёд гирифта шудааст", "Qisman yodlangan", "Kısmen ezberlendi")
+    /** The same word as the surah sheet's card (HomeCopy.sheetKnown), so both sheets read alike. */
+    val juzKnown: String get() = t("Выучено", "Memorized", "Аз бар шуд", "Yodlangan", "Ezberlendi")
+    val juzPartly: String get() = t("Выучен частично", "Partly memorized", "Қисман ёд гирифта шудааст", "Qisman yodlangan", "Kısmen ezberlendi")
     val juzRead: String get() = t("Читать", "Read", "Хондан", "O‘qish", "Oku")
 
-    /** "Learned 40 of 148": the progress line of the sheet. */
+    /** "Memorized 40 of 148 ayahs": the progress line of the sheet (worded like HomeCopy.coverageLine). */
     fun juzProgress(learned: Int, total: Int): String =
-        t("Выучено $learned из $total", "Learned $learned of $total", "Ёд гирифта шуд: $learned аз $total", "Yodlangan: $learned / $total", "Ezberlenen: $learned / $total")
+        t("Выучено $learned из $total аятов", "Memorized $learned of $total ayahs", "$learned аз $total оят аз бар шудааст", "$total ta oyatdan $learned tasi yodlangan", "$total ayetten $learned ayet ezberlendi")
 
     /** The row of the juz in the list, read by a screen reader: "Juz 1, learned 40 percent, opens the sheet". */
     fun juzRowA11y(juz: Int, percent: Int): String =
         t("Джуз $juz, выучено $percent %", "Juz $juz, $percent percent learned", "Ҷузъи $juz, $percent% ёд гирифта шуд", "$juz-juz, $percent% yodlangan", "$juz. cüz, yüzde $percent ezberlendi")
+
+    /** The item of the juz row's context menu (iOS) that opens the juz sheet; like HomeCopy.sheetStatus «Статус суры». */
+    val juzStatus: String get() = t("Статус джуза", "Juz status", "Ҳолати ҷузъ", "Juz holati", "Cüz durumu") // tg/uz/tr: native review
 
     /** The "more" button of the row (the visible twin of the long press). */
     fun juzMoreA11y(juz: Int): String = t("Джуз $juz: ещё", "Juz $juz: more", "Ҷузъи $juz: дигар", "$juz-juz: yana", "$juz. cüz: daha fazla")

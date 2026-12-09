@@ -128,7 +128,7 @@ internal fun JuzSheet(
         Spacer(Modifier.height(QhSpacing.x3))
         val progress = known.juzProgress(model.learnedCount, model.ayahCount)
         Text(
-            text = if (model.status == JuzKnownStatus.PARTLY) "${known.juzPartly} · $progress" else progress,
+            text = progress,
             style = type.callout,
             color = colors.inkSecondary,
             modifier = Modifier.padding(horizontal = QhSpacing.x1),
