@@ -141,6 +141,8 @@ object IosUi {
     /** The free daily voice check (`canUse(today)`, `use(today)` with the epoch day). */
     val voiceAllowance: VoiceAllowance get() = koin.get()
     val hifz: HifzRepository get() = koin.get()
+    /** The one controller of the bulk "I know it" (bar of Undo, marks, juz sheet model). */
+    val known: tj.app.quran_todo.ui.known.KnownController get() = koin.get()
     val ticker: EpochDayTicker get() = koin.get()
     /** The on-device usage counters; Swift reports `firstValue.feedAyahs(n)` from the feed. */
     val usageLedger: tj.app.quran_todo.common.analytics.UsageLedger get() = koin.get()
