@@ -18,6 +18,7 @@ import kotlinx.coroutines.launch
 import tj.app.quran_todo.common.audio.AyahInterlude
 import tj.app.quran_todo.common.audio.ReaderAudioAyah
 import tj.app.quran_todo.common.audio.ReaderAudioSession
+import tj.app.quran_todo.common.audio.PlaybackPosition
 import tj.app.quran_todo.common.audio.Reciter
 import tj.app.quran_todo.common.audio.ReaderAudioState
 import tj.app.quran_todo.common.settings.ReaderPracticeSettings
@@ -116,6 +117,9 @@ class PlaybackController internal constructor(
 
     /** Proxies the session state. Meaningful only while [nowPlaying] is not null. */
     val state: StateFlow<ReaderAudioState> = session.state
+
+    /** The place in the ayah that sounds (five ticks a second while playing); kept out of [state] so its readers are not woken by them. */
+    val position: StateFlow<PlaybackPosition> = session.position
 
     private val _sleepTimer = MutableStateFlow<SleepTimer>(SleepTimer.Off)
 
@@ -296,7 +300,7 @@ class PlaybackController internal constructor(
 
     /**
      * Where the ayah that sounds is, in milliseconds from the start of its file, read from the player at this very moment (the
-     * `positionMs` of [state] is refreshed only five times a second, too coarse to follow words). 0 when nothing is loaded.
+     * `positionMs` of [position] is refreshed only five times a second, too coarse to follow words). 0 when nothing is loaded.
      */
     fun positionMs(): Long = extras?.currentPositionMs() ?: 0L
 
@@ -576,7 +580,7 @@ class PlaybackController internal constructor(
         session.state.drop(1).first { s ->
             val last = _nowPlaying.value?.ayahs?.lastIndex
             last != null && !s.isPlaying && !s.canResume && s.index == last &&
-                s.durationMs > 0 && s.positionMs >= s.durationMs
+                session.position.value.let { it.durationMs > 0 && it.positionMs >= it.durationMs }
         }
         fireSleepTimer()
     }

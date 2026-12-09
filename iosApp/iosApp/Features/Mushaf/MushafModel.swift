@@ -13,7 +13,7 @@ final class MushafModel {
     let textPages: FlowState<Set<KotlinInt>>
     let playing: FlowState<AyahKey?>
     /// The one player of the app: the pill over the pages reads and drives it.
-    let player = PlayerStateModel()
+    let player = PlayerStateModel.shared
     let anything: FlowState<KotlinBoolean>
     let check: FlowState<PageCheck?>
     let exitPrompt: FlowState<KotlinBoolean>

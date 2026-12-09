@@ -6,6 +6,7 @@ import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import tj.app.quran_todo.common.audio.PlaybackPosition
 import tj.app.quran_todo.common.audio.ReaderAudioState
 import tj.app.quran_todo.common.i18n.AppLanguage
 import tj.app.quran_todo.ui.i18n.lessonListenCopy
@@ -14,11 +15,11 @@ class ListenProgressTest {
     // 6 ayahs, each x3, then the passage x2: 18 + 12 = 30 steps.
     private val run = ListenRun(surah = 114, ayahCount = 6, ayahRepeats = 3, passageRepeats = 2)
 
-    private fun playing(position: Int, length: Int = 30, positionMs: Long = 0, durationMs: Long = 0) =
-        ReaderAudioState(
-            index = 0, isPlaying = true, scriptPosition = position, scriptLength = length,
-            positionMs = positionMs, durationMs = durationMs,
-        )
+    private fun playing(position: Int, length: Int = 30) =
+        ReaderAudioState(index = 0, isPlaying = true, scriptPosition = position, scriptLength = length)
+
+    private fun next(previous: ListenProgress?, run: ListenRun?, surah: Int?, state: ReaderAudioState, position: PlaybackPosition = PlaybackPosition()): ListenProgress? =
+        ListenProgress.next(previous, run, surah, state, position)
 
     @Test
     fun theRunHasTheLengthOfThePlan() {
@@ -61,51 +62,51 @@ class ListenProgressTest {
 
     @Test
     fun progressFollowsThePositionAndTheAyahTime() {
-        val progress = ListenProgress.next(null, run, 114, playing(position = 14, positionMs = 500, durationMs = 1000))!!
+        val progress = next(null, run, 114, playing(position = 14), PlaybackPosition(500, 1000))!!
         assertEquals(14, progress.position)
         assertEquals((14.5f / 30f), progress.fraction, 0.0001f)
         assertFalse(progress.done)
         // Paused halfway counts as running; preparing counts the step as just begun.
         val paused = ReaderAudioState(canResume = true, scriptPosition = 4, scriptLength = 30)
-        assertEquals(ListenPlace.Ayah(2, 6, 2, 3), ListenProgress.next(null, run, 114, paused)!!.place)
-        val preparing = playing(4, positionMs = 900, durationMs = 1000).copy(isPreparing = true)
-        assertEquals(4f / 30f, ListenProgress.next(null, run, 114, preparing)!!.fraction, 0.0001f)
+        assertEquals(ListenPlace.Ayah(2, 6, 2, 3), next(null, run, 114, paused)!!.place)
+        val preparing = playing(4).copy(isPreparing = true)
+        assertEquals(4f / 30f, next(null, run, 114, preparing, PlaybackPosition(900, 1000))!!.fraction, 0.0001f)
     }
 
     @Test
     fun otherSoundIsNotTheRun() {
-        assertNull(ListenProgress.next(null, run, 112, playing(3)))
-        assertNull(ListenProgress.next(null, run, 114, playing(0, length = 1))) // one ayah tapped in "Read"
-        assertNull(ListenProgress.next(null, null, 114, playing(3)))
+        assertNull(next(null, run, 112, playing(3)))
+        assertNull(next(null, run, 114, playing(0, length = 1))) // one ayah tapped in "Read"
+        assertNull(next(null, null, 114, playing(3)))
     }
 
     @Test
     fun theSequenceIsDoneWhenItStopsAfterTheLastStep() {
-        val last = ListenProgress.next(null, run, 114, playing(29, positionMs = 900, durationMs = 1000))!!
+        val last = next(null, run, 114, playing(29), PlaybackPosition(900, 1000))!!
         assertTrue(last.atLastStep)
         // The session is reset right after the end (the player settings are put back): still done.
-        val done = ListenProgress.next(last, run, 114, ReaderAudioState())
+        val done = next(last, run, 114, ReaderAudioState())
         assertNotNull(done)
         assertTrue(done.done)
         assertEquals(1f, done.fraction)
         // It stays done until the view model forgets the run.
-        assertTrue(ListenProgress.next(done, run, 114, ReaderAudioState())!!.done)
-        assertNull(ListenProgress.next(done, null, 114, ReaderAudioState()))
+        assertTrue(next(done, run, 114, ReaderAudioState())!!.done)
+        assertNull(next(done, null, 114, ReaderAudioState()))
     }
 
     @Test
     fun stoppedHalfwayOrAfterAnErrorIsNotDone() {
-        val middle = ListenProgress.next(null, run, 114, playing(12))!!
-        assertNull(ListenProgress.next(middle, run, 114, ReaderAudioState()))
-        val last = ListenProgress.next(null, run, 114, playing(29))!!
-        assertNull(ListenProgress.next(last, run, 114, ReaderAudioState(hasError = true)))
+        val middle = next(null, run, 114, playing(12))!!
+        assertNull(next(middle, run, 114, ReaderAudioState()))
+        val last = next(null, run, 114, playing(29))!!
+        assertNull(next(last, run, 114, ReaderAudioState(hasError = true)))
     }
 
     @Test
     fun theEchoSilenceAfterTheLastReadingIsNotTheEnd() {
         // During the echo silence the session still plays (waiting) and keeps the position: the same units are counted.
-        val silence = playing(29, positionMs = 1000, durationMs = 1000).copy(pauseRemainingSeconds = 3, pauseTotalSeconds = 3)
-        val progress = ListenProgress.next(null, run, 114, silence)!!
+        val silence = playing(29).copy(pauseRemainingSeconds = 3, pauseTotalSeconds = 3)
+        val progress = next(null, run, 114, silence, PlaybackPosition(1000, 1000))!!
         assertFalse(progress.done)
         assertEquals(ListenPlace.Passage(2, 2), progress.place)
     }

@@ -45,6 +45,6 @@ object IosPlaybackDebug {
             state.isPlaying -> "playing"
             else -> "paused"
         }
-        return "surah ${now.surahNumber} · ayah $ayah of ${now.ayahs.size} · $mode · ${controller.positionMs()}/${state.durationMs} ms"
+        return "surah ${now.surahNumber} · ayah $ayah of ${now.ayahs.size} · $mode · ${controller.positionMs()}/${controller.position.value.durationMs} ms"
     }
 }

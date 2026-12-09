@@ -16,6 +16,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
+import tj.app.quran_todo.common.audio.PlaybackPosition
 import tj.app.quran_todo.common.audio.ReaderAudioState
 
 /** What the media session needs to name an ayah: the surah and the reciter in the language of the app. */
@@ -47,7 +48,7 @@ internal data class SessionSnapshot(
     fun withoutPosition() = copy(positionMs = 0)
 }
 
-internal fun sessionSnapshotOf(now: NowPlaying?, state: ReaderAudioState): SessionSnapshot {
+internal fun sessionSnapshotOf(now: NowPlaying?, state: ReaderAudioState, position: PlaybackPosition): SessionSnapshot {
     if (now == null || now.ayahs.isEmpty()) {
         return SessionSnapshot(
             hasMedia = false, surahNumber = 0, ayahCount = 0, index = 0, playWhenReady = false,
@@ -61,10 +62,10 @@ internal fun sessionSnapshotOf(now: NowPlaying?, state: ReaderAudioState): Sessi
         index = state.index.coerceIn(now.ayahs.indices),
         playWhenReady = state.isPlaying,
         buffering = state.isPlaying && state.isPreparing,
-        positionMs = state.positionMs,
-        durationMs = state.durationMs,
+        positionMs = position.positionMs,
+        durationMs = position.durationMs,
         advancing = state.isPlaying && !state.isPreparing && state.pauseRemainingSeconds == 0 &&
-            state.durationMs > 0 && state.positionMs < state.durationMs,
+            position.durationMs > 0 && position.positionMs < position.durationMs,
         hasError = state.hasError,
     )
 }
@@ -132,15 +133,16 @@ internal class PlaybackSessionPlayer(
         scope.launch {
             combine(
                 controller.nowPlaying,
-                controller.state.map { sessionSnapshotOf(controller.nowPlaying.value, it).withoutPosition() }
-                    .distinctUntilChanged(),
+                stateWithoutTicks().map { (state, durationMs) ->
+                    sessionSnapshotOf(controller.nowPlaying.value, state, PlaybackPosition(0, durationMs)).withoutPosition()
+                }.distinctUntilChanged(),
                 reciter,
                 controller.listenQueue,
             ) { _, _, _, _ -> }.collect { invalidateState() }
         }
         scope.launch {
-            controller.state
-                .map { sessionSnapshotOf(controller.nowPlaying.value, it).advancing }
+            stateWithoutTicks()
+                .map { (state, durationMs) -> sessionSnapshotOf(controller.nowPlaying.value, state, PlaybackPosition(0, durationMs)).advancing }
                 .distinctUntilChanged()
                 .collectLatest { advancing ->
                     while (advancing) {
@@ -151,9 +153,13 @@ internal class PlaybackSessionPlayer(
         }
     }
 
+    /** The state with the duration of the ayah (it changes once per ayah); the position ticks are not part of it. */
+    private fun stateWithoutTicks(): Flow<Pair<ReaderAudioState, Long>> =
+        combine(controller.state, controller.position.map { it.durationMs }.distinctUntilChanged()) { state, durationMs -> state to durationMs }
+
     override fun getState(): State {
         val now = controller.nowPlaying.value
-        val snapshot = sessionSnapshotOf(now, controller.state.value)
+        val snapshot = sessionSnapshotOf(now, controller.state.value, controller.position.value)
         if (now == null || !snapshot.hasMedia) {
             return State.Builder().setAvailableCommands(IdleCommands).setPlaybackState(Player.STATE_IDLE).build()
         }
@@ -253,10 +259,11 @@ internal class PlaybackSessionPlayer(
 
     override fun handleSetPlayWhenReady(playWhenReady: Boolean): ListenableFuture<*> {
         val state = controller.state.value
+        val position = controller.position.value
         if (playWhenReady && !state.isPlaying) {
             val last = controller.nowPlaying.value?.ayahs?.lastIndex
             val finishedSurah = !state.canResume && last != null && state.index == last &&
-                state.durationMs > 0 && state.positionMs >= state.durationMs
+                position.durationMs > 0 && position.positionMs >= position.durationMs
             if (finishedSurah) controller.select(0)
             controller.toggle()
         } else if (!playWhenReady && state.isPlaying) {

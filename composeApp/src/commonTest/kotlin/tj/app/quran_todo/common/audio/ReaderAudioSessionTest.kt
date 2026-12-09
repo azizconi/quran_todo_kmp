@@ -2,6 +2,8 @@ package tj.app.quran_todo.common.audio
 
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runCurrent
@@ -516,6 +518,24 @@ class ReaderAudioSessionTest {
         session.close()
     }
 
+    @Test
+    fun theTickerMovesThePositionWithoutTouchingTheState() = runTest {
+        val audio = FakeAudio()
+        val session = createSession(audio)
+        val emissions = mutableListOf<ReaderAudioState>()
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { session.state.collect { emissions += it } }
+        session.toggle()
+        runCurrent()
+        val before = emissions.size
+        audio.position = 400
+        advanceTimeBy(1_000)
+        audio.position = 800
+        advanceTimeBy(1_000)
+        assertEquals(before, emissions.size)
+        assertEquals(PlaybackPosition(800, 1_000), session.position.value)
+        session.close()
+    }
+
     private fun TestScope.createSession(audio: FakeAudio, pause: Int = 0, preparationDelay: Long = 0): ReaderAudioSession {
         return ReaderAudioSession(
             backgroundScope, audio,
@@ -541,7 +561,8 @@ class ReaderAudioSessionTest {
         override fun pause() {}
         override fun resume() {}
         override fun setPlaybackSpeed(speed: Float) {}
-        override fun getPositionMs() = 0L
+        var position = 0L
+        override fun getPositionMs() = position
         override fun getDurationMs() = duration
         override fun stop() {}
     }

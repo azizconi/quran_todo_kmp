@@ -28,8 +28,6 @@ data class ReaderAudioState(
     val pauseRemainingSeconds: Int = 0,
     /** The whole silence [pauseRemainingSeconds] counts down in (the pause, or the echo silence): the ring around play is full at this. */
     val pauseTotalSeconds: Int = 0,
-    val positionMs: Long = 0,
-    val durationMs: Long = 0,
     val hasError: Boolean = false,
     /** While an explicit script ([ReaderAudioSession.playScript]) is on: the place in it (0-based), else -1. */
     val scriptPosition: Int = -1,
@@ -40,6 +38,12 @@ data class ReaderAudioState(
     /** The repeat counter of the ayah (or passage) being played: how many readings are left including this one; -1 is endless. */
     val repeatsRemaining: Int = 0,
 )
+
+/**
+ * Where the sound of the ayah is, refreshed five times a second while it plays. It lives apart from [ReaderAudioState] so that the many
+ * readers of the state (mini player, docks, widgets, media session) are not woken by every tick; only progress bars read it.
+ */
+data class PlaybackPosition(val positionMs: Long = 0, val durationMs: Long = 0)
 
 /** Owned by a reader screen. All commands and callbacks run on the main dispatcher. */
 class ReaderAudioSession internal constructor(
@@ -55,6 +59,10 @@ class ReaderAudioSession internal constructor(
     )
     private val mutableState = MutableStateFlow(ReaderAudioState())
     val state = mutableState.asStateFlow()
+    private val mutablePosition = MutableStateFlow(PlaybackPosition())
+
+    /** The place in the ayah that sounds; reset to 0 whenever the state is reset (a new ayah, stop, select). */
+    val position = mutablePosition.asStateFlow()
     private var ayahs = emptyList<ReaderAudioAyah>()
     private var surahNumber = 0
     private var preferences = SurahReaderPreferences()
@@ -105,9 +113,7 @@ class ReaderAudioSession internal constructor(
             if (playing) {
                 while (currentCoroutineContext().isActive) {
                     if (!inGap) {
-                        mutableState.value = state.value.copy(
-                            positionMs = player.getPositionMs(), durationMs = player.getDurationMs(),
-                        )
+                        mutablePosition.value = PlaybackPosition(player.getPositionMs(), player.getDurationMs())
                     }
                     delay(200)
                 }
@@ -133,6 +139,7 @@ class ReaderAudioSession internal constructor(
         this.preferences = preferences
         this.practice = practice.normalized(ayahs.size)
         val index = ayahs.indexOfFirst { it.globalNumber == initialAyahGlobalNumber }.coerceAtLeast(0)
+        mutablePosition.value = PlaybackPosition()
         mutableState.value = ReaderAudioState(index = index)
         if (preferences.autoplayOnOpen) play()
     }
@@ -141,6 +148,7 @@ class ReaderAudioSession internal constructor(
         script = null
         stop()
         if (index !in ayahs.indices) return
+        mutablePosition.value = PlaybackPosition()
         mutableState.value = ReaderAudioState(index = index)
         savePosition(index)
     }
@@ -247,6 +255,7 @@ class ReaderAudioSession internal constructor(
         repeatsRemaining = step.repeatsRemaining
         echoRound = step.echoRound
         sequenceCompleted = false
+        mutablePosition.value = PlaybackPosition()
         mutableState.value = ReaderAudioState(
             index = step.index, isPlaying = true, isPreparing = true,
             scriptPosition = if (script != null) step.repeatsRemaining else -1, scriptLength = script?.size ?: 0,
@@ -310,7 +319,7 @@ class ReaderAudioSession internal constructor(
         // The echo silence takes the place of the pause and also follows the last reading: the person repeats it before the end.
         val echoing = practice.echo && !limited
         val gapMs = when {
-            echoing -> EchoPlan.silenceMs(maxOf(state.value.durationMs, player.getDurationMs()), preferences.playbackSpeed)
+            echoing -> EchoPlan.silenceMs(maxOf(position.value.durationMs, player.getDurationMs()), preferences.playbackSpeed)
             else -> practice.pauseSeconds * 1000L
         }
         if (step == null && !(echoing && gapMs > 0)) {
@@ -336,8 +345,9 @@ class ReaderAudioSession internal constructor(
         }
         if (natural && onSequenceEnd?.invoke() == true) return
         sequenceCompleted = true
+        mutablePosition.value = position.value.copy(positionMs = position.value.durationMs)
         mutableState.value = state.value.copy(
-            isPlaying = false, canResume = false, positionMs = state.value.durationMs,
+            isPlaying = false, canResume = false,
             pauseRemainingSeconds = 0, pauseTotalSeconds = 0,
             scriptDone = natural && script != null,
         )
@@ -389,6 +399,7 @@ class ReaderAudioSession internal constructor(
         pendingEnd = false
         gapRemainingMs = 0
         sequenceCompleted = false
+        mutablePosition.value = PlaybackPosition()
         mutableState.value = ReaderAudioState(index = state.value.index)
     }
 

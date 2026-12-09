@@ -3,23 +3,25 @@ import Observation
 import SwiftUI
 
 /// The Kotlin `PlayerViewModel`: the one mini player and the one sheet of the player, for every screen of the app (stage 3).
+/// There is exactly one instance (`shared`): every screen reads it, so the Kotlin view model, its flow chains and the listening meter
+/// exist once, and live as long as the app (the holder is never released, so `IosUi.clear` never runs for it).
 @MainActor
 @Observable
 final class PlayerStateModel {
     @ObservationIgnored private let holder = VMHolder { IosUi.shared.player() }
     let mini: FlowState<MiniPlayerUi?>
     let sheet: FlowState<PlayerSheetUi?>
-    /// How far the ayah that sounds has got, 0...1 (read only inside the play button, so the clock redraws nothing else).
+    /// How far the ayah that sounds has got, 0...1 (read only by `PlayRingView`, so the 5 Hz clock redraws nothing else).
     let progress: FlowState<KotlinFloat>
     var vm: PlayerViewModel { holder.vm }
 
-    init() {
+    static let shared = PlayerStateModel()
+
+    private init() {
         mini = FlowState(holder.vm.mini)
         sheet = FlowState(holder.vm.sheet)
         progress = FlowState(holder.vm.progress)
     }
-
-    var progressValue: CGFloat { CGFloat(truncating: progress.value) }
 }
 
 /// «Слушать с аята N» of the reader: a centred primary capsule (▶ and the words) that starts the sound from the ayah on the reading line.
@@ -35,7 +37,7 @@ struct ListenDock: View {
     let currentAyah: Int
     /// The idle play button goes away with the bar while the person reads down; the mini player stays.
     var hideIdle = false
-    @State private var model = PlayerStateModel()
+    private var model: PlayerStateModel { .shared }
     @State private var showSheet = false
     /// The last mini player shown: it stays drawn while the capsule narrows after the sound stops.
     @State private var held: MiniPlayerUi?
@@ -66,7 +68,7 @@ struct ListenDock: View {
                 .accessibilityAction { start() }
         } wideContent: {
             if let shown = mini ?? held {
-                PlayerMiniContent(player: shown, progress: model.progressValue,
+                PlayerMiniContent(player: shown,
                                   onToggle: { Track.tap("player_toggle"); model.vm.toggle() }, onNext: { Track.tap("player_next"); model.vm.next() },
                                   onStop: { Track.tap("player_stop"); model.vm.stop() },
                                   onOpen: { Track.tap("player_open"); showSheet = true })
@@ -119,7 +121,6 @@ struct PlayerMiniContent: View {
     @Environment(\.qhReduceMotion) private var reduced
     @Environment(Copy.self) private var copy
     let player: MiniPlayerUi
-    let progress: CGFloat
     let onToggle: () -> Void
     let onNext: () -> Void
     let onStop: () -> Void
@@ -128,7 +129,7 @@ struct PlayerMiniContent: View {
     var body: some View {
         let h = copy.home
         HStack(spacing: 0) {
-            MiniPlayButton(player: player, progress: progress, onToggle: onToggle)
+            MiniPlayButton(player: player, onToggle: onToggle)
             Button(action: onOpen) {
                 VStack(alignment: .leading, spacing: 0) {
                     Text(player.name).font(.custom("Manrope-SemiBold", size: 15)).foregroundStyle(qh.colors.ink).lineLimit(1)

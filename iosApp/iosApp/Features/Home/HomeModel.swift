@@ -12,7 +12,7 @@ final class HomeModel {
 
     let ui: FlowState<HomeUi>
     /// The one player of the app (the mini player): the cards only ask whether a surah sounds now.
-    @ObservationIgnored private let playerState = PlayerStateModel()
+    @ObservationIgnored private let playerState = PlayerStateModel.shared
     var player: FlowState<MiniPlayerUi?> { playerState.mini }
     let listening: FlowState<ListeningUi?>
 

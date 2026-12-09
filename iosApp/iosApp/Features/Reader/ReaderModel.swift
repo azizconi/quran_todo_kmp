@@ -33,8 +33,6 @@ final class ReaderModel {
     let listenQueue: FlowState<ListenQueue?>
     let reciter: FlowState<Reciter>
     /// Clock leaves: only the views that read these redraw with the audio clock.
-    let audioProgress: FlowState<KotlinFloat>
-    let audioTime: FlowState<AudioTime>
     let pauseRemaining: FlowState<KotlinInt>
     let pauseTotal: FlowState<KotlinInt>
     let sleepRemaining: FlowState<KotlinInt>
@@ -92,8 +90,6 @@ final class ReaderModel {
         sleepTimer = FlowState(vm.sleepTimer)
         listenQueue = FlowState(vm.listenQueue)
         reciter = FlowState(IosUi.shared.uiPrefs.reciter)
-        audioProgress = FlowState(vm.audioProgress)
-        audioTime = FlowState(vm.audioTime)
         pauseRemaining = FlowState(vm.pauseRemainingSeconds)
         pauseTotal = FlowState(vm.pauseTotalSeconds)
         sleepRemaining = FlowState(vm.sleepRemainingSeconds)

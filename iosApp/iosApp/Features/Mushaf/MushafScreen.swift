@@ -185,7 +185,7 @@ struct MushafContent: View {
                 } else if let check {
                     CheckPanel(model: model, check: check).transition(.move(edge: .bottom).combined(with: .opacity))
                 } else if let mini, chrome {
-                    MiniPlayerPill(player: mini, progress: model.player.progressValue,
+                    MiniPlayerPill(player: mini,
                                    onToggle: { Track.tap("mushaf_toggle"); model.player.vm.toggle() }, onStop: { Track.tap("mushaf_stop"); model.player.vm.stop() })
                         .padding(.horizontal, 12)
                         .frame(maxWidth: QhAdaptive.panel)

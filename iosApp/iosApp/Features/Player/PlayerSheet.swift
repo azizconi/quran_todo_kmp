@@ -10,7 +10,7 @@ struct PlayerSheet: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(Copy.self) private var copy
     @Environment(Router.self) private var router
-    @State private var model = PlayerStateModel()
+    private var model: PlayerStateModel { .shared }
     @State private var reciterOpen = false
 
     var body: some View {

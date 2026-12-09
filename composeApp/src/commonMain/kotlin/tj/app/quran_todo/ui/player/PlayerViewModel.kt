@@ -190,8 +190,8 @@ class PlayerViewModel(
     }.distinctUntilChanged().stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), null)
 
     /** How far the ayah that sounds has got, 0..1. */
-    val progress: StateFlow<Float> = combine(playback.nowPlaying, playback.state) { now, state ->
-        if (now != null && state.durationMs > 0) (state.positionMs.toFloat() / state.durationMs).coerceIn(0f, 1f) else 0f
+    val progress: StateFlow<Float> = combine(playback.nowPlaying, playback.position) { now, pos ->
+        if (now != null && pos.durationMs > 0) (pos.positionMs.toFloat() / pos.durationMs).coerceIn(0f, 1f) else 0f
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), 0f)
 
     private fun voiceLanguage(language: AppLanguage): AppLanguage =

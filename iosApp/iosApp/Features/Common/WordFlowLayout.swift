@@ -22,8 +22,10 @@ struct WordFlowLayout: Layout {
         Cache(sizes: subviews.map { $0.sizeThatFits(.unspecified) })
     }
 
+    /// A word that only changed its wash keeps its size: the line breaks of the last width stay valid then.
     func updateCache(_ cache: inout Cache, subviews: Subviews) {
-        cache = Cache(sizes: subviews.map { $0.sizeThatFits(.unspecified) })
+        let sizes = subviews.map { $0.sizeThatFits(.unspecified) }
+        if sizes != cache.sizes { cache = Cache(sizes: sizes) }
     }
 
     private func breakLines(_ cache: inout Cache, width: CGFloat) -> [[Int]] {

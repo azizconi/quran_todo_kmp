@@ -98,10 +98,12 @@ internal class IosNowPlayingBridge(
         scope.launch {
             combine(
                 controller.nowPlaying,
-                controller.state.map { Key(it.index, it.isPlaying, it.isPreparing, it.durationMs, it.pauseRemainingSeconds > 0) }
+                controller.state.map { Key(it.index, it.isPlaying, it.isPreparing, it.pauseRemainingSeconds > 0) }
                     .distinctUntilChanged(),
+                // The duration changes once per ayah; the ticks of the position alone must not refresh the lock screen.
+                controller.position.map { it.durationMs }.distinctUntilChanged(),
                 controller.listenQueue,
-            ) { _, _, _ -> }.collect { update() }
+            ) { _, _, _, _ -> }.collect { update() }
         }
         controller.state.map { it.isPlaying }.distinctUntilChanged().collectLatest { playing ->
             while (playing) {
@@ -111,11 +113,12 @@ internal class IosNowPlayingBridge(
         }
     }
 
-    private data class Key(val index: Int, val playing: Boolean, val preparing: Boolean, val durationMs: Long, val silence: Boolean)
+    private data class Key(val index: Int, val playing: Boolean, val preparing: Boolean, val silence: Boolean)
 
     private fun update() {
         val now = controller.nowPlaying.value
         val state = controller.state.value
+        val position = controller.position.value
         val center = MPNowPlayingInfoCenter.defaultCenter()
         if (now == null || now.ayahs.isEmpty()) {
             clear()
@@ -129,13 +132,13 @@ internal class IosNowPlayingBridge(
             MPMediaItemPropertyTitle to "$surahName · $ayah",
             MPMediaItemPropertyArtist to reciterName(),
             MPMediaItemPropertyAlbumTitle to surahName,
-            MPNowPlayingInfoPropertyElapsedPlaybackTime to NSNumber(double = state.positionMs / 1000.0),
+            MPNowPlayingInfoPropertyElapsedPlaybackTime to NSNumber(double = position.positionMs / 1000.0),
             MPNowPlayingInfoPropertyPlaybackRate to NSNumber(double = if (moving) speed().toDouble() else 0.0),
             MPNowPlayingInfoPropertyDefaultPlaybackRate to NSNumber(double = speed().toDouble()),
             MPNowPlayingInfoPropertyPlaybackQueueIndex to NSNumber(int = index),
             MPNowPlayingInfoPropertyPlaybackQueueCount to NSNumber(int = now.ayahs.size),
         )
-        if (state.durationMs > 0) info[MPMediaItemPropertyPlaybackDuration] = NSNumber(double = state.durationMs / 1000.0)
+        if (position.durationMs > 0) info[MPMediaItemPropertyPlaybackDuration] = NSNumber(double = position.durationMs / 1000.0)
         artwork?.let { info[MPMediaItemPropertyArtwork] = it }
         center.nowPlayingInfo = info
         center.playbackState = if (state.isPlaying) MPNowPlayingPlaybackStatePlaying else MPNowPlayingPlaybackStatePaused
@@ -182,9 +185,10 @@ internal class IosNowPlayingBridge(
     /** Play from the lock screen: like the notification of Android, a finished surah starts again from its first ayah. */
     private fun play() {
         val state = controller.state.value
+        val position = controller.position.value
         if (controller.nowPlaying.value == null || state.isPlaying) return
         val last = controller.nowPlaying.value?.ayahs?.lastIndex
-        val finishedSurah = !state.canResume && last != null && state.index == last && state.durationMs > 0 && state.positionMs >= state.durationMs
+        val finishedSurah = !state.canResume && last != null && state.index == last && position.durationMs > 0 && position.positionMs >= position.durationMs
         if (finishedSurah) controller.select(0)
         controller.toggle()
     }

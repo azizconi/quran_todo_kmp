@@ -1,6 +1,7 @@
 package tj.app.quran_todo.ui.lesson
 
 import androidx.compose.runtime.Immutable
+import tj.app.quran_todo.common.audio.PlaybackPosition
 import tj.app.quran_todo.common.audio.ReaderAudioState
 import tj.app.quran_todo.ui.i18n.LessonListenCopy
 
@@ -52,12 +53,12 @@ data class ListenProgress(
 
     companion object {
         /**
-         * The progress after [state], given the [previous] one. Null when there is no run, the sound belongs to another surah or the
-         * sequence is not the one of [run] (a single ayah, "listen first"). A sequence that stops after its last step, without an
-         * error, is done; the stop is recognised from the previous progress, because the player settings that are put back at the
+         * The progress after [state], given the [previous] one ([position]: where the ayah that sounds has got). Null when there is no run, the
+         * sound belongs to another surah or the sequence is not the one of [run] (a single ayah, "listen first"). A sequence that
+         * stops after its last step, without an error, is done; the stop is recognised from the previous progress, because the player settings that are put back at the
          * end reset the session (and its own "done" mark) right after the last step.
          */
-        fun next(previous: ListenProgress?, run: ListenRun?, nowPlayingSurah: Int?, state: ReaderAudioState): ListenProgress? {
+        fun next(previous: ListenProgress?, run: ListenRun?, nowPlayingSurah: Int?, state: ReaderAudioState, position: PlaybackPosition): ListenProgress? {
             if (run == null) return null
             if (previous?.done == true) return previous
             if (nowPlayingSurah != run.surah) return null
@@ -65,8 +66,8 @@ data class ListenProgress(
             val active = state.isPlaying || state.canResume || state.isPreparing
             if (active) {
                 if (state.scriptLength != length || state.scriptPosition !in 0 until length) return null
-                val inside = if (state.isPreparing || state.durationMs <= 0) 0f
-                else (state.positionMs.toFloat() / state.durationMs).coerceIn(0f, 1f)
+                val inside = if (state.isPreparing || position.durationMs <= 0) 0f
+                else (position.positionMs.toFloat() / position.durationMs).coerceIn(0f, 1f)
                 return ListenProgress(
                     place = ListenPlan.place(run, state.scriptPosition),
                     position = state.scriptPosition,

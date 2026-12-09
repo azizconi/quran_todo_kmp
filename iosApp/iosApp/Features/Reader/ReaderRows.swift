@@ -7,8 +7,9 @@ import SwiftUI
 struct WordSpanValue: Equatable { let index: Int; let start: Int; let end: Int }
 
 /// Follows the recitation of one ayah word by word: the timings come from the shared layer (`IosReaderBridge.wordSpans`, empty when
-/// the setting is off or no timings fit the text); while audio sounds the player position is asked about 16 times a second and
-/// `word` is the one of the last span that has started (`wordAt`). Only the ayah that sounds owns a clock.
+/// the setting is off or no timings fit the text); while audio sounds the player position is asked when the next word is due (not on a
+/// fixed fast tick: a word lasts up to seconds, and asking 16 times a second kept the main thread awake for nothing) and `word` is the
+/// one of the last span that has started (`wordAt`). Only the ayah that sounds owns a clock.
 @MainActor
 @Observable
 final class WordClock {
@@ -33,27 +34,35 @@ final class WordClock {
         guard playing, !spans.isEmpty else { update(); return }
         loop = Task { [weak self] in
             while !Task.isCancelled {
-                self?.update()
-                try? await Task.sleep(nanoseconds: 62_000_000)
+                guard let wait = self?.update() else { return }
+                try? await Task.sleep(nanoseconds: UInt64(wait) * 1_000_000)
             }
         }
     }
 
     func stop() { loop?.cancel(); loop = nil }
 
-    private func update() {
-        guard !spans.isEmpty else { if word != nil { word = nil }; return }
+    /// Sets `word` from the position of the player and says how many milliseconds to sleep until the next word starts. The sleep is
+    /// kept within 20...400 ms: short words are not skipped, and a seek, a change of speed or a new file is noticed soon enough.
+    @discardableResult
+    private func update() -> Int {
+        guard !spans.isEmpty else { if word != nil { word = nil }; return 400 }
         let position = Int(IosUi.shared.playback.positionMs())
         var found: Int? = nil
-        if let first = spans.first, position >= first.start {
+        var next = spans[0].start
+        if position >= spans[0].start {
             var low = 0, high = spans.count - 1
             while low < high {
                 let mid = (low + high + 1) / 2
                 if spans[mid].start <= position { low = mid } else { high = mid - 1 }
             }
             found = spans[low].index
+            next = low + 1 < spans.count ? spans[low + 1].start : Int.max
         }
         if found != word { word = found }
+        guard next != Int.max else { return 400 }
+        let speed = max(Double(PlayerStateModel.shared.mini.value?.speed ?? 1), 0.25)
+        return min(max(Int(Double(next - position) / speed) + 4, 20), 400)
     }
 
     deinit { loop?.cancel() }

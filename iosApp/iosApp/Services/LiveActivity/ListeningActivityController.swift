@@ -85,9 +85,9 @@ final class ListeningActivityController {
     }
 }
 
-/// Sits invisibly in the root: feeds the controller from its own `PlayerViewModel` and answers the button of the activity.
+/// Sits invisibly in the root: feeds the controller from the shared `PlayerViewModel` and answers the button of the activity.
 struct ListeningActivityHost: View {
-    @State private var model = PlayerStateModel()
+    private var model: PlayerStateModel { .shared }
     @Environment(Copy.self) private var copy
 
     var body: some View {

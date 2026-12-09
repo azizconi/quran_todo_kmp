@@ -74,7 +74,7 @@ import tj.app.quran_todo.ui.state.analyticsName
 
 /**
  * What the player dock and the list know about audio. It deliberately carries no position or duration:
- * those change every 200 ms and live in their own flows ([ReaderViewModel.audioProgress], ...), read by
+ * those change every 200 ms and live in their own flow ([PlaybackController.position]), read by
  * the leaves that draw them, so the list never recomposes because of the audio clock.
  */
 @Immutable
@@ -116,9 +116,6 @@ data class RepeatProgress(val done: Int, val total: Int)
 
 @Immutable
 data class NextSurahDisplay(val title: String, val meaning: String, val arabicName: String)
-
-@Immutable
-data class AudioTime(val positionSeconds: Int, val durationSeconds: Int)
 
 /** One-off things the screen reacts to with a toast, a haptic or a celebration. */
 sealed interface ReaderEvent {
@@ -368,23 +365,6 @@ class ReaderViewModel(
         SharingStarted.WhileSubscribed(5_000),
         playerUi(playback.nowPlaying.value, playback.state.value.toCore(), readyIndex.value, selected.value),
     )
-
-    /** Progress (0..1) of the ayah being played; 0 unless the session belongs to this surah. */
-    val audioProgress: StateFlow<Float> = combine(playback.nowPlaying, playback.state) { now, s ->
-        if (now?.surahNumber == surahNumber && s.durationMs > 0) {
-            (s.positionMs.toFloat() / s.durationMs).coerceIn(0f, 1f)
-        } else {
-            0f
-        }
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), 0f)
-
-    val audioTime: StateFlow<AudioTime> = combine(playback.nowPlaying, playback.state) { now, s ->
-        if (now?.surahNumber == surahNumber) {
-            AudioTime((s.positionMs / 1000).toInt(), (s.durationMs / 1000).toInt())
-        } else {
-            AudioTime(0, 0)
-        }
-    }.distinctUntilChanged().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), AudioTime(0, 0))
 
     /** Seconds left of the pause between ayahs (the countdown ring around play); 0 when there is none. */
     val pauseRemainingSeconds: StateFlow<Int> = combine(playback.nowPlaying, playback.state) { now, s ->

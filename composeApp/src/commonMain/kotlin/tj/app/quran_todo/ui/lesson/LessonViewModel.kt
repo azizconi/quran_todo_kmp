@@ -28,6 +28,8 @@ import tj.app.quran_todo.common.analytics.AnalyticsParams
 import tj.app.quran_todo.common.analytics.AppTelemetry
 import tj.app.quran_todo.common.analytics.UsageKind
 import tj.app.quran_todo.common.analytics.UsageLedger
+import tj.app.quran_todo.common.audio.PlaybackPosition
+import tj.app.quran_todo.common.audio.ReaderAudioState
 import tj.app.quran_todo.common.i18n.AppLanguage
 import tj.app.quran_todo.data.database.entity.quran.AyahEntity
 import tj.app.quran_todo.data.database.entity.quran.SurahWithAyahs
@@ -906,9 +908,11 @@ class LessonViewModel(
                 .collect { failed -> if (failed) events.trySend(LessonEvent.AudioUnavailable) }
         }
         viewModelScope.launch {
-            combine(listenRun, playback.nowPlaying, playback.state) { run, now, state -> Triple(run, now?.surahNumber, state) }
-                .collect { (run, surah, state) ->
-                    _listenProgress.value = ListenProgress.next(_listenProgress.value, run, surah, state)
+            combine(listenRun, playback.nowPlaying, playback.state, playback.position) { run, now, state, position ->
+                ListenInput(run, now?.surahNumber, state, position)
+            }
+                .collect { (run, surah, state, position) ->
+                    _listenProgress.value = ListenProgress.next(_listenProgress.value, run, surah, state, position)
                 }
         }
     }
@@ -1002,3 +1006,5 @@ class LessonViewModel(
         const val FirstLessonsWithoutCompare = 3
     }
 }
+
+private data class ListenInput(val run: ListenRun?, val surah: Int?, val state: ReaderAudioState, val position: PlaybackPosition)
