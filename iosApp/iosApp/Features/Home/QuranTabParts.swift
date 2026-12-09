@@ -320,7 +320,7 @@ struct JuzRowView: View {
             SurahNumberBadge(number: Int(row.juz), status: qhStatus(row.status), learnedFraction: Double(row.fraction), size: 40)
             VStack(alignment: .leading, spacing: 2) {
                 // «Джуз 1» first, as on Android: the row must read as a juz, not as a surah range.
-                Text(copy.known.juzTitle(juz: row.juz)).qhText({ $0.title2 }).fixedSize(horizontal: false, vertical: true)
+                Text(copy.known.juzFullTitle(juz: row.juz)).qhText({ $0.title2 }).fixedSize(horizontal: false, vertical: true)
                 Text(row.subtitle).qhText({ $0.callout }, color: { $0.inkSecondary }).fixedSize(horizontal: false, vertical: true)
             }
             Spacer(minLength: QhSpacing.x2)
@@ -334,7 +334,7 @@ struct JuzRowView: View {
         .pressable(scale: 0.985, action: onOpen)
         .disabled(!row.canOpen)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(copy.known.juzTitle(juz: row.juz)), \(row.subtitle)")
+        .accessibilityLabel("\(copy.known.juzFullTitle(juz: row.juz)), \(row.subtitle)")
         .accessibilityAddTraits(.isButton)
         .accessibilityAction(named: Text(copy.known.juzStatus)) { openSheet() }
     }
@@ -347,8 +347,8 @@ struct JuzActionItems: View {
     let openSheet: () -> Void
 
     var body: some View {
-        // The menu's header names the juz («Джуз 1»), so it is clear that «Знаю наизусть» marks the whole juz (the range is in the row's preview).
-        Section(copy.known.juzTitle(juz: row.juz)) {
+        // The menu's header names the juz («Джуз 1 · Алиф Лям Мим»), so it is clear that «Знаю наизусть» marks the whole juz (the range is in the row's preview).
+        Section(copy.known.juzFullTitle(juz: row.juz)) {
             if row.coveredCount < row.ayahCount {
                 Button {
                     Track.tap("juz_menu_known"); KnownMark.success()

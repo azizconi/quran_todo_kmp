@@ -64,7 +64,7 @@ internal fun JuzListRow(
     val haptics = LocalHaptics.current
     val colors = QhTheme.colors
     val type = QhTheme.type
-    val title = remember(row.juz, mushaf) { mushaf.juzLabel(row.juz) }
+    val title = remember(row.juz, known) { known.juzFullTitle(row.juz) }
     val learnedLine = remember(row.coveredCount, row.ayahCount, copy) {
         if (row.coveredCount > 0) copy.coverageLine(row.coveredCount, row.ayahCount, 0) else null
     }

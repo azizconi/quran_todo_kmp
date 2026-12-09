@@ -57,7 +57,7 @@ struct QuranTabView: View {
                 .presentationBackground(qh.colors.surface)
         }
         .qhSheet(isPresented: Binding(get: { sheetJuz != nil }, set: { if !$0 { sheetJuz = nil } }),
-                 title: copy.known.juzTitle(juz: Int32(sheetJuz ?? 1)), detents: [.medium, .large]) {
+                 title: copy.known.juzFullTitle(juz: Int32(sheetJuz ?? 1)), detents: [.medium, .large]) {
             if let row = sheetJuz.flatMap({ n in home.ui.value.juzListing.first { Int($0.juz) == n } }) {
                 JuzSheetView(row: row) { router.openReader(Int(row.startSurah), ayah: Int(row.startAyah), origin: JuzRows.shared.ORIGIN) }
             }

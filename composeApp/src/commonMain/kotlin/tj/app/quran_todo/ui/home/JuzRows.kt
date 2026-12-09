@@ -4,6 +4,7 @@ import androidx.compose.runtime.Immutable
 import tj.app.quran_todo.common.i18n.AppLanguage
 import tj.app.quran_todo.data.database.entity.todo.SurahTodoStatus
 import tj.app.quran_todo.ui.common.JuzIndex
+import tj.app.quran_todo.ui.common.JuzNames
 import tj.app.quran_todo.ui.common.JuzRange
 import tj.app.quran_todo.ui.i18n.ayahCountLabel
 
@@ -17,6 +18,8 @@ data class JuzRowUi(
     val juz: Int,
     /** The traditional name: the opening words of the juz, in Arabic. */
     val arabicName: String,
+    /** The same name written out in the app language's script ([JuzNames]): «Алиф Лям Мим», "Sayaqul". */
+    val name: String = "",
     /** The surah and the ayah (numbers in the surah) the juz starts at; the reader opens there. */
     val startSurah: Int,
     val startAyah: Int,
@@ -65,6 +68,7 @@ object JuzRows {
         JuzRowUi(
             juz = juz,
             arabicName = JuzIndex.arabicName(juz),
+            name = JuzNames.of(juz, language),
             startSurah = range.startSurah,
             startAyah = range.startAyah,
             startName = nameOf(range.startSurah),
@@ -101,7 +105,7 @@ object JuzRows {
      * The rows that match [query] on the "Juz" tab; a blank query matches every row. Understood:
      * - the number: "30", "juz 30", "джуз 30", "juz30", "30-juz" (a lone "juz" matches all);
      * - an ayah reference "2:255": the juz that holds it;
-     * - words of the Arabic name of the juz ("عم") and of the names of the surah it starts and the one it ends with.
+     * - words of the Arabic name of the juz ("عم"), of its written-out name ("amma", «рубама») and of the names of the surah it starts and the one it ends with.
      */
     fun search(rows: List<JuzRowUi>, query: String): List<JuzRowUi> {
         val normalized = SurahSearch.normalize(query)
@@ -140,6 +144,7 @@ object JuzRows {
         if (text.isEmpty()) return rows
         return rows.filter { row ->
             SurahSearch.normalize(row.arabicName).contains(text) ||
+                SurahSearch.normalize(row.name).contains(text) ||
                 SurahSearch.normalize(row.startName).contains(text) ||
                 SurahSearch.normalize(row.endName).contains(text)
         }

@@ -64,6 +64,9 @@ class KnownCopy(val language: AppLanguage) {
     /** "Juz 1" (the Arabic name goes next to it). */
     fun juzTitle(juz: Int): String = t("Джуз $juz", "Juz $juz", "Ҷузъи $juz", "$juz-juz", "$juz. cüz")
 
+    /** «Джуз 1 · Алиф Лям Мим»: the number and the traditional name ([JuzNames]), so the row, the menu and the sheet say what a juz it is. */
+    fun juzFullTitle(juz: Int): String = juzTitle(juz) + " · " + tj.app.quran_todo.ui.common.JuzNames.of(juz, language)
+
     val juzNotStarted: String get() = t("Не начат", "Not started", "Оғоз нашудааст", "Boshlanmagan", "Başlanmadı")
     /** The same word as the surah sheet's card (HomeCopy.sheetKnown), so both sheets read alike. */
     val juzKnown: String get() = t("Выучено", "Memorized", "Аз бар шуд", "Yodlangan", "Ezberlendi")

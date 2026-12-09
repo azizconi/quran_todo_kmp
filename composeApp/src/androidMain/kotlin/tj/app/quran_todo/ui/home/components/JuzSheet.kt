@@ -88,7 +88,7 @@ internal fun JuzSheet(
     QhSheet(onDismiss = onDismiss, sheetState = sheetState, scrollable = true) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(QhSpacing.x4)) {
             Text(
-                text = known.juzTitle(row.juz),
+                text = known.juzFullTitle(row.juz),
                 style = type.title1,
                 color = colors.ink,
                 modifier = Modifier.weight(1f).semantics { heading() },
