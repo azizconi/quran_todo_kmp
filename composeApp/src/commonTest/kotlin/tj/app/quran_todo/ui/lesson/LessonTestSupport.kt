@@ -16,6 +16,11 @@ import tj.app.quran_todo.hifz.HifzRepository
 import tj.app.quran_todo.hifz.ReviewResult
 import tj.app.quran_todo.hifz.backup.BackupData
 import tj.app.quran_todo.hifz.backup.VerifiedBackup
+import tj.app.quran_todo.hifz.known.AyahSpan
+import tj.app.quran_todo.hifz.known.KnownPreview
+import tj.app.quran_todo.hifz.known.KnownSelection
+import tj.app.quran_todo.hifz.known.KnownStrength
+import tj.app.quran_todo.hifz.known.KnownUndo
 import tj.app.quran_todo.hifz.model.HifzPlan
 import tj.app.quran_todo.hifz.model.HifzScope
 import tj.app.quran_todo.hifz.model.NewPassageResult
@@ -139,6 +144,12 @@ class FakeHifz(
     override suspend fun logListened(passageIds: List<Long>, today: Int) = Unit
     override suspend fun markKnown(surah: Int, startAyah: Int, endAyah: Int, today: Int) = Unit
     override suspend fun forget(surah: Int, startAyah: Int, endAyah: Int) = Unit
+    override suspend fun markKnown(spans: List<AyahSpan>, strength: KnownStrength, today: Int): KnownUndo = error("unused")
+    override suspend fun markKnownWithCircle(spans: List<AyahSpan>, strength: KnownStrength, circleDays: Int, today: Int): KnownUndo = error("unused")
+    override suspend fun restore(undo: KnownUndo) = Unit
+    override suspend fun setManzilDays(days: Int) = Unit
+    override fun manzilDays(): Flow<Int> = MutableStateFlow(7)
+    override fun previewKnown(selection: KnownSelection, strength: KnownStrength, circleDays: Int): Flow<KnownPreview> = emptyFlow()
     override suspend fun setPlan(scope: HifzScope, surahOrder: List<Int>, dailyNewAyahs: Int, targetEpochDay: Int?, manzilDays: Int, today: Int) = Unit
     override suspend fun learnNext(surah: Int, today: Int) = Unit
     override suspend fun clearPlan() = Unit

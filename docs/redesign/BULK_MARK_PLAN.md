@@ -203,3 +203,56 @@
 
 Когда выйдет этап 2: «В новой версии: откройте Аль-Бакару на 141-м аяте → удерживайте аят → «Знаю
 наизусть» → «С начала суры до сюда». Целый джуз: «Коран» → «Джузы» → удерживайте джуз 1 → «Знаю наизусть».»
+
+---
+
+## 9. Статус этапа 1 (ядро) — сделано 2026-12-09
+
+Общий код, без экранов. Проверено: `:composeApp:compileAndroidMain`, `:composeApp:testAndroidHostTest` (3130 тестов, 0 ошибок;
+23 новых в `commonTest/.../hifz/KnownMarkTest.kt`), `:composeApp:compileKotlinIosSimulatorArm64`. Тесты на Room
+(`HifzRepositoryTest`, 2 новых) компилируются, но на устройстве не запускались.
+
+**`hifz/known/`** (`composeApp/src/commonMain/kotlin/tj/app/quran_todo/`)
+- `KnownSelection.kt`: `AyahSpan(surah, startAyah, endAyah)`, `KnownStrength { SOLID, SHAKY }`, `KnownSelection` (неизменяемый;
+  `of(spans)`, `juz(n)`, `surah(n)`, `surahUpTo(s, n)`, `range(s1,a1,s2,a2)`, `wholeQuran()`, `EMPTY`; методы `addJuz/addSurah/
+  addSurahUpTo/addRange/addSpans`, `removeJuz/removeSurah/removeRange/removeSpans`, `containsAyah`, `countIn`, `ayahCount`,
+  `surahs`, `isEmpty`), `KnownSpans` (чистые функции, `normalize`).
+- `KnownPreview.kt`: `KnownPreviews.compute(selection, passages, plan, strength, circleDays, metrics): KnownPreview`
+  (`newAyahs`, `alreadyKnownAyahs`, `onLadderAyahs`, `newPages`, `surahs`, `nextLesson`, `nextLessonChanged`, `planFinished`,
+  `circles` = 7/14/30 как `KnownCircleLoad(days, pagesPerDay)`, `chosenLoad`, `suggestedDays`, `canMark`).
+- `KnownOps.kt`: `KnownOps.apply/snapshot/restore` (чистая часть), `KnownUndo` (снимок: `addedAyahs`, `surahs`, `passages` с `hard`,
+  `circleChanged`, `circleBefore`, `isEmpty`).
+- `KnownQuick.kt`: `newAyahsUpTo(surah, last, covered)`, `alreadyUpTo`, `modeOf(spans)`.
+- `PassageOps.markShaky` / `PassageOps.spreadDue` (`hifz/schedule/PassageOps.kt`). Правило «Нужно повторить»: отрывки R14, вес
+  отрывка = число страниц; в порядке мушафа отрывок, перед которым уже `c` страниц из `T`, получает день `floor(c·days/T)`
+  (0 = завтра). День: `ceil(oldPages/days) + ceil(shakyPages/days)` страниц. R14 считается выученным.
+
+**`HifzRepository`**
+- `markKnown(spans, strength, today): KnownUndo` и `markKnownWithCircle(spans, strength, circleDays, today)` — одна `write {}`,
+  один `mirror`. Старый `markKnown(surah, start, end, today)` делегирует в них.
+- `restore(undo)` — одна транзакция: суры снимка возвращаются как были (id, `hard`), круг — если отметка его меняла. Журнал не
+  трогается; всё, что в этих сурах произошло после отметки (за 10 секунд), пропадает вместе с ней.
+- `setManzilDays(days)` — только круг, `startedEpochDay` не меняется. Без плана число лежит в `hifz_meta` (`manzil_days`);
+  `learnNext` создаёт план с ним. `setPlan` берёт `manzilDays` из аргумента: экран, который делает план, передаёт
+  `manzilDays().first()`.
+- `manzilDays(): Flow<Int>` (план → meta → 7), `previewKnown(selection, strength, circleDays): Flow<KnownPreview>`.
+
+**UI-слой общего кода** (`ui/known/`, `ui/ayah/`, `ui/i18n/`)
+- `KnownController` (Koin `single`, `SharedUiModule`): `bar: StateFlow<UndoState<KnownBar>>` (10 с, `setScreenReaderOn`),
+  `mark(selection, strength, circleDays, from, mode)`, `markJuz(juz, from)`, `markSurahUpTo(surah, lastAyah, from)`,
+  `forgetJuz(juz)`, `undo()`, `dismissBar()`, `preview(...)`, `manzilDays()`, `juzSheet(juz): Flow<JuzSheetModel>`,
+  `logSheetOpened(from)`, `markNow(...)`/`offer(...)`/`restoreNow(...)` для экранов со своим `rememberUndoHandle`.
+- `JuzSheetModel.of(juz, covered, learned)`: `arabicName`, `range`, `ayahCount`, `coveredCount`, `learnedCount`, `status`
+  (`NOT_STARTED/PARTLY/KNOWN`), `newAyahs`, `lostAyahsOnForget`, `needsConfirmationOnForget`, `subtitle(language, nameOf)`.
+- `AyahSheetViewModel.markKnownUpTo()` («С начала суры до этого аята»), `markKnown()` («Только этот аят», теперь тоже с полосой
+  отмены), `logKnownSheetOpened()`; `AyahSheetUi.knownUpToNewAyahs` — число для подписи (0 = «Уже отмечено»).
+- `UndoKind.KNOWN_ADDED` (+ строка «Отмечено» в `StateCopy`); `KnownCopy` / `knownCopy(language)` / `rememberKnownCopy()` со всеми
+  строками этапов 2–3 (`marked(n)` для полосы, `fromSurahStartTo(ref)`, `upToAyahCount(n)`, `juzTitle`, `repetition(pages, days)`,
+  `nextLesson`, `stillLearning`, `markAll(n)` ...). tg/uz/tr — на проверку носителем.
+- Аналитика: `known_sheet_opened{from}`, `known_added{from, mode, strength, ayahs_bucket, circle_days}`, `known_undone{from}`;
+  новые параметры `strength`, `circle_days`; значения `KNOWN_FROM_*`, `KNOWN_MODE_*`, `KNOWN_STRENGTH_*`;
+  `AnalyticsBuckets.knownAyahs` / `circleDays`. `circle_days` опускается, если круг неизвестен.
+
+Что не сделано в этапе 1: экраны (этапы 2–4); `KnownController` не покрыт модульным тестом (у `HifzRepository` нет общего
+фейка, кроме `FakeHifz` в тестах урока/онбординга; туда добавлены заглушки); проверка «План выполнен» на экране «Сегодня» —
+в ядре есть `KnownPreview.planFinished`, сам экран проверит этап 2.

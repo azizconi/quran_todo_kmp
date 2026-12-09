@@ -243,6 +243,7 @@ val readingUiModule = module {
             bookmarks = get(),
             similar = get(),
             uiPrefs = get(),
+            known = get(),
         )
     }
     viewModel { PlayerViewModel(playback = get(), home = get(), quranText = get(), uiPrefs = get(), voice = get(), ledger = get()) }

@@ -452,6 +452,45 @@ class HifzRepositoryTest {
         assertEquals(1, db.getHifzDao().getPassages().size)
     }
 
+    // ---- bulk "I know it" (hifz/known); written for the device, not run in the session that added them ----
+
+    @Test
+    fun bulkMarkKnownIsOneTransactionAndUndoBringsBackExactly() = runBlocking {
+        repository.completeNew(3, 1, 5, ReviewGrade.GOOD, hardAyahs = setOf(2), today = day)
+        repository.markHard(3, setOf(2))
+        val before = db.getHifzDao().getPassages()
+        val beforeAyahRows = ayahRows(3)
+
+        val spans = tj.app.quran_todo.hifz.known.KnownSelection.juz(1).addSurah(3).addSurah(112).spans
+        val undo = repository.markKnown(spans, tj.app.quran_todo.hifz.known.KnownStrength.SOLID, day)
+        assertTrue(undo.addedAyahs > 0)
+        assertEquals(setOf(1, 2, 3, 112), undo.surahs.toSet())
+        assertEquals(mapOf(1 to SurahHifzStatus.LEARNED, 112 to SurahHifzStatus.LEARNED).entries, repository.surahStatuses().first().filterKeys { it == 1 || it == 112 }.entries)
+        // The ayahs of surah 3 that were on the ladder stay there.
+        assertEquals(before.first { it.passage.surah == 3 }.passage, db.getHifzDao().getPassages().first { it.passage.id == before.first { b -> b.passage.surah == 3 }.passage.id }.passage)
+
+        // Marking again adds nothing.
+        assertTrue(repository.markKnown(spans, tj.app.quran_todo.hifz.known.KnownStrength.SOLID, day).isEmpty)
+
+        repository.restore(undo)
+        assertEquals(before.sortedBy { it.passage.id }, db.getHifzDao().getPassages().sortedBy { it.passage.id })
+        assertEquals(beforeAyahRows, ayahRows(3))
+        assertTrue(repository.surahStatuses().first().keys.none { it == 1 || it == 112 })
+    }
+
+    @Test
+    fun setManzilDaysKeepsThePlanStartAndWorksWithoutAPlan() = runBlocking {
+        assertEquals(7, repository.manzilDays().first())
+        repository.setManzilDays(20) // no plan: kept in hifz_meta for the plan to come
+        assertEquals(20, repository.manzilDays().first())
+        assertNull(repository.plan().first())
+        repository.setPlan(HifzScope.JUZ_30, HifzPresets.JUZ_30, dailyNewAyahs = 5, targetEpochDay = null, manzilDays = 9, today = day)
+        repository.setManzilDays(14)
+        val plan = assertNotNull(repository.plan().first())
+        assertEquals(14, plan.manzilDays)
+        assertEquals(day, plan.startedEpochDay)
+    }
+
     @Test
     fun thePlanOperationsMoveTheCurrentSurahInTheMirror() = runBlocking {
         repository.setPlan(HifzScope.JUZ_30, HifzPresets.JUZ_30, dailyNewAyahs = 5, targetEpochDay = day + 100, manzilDays = 10, today = day)

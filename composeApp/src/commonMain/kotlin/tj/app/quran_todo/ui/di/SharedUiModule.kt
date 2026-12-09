@@ -5,6 +5,7 @@ import androidx.lifecycle.SavedStateHandle
 import kotlinx.coroutines.flow.MutableStateFlow
 import org.koin.dsl.module
 import tj.app.quran_todo.ui.ayah.AyahSheetViewModel
+import tj.app.quran_todo.ui.known.KnownController
 import tj.app.quran_todo.ui.bookmarks.BookmarksViewModel
 import tj.app.quran_todo.ui.downloads.DownloadsViewModel
 import tj.app.quran_todo.ui.player.PlayerViewModel
@@ -80,6 +81,8 @@ val sharedUiModule = module {
             debugDay = DebugDay.override,
         )
     }
+    // Bulk "I know it" (docs/redesign/BULK_MARK_PLAN.md): one controller and one bar of "Undo" for every sheet that marks known ayahs.
+    single { KnownController(hifz = get(), ticker = get()) }
     // Phase 4: the lists "Learning" / "Learned" behind the card "My surahs".
     factory { MySurahsViewModel(hifz = get(), home = get()) }
 
@@ -99,6 +102,7 @@ val sharedUiModule = module {
             bookmarks = get(),
             similar = get(),
             uiPrefs = get(),
+            known = get(),
         )
     }
     factory { PlayerViewModel(playback = get(), home = get(), quranText = get(), uiPrefs = get(), voice = get(), ledger = get()) }

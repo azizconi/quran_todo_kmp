@@ -21,6 +21,14 @@ import tj.app.quran_todo.hifz.backup.BackupData
 import tj.app.quran_todo.hifz.backup.BackupMapping
 import tj.app.quran_todo.hifz.backup.VerifiedBackup
 import tj.app.quran_todo.hifz.drill.HardDrill
+import tj.app.quran_todo.hifz.known.AyahSpan
+import tj.app.quran_todo.hifz.known.KnownOps
+import tj.app.quran_todo.hifz.known.KnownPreview
+import tj.app.quran_todo.hifz.known.KnownPreviews
+import tj.app.quran_todo.hifz.known.KnownSelection
+import tj.app.quran_todo.hifz.known.KnownSpans
+import tj.app.quran_todo.hifz.known.KnownStrength
+import tj.app.quran_todo.hifz.known.KnownUndo
 import tj.app.quran_todo.hifz.legacy.LegacyImport
 import tj.app.quran_todo.hifz.legacy.LegacyInput
 import tj.app.quran_todo.hifz.model.HifzPlan
@@ -451,11 +459,93 @@ class HifzRepositoryImpl(
         val start = startAyah.coerceAtLeast(1)
         val end = endAyah.coerceAtMost(last)
         if (start > end) return
+        markKnownInternal(listOf(AyahSpan(surah, start, end)), KnownStrength.SOLID, circleDays = null, today = today)
+    }
+
+    override suspend fun markKnown(spans: List<AyahSpan>, strength: KnownStrength, today: Int): KnownUndo =
+        markKnownInternal(spans, strength, circleDays = null, today = today)
+
+    override suspend fun markKnownWithCircle(spans: List<AyahSpan>, strength: KnownStrength, circleDays: Int, today: Int): KnownUndo =
+        markKnownInternal(spans, strength, circleDays = circleDays, today = today)
+
+    /** One transaction: read, compute with [KnownOps], write the difference, ONE mirror pass for every changed surah. */
+    private suspend fun markKnownInternal(spans: List<AyahSpan>, strength: KnownStrength, circleDays: Int?, today: Int): KnownUndo {
+        val metrics = metrics()
+        val clean = KnownSpans.normalize(spans)
+        return write {
+            val before = loadPassages()
+            val plan = loadPlan()
+            val circleBefore = currentManzilDays(plan)
+            val circleNow = circleDays?.coerceIn(HifzConstants.MANZIL_DAYS_MIN, HifzConstants.MANZIL_DAYS_MAX)
+            val circleChanged = circleNow != null && circleNow != (circleBefore ?: HifzConstants.MANZIL_DAYS_DEFAULT)
+            val planNow = if (circleChanged && plan != null) plan.copy(manzilDays = circleNow!!) else plan
+            val applied = KnownOps.apply(
+                before, clean, strength, circleNow ?: circleBefore ?: HifzConstants.MANZIL_DAYS_DEFAULT, today, metrics,
+            )
+            val undo = KnownOps.snapshot(before, applied, circleChanged, circleBefore)
+            if (circleChanged) storeManzilDays(plan, circleNow!!)
+            val after = persist(before, applied.passages)
+            mirror(affectedSurahs(before, after, plan, planNow, metrics), after, planNow, metrics)
+            undo
+        }
+    }
+
+    override suspend fun restore(undo: KnownUndo) {
+        if (undo.isEmpty) return
+        val metrics = metrics()
         write {
             val before = loadPassages()
             val plan = loadPlan()
-            val after = persist(before, PassageOps.markKnown(before, surah, start, end, today, metrics))
-            mirror(affectedSurahs(before, after, plan, plan, metrics), after, plan, metrics)
+            val after = KnownOps.restore(before, undo)
+            // The passages of the surahs are replaced as a whole: the stored ids come back, so the "hard first" marks stay valid.
+            val gone = before.filter { it.surah in undo.surahs }.map { it.id }
+            for (chunk in gone.chunked(DELETE_CHUNK)) {
+                dao.deleteHardOfAll(chunk)
+                dao.deletePassages(chunk)
+            }
+            if (undo.passages.isNotEmpty()) {
+                dao.insertPassages(undo.passages.map { it.toEntity() })
+                val rows = undo.passages.flatMap { it.hardRows(it.id) }
+                if (rows.isNotEmpty()) dao.insertHard(rows)
+            }
+            var planNow = plan
+            if (undo.circleChanged) {
+                val days = undo.circleBefore
+                if (plan != null && days != null) planNow = plan.copy(manzilDays = days)
+                restoreManzilDays(plan, days)
+            }
+            mirror(affectedSurahs(before, after, plan, planNow, metrics) + undo.surahs, after, planNow, metrics)
+        }
+    }
+
+    override suspend fun setManzilDays(days: Int) {
+        val value = days.coerceIn(HifzConstants.MANZIL_DAYS_MIN, HifzConstants.MANZIL_DAYS_MAX)
+        write { storeManzilDays(loadPlan(), value) }
+    }
+
+    override fun manzilDays(): Flow<Int> = observe(PLAN, META) {
+        currentManzilDays(loadPlan()) ?: HifzConstants.MANZIL_DAYS_DEFAULT
+    }
+
+    override fun previewKnown(selection: KnownSelection, strength: KnownStrength, circleDays: Int): Flow<KnownPreview> =
+        observeWithMetrics(PASSAGES, PLAN) { metrics ->
+            KnownPreviews.compute(selection, loadPassages(), loadPlan(), strength, circleDays, metrics)
+        }
+
+    /** The circle in force: the plan's, else the value stored for the plan to come, else null. */
+    private suspend fun currentManzilDays(plan: HifzPlan?): Int? =
+        plan?.manzilDays ?: dao.getMeta(META_MANZIL_DAYS)?.toIntOrNull()
+
+    /** With a plan the circle is a column of the plan (only it changes, `startedEpochDay` stays); without one it waits in the meta. */
+    private suspend fun storeManzilDays(plan: HifzPlan?, days: Int) {
+        if (plan != null) dao.upsertPlan(plan.copy(manzilDays = days).toEntity()) else dao.upsertMeta(HifzMetaEntity(META_MANZIL_DAYS, days.toString()))
+    }
+
+    private suspend fun restoreManzilDays(plan: HifzPlan?, days: Int?) {
+        when {
+            plan != null && days != null -> dao.upsertPlan(plan.copy(manzilDays = days).toEntity())
+            plan == null && days != null -> dao.upsertMeta(HifzMetaEntity(META_MANZIL_DAYS, days.toString()))
+            plan == null -> dao.deleteMeta(META_MANZIL_DAYS)
         }
     }
 
@@ -521,7 +611,8 @@ class HifzRepositoryImpl(
                     dailyNewAyahs = HifzConstants.DAILY_NEW_DEFAULT,
                     targetEpochDay = null,
                     startedEpochDay = today,
-                    manzilDays = HifzConstants.MANZIL_DAYS_DEFAULT,
+                    manzilDays = dao.getMeta(META_MANZIL_DAYS)?.toIntOrNull()?.coerceIn(HifzConstants.MANZIL_DAYS_MIN, HifzConstants.MANZIL_DAYS_MAX)
+                        ?: HifzConstants.MANZIL_DAYS_DEFAULT,
                 )
             } else {
                 old.copy(scope = HifzScope.CUSTOM, surahOrder = listOf(surah) + old.surahOrder.filter { it != surah })
@@ -780,6 +871,9 @@ class HifzRepositoryImpl(
     private companion object {
         const val META_LEGACY_IMPORT = "legacy_import"
         const val META_DONE = "done"
+
+        /** The length of the manzil circle chosen while there is no plan (a plan made by `learnNext` starts with it). */
+        const val META_MANZIL_DAYS = "manzil_days"
         const val DELETE_CHUNK = 500
 
         const val PASSAGES = "hifz_passage"

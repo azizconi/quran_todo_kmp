@@ -30,11 +30,16 @@ import tj.app.quran_todo.data.translation.TranslationOrigin
 import tj.app.quran_todo.data.translation.TranslationReport
 import tj.app.quran_todo.hifz.EpochDayTicker
 import tj.app.quran_todo.hifz.HifzRepository
+import tj.app.quran_todo.hifz.known.AyahSpan
+import tj.app.quran_todo.hifz.known.KnownQuick
+import tj.app.quran_todo.hifz.known.KnownStrength
+import tj.app.quran_todo.hifz.known.KnownUndo
 import tj.app.quran_todo.hifz.model.PassageStage
 import tj.app.quran_todo.hifz.model.SurahCoverage
 import tj.app.quran_todo.ui.bookmarks.BookmarkStore
 import tj.app.quran_todo.ui.common.SurahNames
 import tj.app.quran_todo.ui.i18n.ReaderCopy
+import tj.app.quran_todo.ui.known.KnownController
 import tj.app.quran_todo.ui.i18n.readerCopy
 import tj.app.quran_todo.ui.i18n.translationCopy
 import tj.app.quran_todo.ui.navigation.DeepLink
@@ -72,6 +77,11 @@ data class AyahSheetUi(
     val stateDue: Boolean,
     /** The QuranEnc page of this ayah in the shown edition (its form for remarks); null when the edition is not from QuranEnc. */
     val reportUrl: String? = null,
+    /**
+     * Ayahs 1..[ayah] of the surah that "From the start of the surah to this ayah" would add (the ones no passage covers yet): the
+     * number in the label «С начала суры до 2:141 · 141 аят» ([KnownCopy.upToAyah]). 0 = all are marked already: the option is off.
+     */
+    val knownUpToNewAyahs: Int = 0,
 )
 
 /** The lines under the title of the sheet: the difficult mark and when the ayah comes back. */
@@ -125,6 +135,16 @@ internal interface AyahSheetSource {
     suspend fun saveNote(text: String)
     suspend fun learnNext()
     suspend fun markKnown()
+
+    /**
+     * Marks this ayah only ([upToAyah] false) or ayahs 1..ayah of the surah ([upToAyah] true) as known and returns the snapshot for
+     * "Undo". The default is for sources that cannot undo: it marks the single ayah the old way and returns null.
+     */
+    suspend fun markKnownSpan(upToAyah: Boolean): KnownUndo? {
+        if (!upToAyah) markKnown()
+        return null
+    }
+
     suspend fun forget()
 }
 
@@ -134,6 +154,7 @@ class AyahSheetViewModel internal constructor(
     private val ayah: Int,
     private val source: AyahSheetSource,
     private val bookmarks: BookmarkStore,
+    private val known: KnownController? = null,
 ) : ViewModel() {
     constructor(
         surah: Int,
@@ -147,7 +168,8 @@ class AyahSheetViewModel internal constructor(
         bookmarks: BookmarkStore,
         similar: SimilarStore,
         @Suppress("UNUSED_PARAMETER") uiPrefs: UiPrefs,
-    ) : this(surah, ayah, AppAyahSheetSource(surah, ayah, home, surahViewModel, quranText, hifz, ticker, notes, similar), bookmarks)
+        known: KnownController,
+    ) : this(surah, ayah, AppAyahSheetSource(surah, ayah, home, surahViewModel, quranText, hifz, ticker, notes, similar), bookmarks, known)
 
     private val language: AppLanguage get() = source.language()
     private val rawArabic = MutableStateFlow<String?>(null)
@@ -183,6 +205,7 @@ class AyahSheetViewModel internal constructor(
             stateLine = line?.first,
             stateDue = line?.second == true,
             reportUrl = translation?.reportUrl,
+            knownUpToNewAyahs = KnownQuick.newAyahsUpTo(surah, ayah, coverage?.coveredAyahs.orEmpty()),
         )
     }.distinctUntilChanged().stateIn(
         viewModelScope,
@@ -211,10 +234,28 @@ class AyahSheetViewModel internal constructor(
         viewModelScope.launch { guarded { source.learnNext() } }
     }
 
-    /** «Я уже знаю этот аят». */
+    /** «Только этот аят» («Я уже знаю этот аят»). Shows the bar «Отмечено · Отменить» through [KnownController] when there is one. */
     fun markKnown() {
         log(AnalyticsValues.AYAH_MARK_KNOWN)
-        viewModelScope.launch { guarded { source.markKnown() } }
+        viewModelScope.launch { guarded { offerKnown(source.markKnownSpan(upToAyah = false), AnalyticsValues.KNOWN_MODE_AYAH) } }
+    }
+
+    /**
+     * «С начала суры до этого аята»: ayahs 1..ayah of the surah are marked as known (those not covered yet; the rest keeps its schedule).
+     * [AyahSheetUi.knownUpToNewAyahs] is the number for the label. Shows the bar «Отмечено N аятов · Отменить».
+     */
+    fun markKnownUpTo() {
+        log(AnalyticsValues.AYAH_MARK_KNOWN)
+        viewModelScope.launch {
+            guarded { offerKnown(source.markKnownSpan(upToAyah = true), if (ayah == 1) AnalyticsValues.KNOWN_MODE_AYAH else AnalyticsValues.KNOWN_MODE_UP_TO_AYAH) }
+        }
+    }
+
+    /** The sheet came on screen with the «Знаю наизусть» choice (the person looked at it): `known_sheet_opened`. */
+    fun logKnownSheetOpened() = known?.logSheetOpened(AnalyticsValues.KNOWN_FROM_AYAH_SHEET)
+
+    private fun offerKnown(undo: KnownUndo?, mode: String) {
+        if (undo != null) known?.offer(undo, AnalyticsValues.KNOWN_FROM_AYAH_SHEET, mode, KnownStrength.SOLID, circleDays = 0)
     }
 
     /** «Убрать из выученных». */
@@ -327,6 +368,10 @@ internal class AppAyahSheetSource(
     override suspend fun saveNote(text: String) = surahViewModel.upsertNote(global, surah, text)
     override suspend fun learnNext() = hifz.learnNext(surah, ticker.day.value)
     override suspend fun markKnown() = hifz.markKnown(surah, ayah, ayah, ticker.day.value)
+
+    override suspend fun markKnownSpan(upToAyah: Boolean): KnownUndo =
+        hifz.markKnown(listOf(AyahSpan(surah, if (upToAyah) 1 else ayah, ayah)), KnownStrength.SOLID, ticker.day.value)
+
     override suspend fun forget() = hifz.forget(surah, ayah, ayah)
 }
 

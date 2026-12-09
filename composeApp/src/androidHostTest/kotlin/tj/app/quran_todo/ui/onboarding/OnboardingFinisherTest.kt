@@ -120,6 +120,12 @@ class OnboardingFinisherTest {
             surah: Int, startAyah: Int, endAyah: Int, grade: ReviewGrade, hardAyahs: Set<Int>, today: Int,
         ): Unit = error("unused")
         override suspend fun drillHard(surah: Int, remembered: Set<Int>, stillHard: Set<Int>, today: Int): Unit = error("unused")
+        override suspend fun markKnown(spans: List<tj.app.quran_todo.hifz.known.AyahSpan>, strength: tj.app.quran_todo.hifz.known.KnownStrength, today: Int): tj.app.quran_todo.hifz.known.KnownUndo = error("unused")
+        override suspend fun markKnownWithCircle(spans: List<tj.app.quran_todo.hifz.known.AyahSpan>, strength: tj.app.quran_todo.hifz.known.KnownStrength, circleDays: Int, today: Int): tj.app.quran_todo.hifz.known.KnownUndo = error("unused")
+        override suspend fun restore(undo: tj.app.quran_todo.hifz.known.KnownUndo): Unit = error("unused")
+        override suspend fun setManzilDays(days: Int): Unit = error("unused")
+        override fun manzilDays(): Flow<Int> = error("unused")
+        override fun previewKnown(selection: tj.app.quran_todo.hifz.known.KnownSelection, strength: tj.app.quran_todo.hifz.known.KnownStrength, circleDays: Int): Flow<tj.app.quran_todo.hifz.known.KnownPreview> = error("unused")
         override suspend fun forget(surah: Int, startAyah: Int, endAyah: Int): Unit = error("unused")
         override suspend fun learnNext(surah: Int, today: Int): Unit = error("unused")
         override suspend fun clearPlan(): Unit = error("unused")

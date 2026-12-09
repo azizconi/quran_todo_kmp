@@ -184,6 +184,10 @@ object AnalyticsParams {
     val DURATION_BUCKET = registered.register("duration_bucket")
     val AYAHS_BUCKET = registered.register("ayahs_bucket")
 
+    /** Bulk "I know it" (`hifz/known`): `strength` is `solid` or `shaky`; `circle_days` the length of the circle set ([AnalyticsBuckets.circleDays]). */
+    val STRENGTH = registered.register("strength")
+    val CIRCLE_DAYS = registered.register("circle_days")
+
     /** `yes` or `no`. */
     val PLAYED_AUDIO = registered.register("played_audio")
 
@@ -454,6 +458,24 @@ object AnalyticsEvents {
 
     /** A row was removed (`kind`: `bookmark`, `note`, `card`, `plan_surah`, `download`, `tarawih_night`); `source` says where: `edit`, `menu`, `sheet`. */
     val ITEM_DELETED = event("item_deleted", AnalyticsParams.KIND, AnalyticsParams.SOURCE)
+
+    /**
+     * Bulk "I know it" (docs/redesign/BULK_MARK_PLAN.md): the sheet that marks known ayahs was opened. `from`: [AnalyticsValues] `KNOWN_FROM_*`
+     * (`ayah_sheet`, `surah_sheet`, `juz_sheet`, `progress`, `my_surahs`, `today`, `onboarding`).
+     */
+    val KNOWN_SHEET_OPENED = event("known_sheet_opened", AnalyticsParams.FROM)
+
+    /**
+     * Ayahs were marked as known. `from` as above; `mode`: `KNOWN_MODE_*` (`ayah`, `up_to_ayah`, `surah`, `surah_part`, `juz`, `range`,
+     * `mixed`); `strength`: `solid` / `shaky`; `ayahs_bucket`: [AnalyticsBuckets.knownAyahs]; `circle_days`: [AnalyticsBuckets.circleDays].
+     */
+    val KNOWN_ADDED = event(
+        "known_added",
+        AnalyticsParams.FROM, AnalyticsParams.MODE, AnalyticsParams.STRENGTH, AnalyticsParams.AYAHS_BUCKET, AnalyticsParams.CIRCLE_DAYS,
+    )
+
+    /** "Undo" took a bulk mark back. */
+    val KNOWN_UNDONE = event("known_undone", AnalyticsParams.FROM)
 
     /** "Undo" brought the row back; `source` is `undo`. */
     val ITEM_RESTORED = event("item_restored", AnalyticsParams.KIND, AnalyticsParams.SOURCE)
@@ -869,6 +891,27 @@ object AnalyticsValues {
     val ITEM_PLAN_SURAH = registered.registerOnce("plan_surah")
     val ITEM_DOWNLOAD = registered.registerOnce("download")
     val ITEM_TARAWIH_NIGHT = registered.registerOnce("tarawih_night")
+    val ITEM_KNOWN_ADDED = registered.registerOnce("known_added")
+
+    // Bulk "I know it": `known_sheet_opened.from` / `known_added.from` / `known_undone.from` ...
+    val KNOWN_FROM_AYAH_SHEET = registered.registerOnce("ayah_sheet")
+    val KNOWN_FROM_SURAH_SHEET = registered.registerOnce("surah_sheet")
+    val KNOWN_FROM_JUZ_SHEET = registered.registerOnce("juz_sheet")
+    val KNOWN_FROM_PROGRESS = registered.registerOnce("progress")
+    val KNOWN_FROM_MY_SURAHS = registered.registerOnce("my_surahs")
+    val KNOWN_FROM_TODAY = registered.registerOnce("today")
+    val KNOWN_FROM_ONBOARDING = registered.registerOnce("onboarding")
+
+    // ... and `known_added.mode`, `known_added.strength`.
+    val KNOWN_MODE_AYAH = registered.registerOnce("ayah")
+    val KNOWN_MODE_UP_TO_AYAH = registered.registerOnce("up_to_ayah")
+    val KNOWN_MODE_SURAH = registered.registerOnce("surah")
+    val KNOWN_MODE_SURAH_PART = registered.registerOnce("surah_part")
+    val KNOWN_MODE_JUZ = registered.registerOnce("juz")
+    val KNOWN_MODE_RANGE = registered.registerOnce("range")
+    val KNOWN_MODE_MIXED = registered.registerOnce("mixed")
+    val KNOWN_STRENGTH_SOLID = registered.registerOnce("solid")
+    val KNOWN_STRENGTH_SHAKY = registered.registerOnce("shaky")
 
     // The steps of the welcome (`update_welcome_step_skipped.step`).
     val STEP_CHANGES = registered.registerOnce("changes")
@@ -1023,6 +1066,22 @@ object AnalyticsBuckets {
 
     /** The number of a part of a new passage: `1`..`5`, `6+` above. */
     fun lessonPart(part: Int): String = if (part > 5) "6+" else part.coerceAtLeast(1).toString()
+
+    /** Ayahs marked as known in one go: `1`, `2-20`, `21-100`, `101-500`, `500+`. */
+    fun knownAyahs(count: Int): String = when {
+        count <= 1 -> "1"
+        count <= 20 -> "2-20"
+        count <= 100 -> "21-100"
+        count <= 500 -> "101-500"
+        else -> "500+"
+    }
+
+    /** The length of the manzil circle: `7` up to a week, `14` up to two weeks, `30` above. */
+    fun circleDays(days: Int): String = when {
+        days <= 7 -> "7"
+        days <= 14 -> "14"
+        else -> "30"
+    }
 
     /** New ayahs a day: the number itself up to 10 (a small closed list), `11+` above. */
     fun perDay(count: Int): String = if (count > 10) "11+" else count.coerceAtLeast(1).toString()

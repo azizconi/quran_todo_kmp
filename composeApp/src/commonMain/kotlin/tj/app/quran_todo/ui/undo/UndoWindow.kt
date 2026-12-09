@@ -29,6 +29,9 @@ enum class UndoKind(val analyticsName: String) {
     PLAN_SURAH("plan_surah"),
     DOWNLOAD("download"),
     TARAWIH_NIGHT("tarawih_night"),
+
+    /** Bulk "I know it" (`hifz/known`): the bar says how many ayahs were marked (`KnownCopy.marked`), "Undo" calls `HifzRepository.restore`. */
+    KNOWN_ADDED("known_added"),
 }
 
 /** What the bar of "Undo" shows. */

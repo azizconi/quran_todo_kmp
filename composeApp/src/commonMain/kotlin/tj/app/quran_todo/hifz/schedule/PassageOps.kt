@@ -185,6 +185,58 @@ object PassageOps {
         endAyah: Int,
         today: Int,
         metrics: TextMetrics,
+    ): List<Passage> = markRuns(passages, surah, startAyah, endAyah, today, metrics) { piece -> oldPassage(piece, today) }
+
+    /**
+     * "I know it, but I need to repeat it" (bulk marking, `Нужно повторить`): like [markKnown] (the same pieces by pages, covered
+     * ayahs untouched, ayahs that are on the ladder stay on it), but the new passages are on the step [PassageStage.R14], due
+     * tomorrow. R14 counts as learned (`LearnedAyahs`), so the progress of the person does not drop; after two successful
+     * repetitions (R14 -> R30 -> OLD) a passage joins the manzil circle by itself, a mistake follows the usual rules of the ladder.
+     *
+     * All pieces are due tomorrow here: [spreadDue] then spreads the new passages over the first days so that no day is overloaded.
+     */
+    fun markShaky(
+        passages: List<Passage>,
+        surah: Int,
+        startAyah: Int,
+        endAyah: Int,
+        today: Int,
+        metrics: TextMetrics,
+    ): List<Passage> = markRuns(passages, surah, startAyah, endAyah, today, metrics) { piece ->
+        oldPassage(piece, today).copy(stage = PassageStage.R14, nextDueEpochDay = today + 1)
+    }
+
+    /**
+     * Spreads the due days of [added] (the new passages of [markShaky], in mushaf order) over [days] days, starting tomorrow.
+     *
+     * The rule: a passage weighs the number of mushaf pages it touches (at least 1). Walking in the mushaf order, the passage that
+     * starts after `c` pages of `total` goes to day `floor(c * days / total)` (0 = tomorrow). So every day gets about
+     * `total / days` pages, never more than `ceil(total / days)` while the passages are a page long (they are cut by page), and
+     * everything is due within the first [days] days. Together with the manzil portion of the old passages (`ceil(oldPages / days)`
+     * pages a day) a day then costs `ceil(oldPages / days) + ceil(shakyPages / days)` pages at most.
+     */
+    fun spreadDue(added: List<Passage>, today: Int, days: Int, metrics: TextMetrics): List<Passage> {
+        if (added.isEmpty()) return added
+        val span = days.coerceIn(HifzConstants.MANZIL_DAYS_MIN, HifzConstants.MANZIL_DAYS_MAX)
+        val weights = added.map { passage -> Manzil.pagesOf(passage, metrics)?.let { it.last - it.first + 1 } ?: 1 }
+        val total = weights.sum().toLong()
+        var before = 0L
+        return added.mapIndexed { index, passage ->
+            val day = (before * span / total).toInt().coerceAtMost(span - 1)
+            before += weights[index]
+            passage.copy(nextDueEpochDay = today + 1 + day)
+        }
+    }
+
+    /** The shared walk of [markKnown] and [markShaky]: every run of uncovered ayahs is cut by page and turned into passages by [make]. */
+    private inline fun markRuns(
+        passages: List<Passage>,
+        surah: Int,
+        startAyah: Int,
+        endAyah: Int,
+        today: Int,
+        metrics: TextMetrics,
+        make: (AyahRange) -> Passage,
     ): List<Passage> {
         val coverage = Coverage(passages, metrics)
         val added = ArrayList<Passage>()
@@ -194,7 +246,7 @@ object PassageOps {
             if (free && runStart < 0) runStart = ayah
             if (!free && runStart >= 0) {
                 for (piece in Pagination.cutByPage(surah, runStart, ayah - 1, metrics)) {
-                    added += oldPassage(piece, today)
+                    added += make(piece)
                 }
                 runStart = -1
             }

@@ -1,6 +1,11 @@
 package tj.app.quran_todo.hifz
 
 import kotlinx.coroutines.flow.Flow
+import tj.app.quran_todo.hifz.known.AyahSpan
+import tj.app.quran_todo.hifz.known.KnownPreview
+import tj.app.quran_todo.hifz.known.KnownSelection
+import tj.app.quran_todo.hifz.known.KnownStrength
+import tj.app.quran_todo.hifz.known.KnownUndo
 import tj.app.quran_todo.hifz.backup.BackupData
 import tj.app.quran_todo.hifz.backup.VerifiedBackup
 import tj.app.quran_todo.hifz.model.HifzPlan
@@ -266,6 +271,46 @@ interface HifzRepository {
         endAyah: Int = LAST_AYAH,
         today: Int = EpochDays.now(),
     )
+
+    /**
+     * Bulk "I know it" ("What do you already know", `docs/redesign/BULK_MARK_PLAN.md`): [spans] (any number, over any surahs; they are
+     * cleaned by `KnownSpans.normalize`) are marked in ONE transaction with ONE mirror pass. Only ayahs that no passage covers get new
+     * passages, so marking twice changes nothing, and ayahs on the ladder stay there. [strength]: see [KnownStrength]; for
+     * `SHAKY` the due days are spread over the circle that is set now ([manzilDays]).
+     *
+     * Returns the snapshot for [restore]; it [KnownUndo.isEmpty] when nothing was added.
+     */
+    suspend fun markKnown(spans: List<AyahSpan>, strength: KnownStrength, today: Int = EpochDays.now()): KnownUndo
+
+    /**
+     * Like [markKnown] with the length of the circle set in the same transaction ([setManzilDays]); the snapshot remembers the old
+     * length, so [restore] brings it back too. For when the person took the advice of the summary ("circle 30 days").
+     */
+    suspend fun markKnownWithCircle(spans: List<AyahSpan>, strength: KnownStrength, circleDays: Int, today: Int = EpochDays.now()): KnownUndo
+
+    /**
+     * Takes a bulk mark back in ONE transaction: the surahs of [undo] get exactly the passages (ids, stages, due days, difficult
+     * ayahs) they had before, the length of the circle goes back if the mark changed it, the mirror is rewritten. Meant for the
+     * 10 seconds of "Undo"; it does not touch the review log. Never use a backup restore for this.
+     */
+    suspend fun restore(undo: KnownUndo)
+
+    /**
+     * Sets the length of the manzil circle (3..30 days) WITHOUT touching the rest of the plan (unlike [setPlan] it does not move
+     * `startedEpochDay`). With a plan the number lives in the plan. Without a plan it is kept in `hifz_meta` under `manzil_days`
+     * and the next plan made by [learnNext] starts with it ([manzilDays] reads whichever applies); a plan made by [setPlan] takes the
+     * `manzilDays` it is given, so a screen that makes a plan should pass `manzilDays().first()`.
+     */
+    suspend fun setManzilDays(days: Int)
+
+    /**
+     * The summary under a selection ("+712 ayahs · 26 pages · 4 pages a day", see [KnownPreview]) for the passages and the plan as they are
+     * now; it is computed again when they change. [circleDays] is the circle the screen shows now (use [manzilDays]).
+     */
+    fun previewKnown(selection: KnownSelection, strength: KnownStrength, circleDays: Int): Flow<KnownPreview>
+
+    /** The length of the manzil circle in force: the plan's, else the stored one, else [HifzConstants.MANZIL_DAYS_DEFAULT]. */
+    fun manzilDays(): Flow<Int>
 
     /** Takes the ayahs of the range out of the passages (a passage can be cut in two); the rest keeps its stage. */
     suspend fun forget(surah: Int, startAyah: Int = 1, endAyah: Int = LAST_AYAH)
