@@ -742,6 +742,7 @@ private struct ReaderContent: View {
                               meta: "\(model.surah.map { copy.reader.revelationPlace(value: $0.surah.revelationType) } ?? "") \u{00B7} \(copy.reader.ayahCount(count: Int32(model.ayahs.count)))",
                               status: model.status.value,
                               learnedAyahs: model.coverage.value.map { Int($0.coveredAyahs.count) } ?? 0, initialStatusPage: status,
+                              surahNumber: model.number, ayahCount: model.ayahs.count, covered: model.coverage.value?.coveredAyahs,
                               onChoice: { Track.tap("reader_choice"); model.vm.chooseSurah(target: $0) },
                               onGoTo: { Track.tap("reader_go_to_2"); sheet = .goTo })
         case .goTo:

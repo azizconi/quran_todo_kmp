@@ -313,6 +313,7 @@ struct JuzRowView: View {
     @Environment(\.qh) private var qh
     let row: JuzRowUi
     let onOpen: () -> Void
+    let openSheet: () -> Void
 
     var body: some View {
         HStack(spacing: 14) {
@@ -333,6 +334,24 @@ struct JuzRowView: View {
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("\(row.juz), \(row.subtitle)")
         .accessibilityAddTraits(.isButton)
+        .accessibilityAction(named: Text(copy.home.sheetStatus)) { openSheet() }
+    }
+}
+
+/// The items of the context menu of a juz row (the sheet of the juz, «Знаю наизусть», «Читать»); VoiceOver has the sheet as an action.
+struct JuzActionItems: View {
+    @Environment(Copy.self) private var copy
+    let row: JuzRowUi
+    let openSheet: () -> Void
+
+    var body: some View {
+        if row.coveredCount < row.ayahCount {
+            Button {
+                Track.tap("juz_menu_known"); KnownMark.success()
+                IosUi.shared.known.markJuz(juz: row.juz, from: AnalyticsValues.shared.KNOWN_FROM_JUZ_SHEET)
+            } label: { Label(copy.known.juzKnown, systemImage: "checkmark.circle") }
+        }
+        Button { Track.tap("juz_menu_sheet"); openSheet() } label: { Label(copy.home.sheetStatus, systemImage: "slider.horizontal.3") }
     }
 }
 

@@ -77,7 +77,13 @@ struct AyahSheet: View {
         .sheet(isPresented: $learnOpen) {
             AyahLearnSheet(ui: ui, checkFromHere: actions.checkFromHere.map { check in { later { check(surah, ayah) } } },
                            checkIsMemory: actions.checkFromHereIsMemory,
-                           learnFromSurah: { model.vm.learnFromSurah() }, markKnown: { model.vm.markKnown() }, forget: { model.vm.forget() })
+                           learnFromSurah: { model.vm.learnFromSurah() },
+                           markKnown: { upTo in
+                               if upTo { model.vm.markKnownUpTo() } else { model.vm.markKnown() }
+                               // The sheet closes so that the bar «Отмечено · Отменить» is in sight.
+                               DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { dismiss() }
+                           },
+                           knownOpened: { model.vm.logKnownSheetOpened() }, forget: { model.vm.forget() })
         }
         .sheet(isPresented: $compareOpen) {
             CompareTranslationsSheet(surah: surah, ayah: ayah, onUsed: { dismiss() })

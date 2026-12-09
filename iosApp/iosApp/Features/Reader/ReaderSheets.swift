@@ -50,6 +50,10 @@ struct SurahSheetContent: View {
     let status: SurahTodoStatus?
     let learnedAyahs: Int
     let initialStatusPage: Bool
+    /// For «Только часть ›» (bulk «Знаю наизусть»): the surah, its length and the covered ayahs.
+    var surahNumber = 0
+    var ayahCount = 0
+    var covered: Set<KotlinInt>?
     let onChoice: (SurahTarget) -> Void
     let onGoTo: () -> Void
 
@@ -93,7 +97,7 @@ struct SurahSheetContent: View {
         .padding(.horizontal, QhSpacing.screen).padding(.top, QhSpacing.x5)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .onAppear { page = initialStatusPage ? 1 : 0 }
-        .qhSheetStyle([.height(initialStatusPage ? 330 : 360), .medium])
+        .qhSheetStyle([.height(initialStatusPage ? 330 : 360), .medium, .large])
     }
 
     private func menu(_ r: ReaderCopy) -> some View {
@@ -122,6 +126,9 @@ struct SurahSheetContent: View {
                 option("circle", r.notStarted, selected: status == nil, target: SurahTarget.notStarted)
                 option("circle.lefthalf.filled", r.choiceLearning, selected: status == .some(.learning), target: SurahTarget.learning)
                 option("checkmark.circle.fill", r.choiceKnown, selected: status == .some(.learned), target: SurahTarget.known)
+            }
+            if surahNumber > 0 {
+                KnownPartSection(surah: surahNumber, ayahCount: ayahCount, covered: covered, onMarked: { dismiss() })
             }
         }
         .padding(.top, QhSpacing.x1)
