@@ -76,6 +76,7 @@ import tj.app.quran_todo.ui.states.StateKind
 import tj.app.quran_todo.ui.states.StateScreen
 import tj.app.quran_todo.ui.states.StateView
 import tj.app.quran_todo.ui.home.components.HomeSkeleton
+import tj.app.quran_todo.ui.home.components.JuzSheet
 import tj.app.quran_todo.ui.components.LocalToaster
 import tj.app.quran_todo.ui.components.QhLargeTopBar
 import tj.app.quran_todo.ui.components.QhSegmentedControl
@@ -269,6 +270,7 @@ private fun HomeContent(
     // "Surahs" / "Juz": kept for as long as the screen lives (a rotation, coming back from the reader).
     var tabOrdinal by rememberSaveable { mutableStateOf(0) }
     var sheetSurah by rememberSaveable { mutableStateOf<Int?>(null) }
+    var sheetJuz by rememberSaveable { mutableStateOf<Int?>(null) }
     var searchFocused by remember { mutableStateOf(false) }
     var celebration by remember { mutableStateOf(Celebration()) }
     // A status from a swipe or the quick menu: the same path as the sheet; the sheet itself asks when ayahs would be lost.
@@ -663,6 +665,7 @@ private fun HomeContent(
                                         // The start of the juz: the reader opens on that ayah (and marks it for a moment).
                                         open(Dest.Reader(surah = juz.startSurah, ayah = juz.startAyah, origin = JuzRows.ORIGIN))
                                     },
+                                    onMore = { sheetJuz = it.juz },
                                     modifier = Modifier
                                         .then(rowAnimation())
                                         .staggeredEnter(FirstRowStaggerIndex + position, stagger),
@@ -697,6 +700,17 @@ private fun HomeContent(
                     .combinedClickable(onClick = {}, onLongClick = trackedLongPress("open_open_catalog", onOpenCatalog)),
             )
         }
+    }
+
+    val juzSheetRow = sheetJuz?.let { juz -> ui.juzListing.firstOrNull { it.juz == juz } }
+    if (juzSheetRow != null) {
+        JuzSheet(
+            row = juzSheetRow,
+            copy = copy,
+            arabicStyle = rowArabicStyle,
+            onRead = { juz -> open(Dest.Reader(surah = juz.startSurah, ayah = juz.startAyah, origin = JuzRows.ORIGIN)) },
+            onDismiss = { sheetJuz = null },
+        )
     }
 
     val sheetRow = sheetSurah?.let { number -> ui.rows.firstOrNull { it.number == number } }

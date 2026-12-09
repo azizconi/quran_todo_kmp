@@ -314,6 +314,9 @@ fun AyahSheet(
                     if (current == AyahPage.Compare) {
                         CompareTranslationsPage(surah = surah, ayah = ayah, copy = compare, onUsed = close)
                     } else if (current == AyahPage.Learn) {
+                        if (ui.learn == LearnState.NOT_IN_PLAN) {
+                            androidx.compose.runtime.LaunchedEffect(Unit) { viewModel.logKnownSheetOpened() }
+                        }
                         AyahLearnPage(
                             ui = ui,
                             copy = copy,
@@ -325,6 +328,12 @@ fun AyahSheet(
                                 viewModel.markKnown()
                                 close()
                             },
+                            onMarkKnownUpTo = {
+                                viewModel.markKnownUpTo()
+                                close()
+                            },
+                            surah = surah,
+                            ayah = ayah,
                             onForget = {
                                 viewModel.forget()
                                 close()

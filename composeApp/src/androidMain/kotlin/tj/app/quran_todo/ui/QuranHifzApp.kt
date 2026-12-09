@@ -377,6 +377,7 @@ fun QuranHifzApp() {
                         AppNavigation()
                         ToastHost(Modifier.align(Alignment.TopCenter))
                         UpdateReadyBanner(Modifier.align(Alignment.BottomCenter))
+                        tj.app.quran_todo.ui.known.KnownUndoBar(Modifier.align(Alignment.BottomCenter))
                         tj.app.quran_todo.ui.splash.SplashOverlay(hapticsEnabled)
                     }
                 }

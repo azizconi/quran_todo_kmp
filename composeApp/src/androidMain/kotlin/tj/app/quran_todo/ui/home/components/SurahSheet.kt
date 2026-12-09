@@ -3,7 +3,24 @@ package tj.app.quran_todo.ui.home.components
 import tj.app.quran_todo.common.analytics.trackedDismiss
 import tj.app.quran_todo.common.analytics.tracked
 import tj.app.quran_todo.common.analytics.AnalyticsValues
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.saveable.rememberSaveable
+import org.koin.compose.koinInject
+import tj.app.quran_todo.hifz.known.KnownQuick
+import tj.app.quran_todo.ui.components.AyahWheel
+import tj.app.quran_todo.ui.components.QhButton
+import tj.app.quran_todo.ui.i18n.rememberKnownCopy
+import tj.app.quran_todo.ui.known.KnownController
+import tj.app.quran_todo.ui.motion.LocalReducedMotion
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -195,6 +212,12 @@ internal fun SurahSheet(
             modifier = Modifier.padding(horizontal = QhSpacing.x1),
         )
         Spacer(Modifier.height(QhSpacing.x3))
+        PartOfSurah(
+            surah = row.number,
+            ayahCount = row.ayahCount,
+            covered = coverage?.coveredAyahs.orEmpty(),
+            onMarked = { closeThen {} },
+        )
         SheetAction(
             icon = Icons.Rounded.PushPin,
             title = if (row.isPinned) copy.unpin else copy.pin,
@@ -229,6 +252,70 @@ internal fun SurahSheet(
     }
 }
 
+/**
+ * «Только часть ›» under the status cards: opens the wheel «До аята N» and one button «Отметить N аятов» (bulk «Знаю наизусть» up to
+ * ayah N, `KnownController.markSurahUpTo`). The bar «Отмечено · Отменить» then shows at the root of the app.
+ */
+@Composable
+private fun PartOfSurah(surah: Int, ayahCount: Int, covered: Set<Int>, onMarked: () -> Unit) {
+    val known = rememberKnownCopy()
+    val controller = koinInject<KnownController>()
+    val colors = QhTheme.colors
+    var open by rememberSaveable { mutableStateOf(false) }
+    var last by rememberSaveable { mutableStateOf(maxOf(1, ayahCount / 2)) }
+    val chevron by animateFloatAsState(
+        targetValue = if (open) 90f else 0f,
+        animationSpec = QhMotion.snappy<Float>().orSnap(),
+        label = "part-chevron",
+    )
+    LaunchedEffect(open) { if (open) controller.logSheetOpened(AnalyticsValues.KNOWN_FROM_SURAH_SHEET) }
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .heightIn(min = QhSpacing.minTouch)
+            .pressable(onClick = tracked("surah_sheet_part_row") { open = !open }, scale = 0.99f, role = Role.Button)
+            .padding(vertical = QhSpacing.x2),
+        horizontalArrangement = Arrangement.spacedBy(QhSpacing.x3),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(known.partRow, style = QhTheme.type.title2, color = colors.ink, modifier = Modifier.weight(1f))
+        Icon(
+            Icons.AutoMirrored.Rounded.KeyboardArrowRight,
+            contentDescription = null,
+            tint = colors.inkSecondary,
+            modifier = Modifier.graphicsLayer { rotationZ = chevron },
+        )
+    }
+    AnimatedVisibility(
+        visible = open,
+        enter = if (LocalReducedMotion.current) EnterTransition.None else expandVertically(QhMotion.gentle()) + fadeIn(QhMotion.snappy()),
+        exit = if (LocalReducedMotion.current) ExitTransition.None else shrinkVertically(QhMotion.gentle()) + fadeOut(QhMotion.snappy()),
+    ) {
+        Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(QhSpacing.x3)) {
+            AyahWheel(
+                label = known.untilAyah,
+                minimum = 1,
+                maximum = ayahCount,
+                value = last.coerceIn(1, ayahCount),
+                onValueChange = { last = it },
+                modifier = Modifier.fillMaxWidth(),
+            )
+            val newAyahs = KnownQuick.newAyahsUpTo(surah, last, covered)
+            QhButton(
+                text = known.markAyahs(newAyahs),
+                onClick = tracked("surah_sheet_part_mark") {
+                    controller.markSurahUpTo(surah, last, AnalyticsValues.KNOWN_FROM_SURAH_SHEET)
+                    onMarked()
+                },
+                enabled = newAyahs > 0,
+                modifier = Modifier.fillMaxWidth(),
+                maxLines = 2,
+            )
+            Spacer(Modifier.height(QhSpacing.x2))
+        }
+    }
+}
+
 /** A status choice waiting for the sheet to close. */
 private class Picked(val target: SurahTarget)
 
@@ -240,7 +327,7 @@ private class Confirm(val target: SurahTarget, val lostAyahs: Int)
  * outline (not only color: the shape of the icon differs too) and its icon pops with `bouncy()`.
  */
 @Composable
-private fun StatusCard(
+internal fun StatusCard(
     label: String,
     icon: ImageVector,
     selected: Boolean,

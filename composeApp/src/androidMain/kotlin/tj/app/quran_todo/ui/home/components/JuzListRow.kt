@@ -11,7 +11,16 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.MoreHoriz
 import androidx.compose.material3.Text
+import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.customActions
+import tj.app.quran_todo.common.analytics.trackedLongPress
+import tj.app.quran_todo.ui.components.QhIconButton
+import tj.app.quran_todo.ui.haptics.HapticKind
+import tj.app.quran_todo.ui.haptics.LocalHaptics
+import tj.app.quran_todo.ui.i18n.rememberKnownCopy
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -45,7 +54,11 @@ internal fun JuzListRow(
     arabicStyle: TextStyle,
     onOpen: (JuzRowUi) -> Unit,
     modifier: Modifier = Modifier,
+    /** Long press and the visible «ещё» button: the juz sheet (status, «Читать»). */
+    onMore: (JuzRowUi) -> Unit = {},
 ) {
+    val known = rememberKnownCopy()
+    val haptics = LocalHaptics.current
     val colors = QhTheme.colors
     val type = QhTheme.type
     val title = remember(row.juz, mushaf) { mushaf.juzLabel(row.juz) }
@@ -53,17 +66,23 @@ internal fun JuzListRow(
         if (row.coveredCount > 0) copy.coverageLine(row.coveredCount, row.ayahCount, 0) else null
     }
     Column(modifier.fillMaxWidth()) {
+      Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Row(
             Modifier
-                .fillMaxWidth()
+                .weight(1f)
                 .pressable(
                     onClick = tracked("juz_list_row_open") { onOpen(row) },
+                    onLongClick = trackedLongPress("juz_list_row_menu_open") {
+                        haptics.perform(HapticKind.LongPress)
+                        onMore(row)
+                    },
                     scale = RowPressScale,
                     enabled = row.canOpen,
                     onClickLabel = copy.open,
                 )
-                .padding(horizontal = QhSpacing.screen, vertical = QhSpacing.x3)
+                .padding(start = QhSpacing.screen, top = QhSpacing.x3, bottom = QhSpacing.x3)
                 .semantics(mergeDescendants = true) {
+                    customActions = listOf(CustomAccessibilityAction(known.juzMoreA11y(row.juz)) { onMore(row); true })
                     contentDescription = buildString {
                         append(title)
                         append(", ").append(row.subtitle)
@@ -116,6 +135,15 @@ internal fun JuzListRow(
                 maxLines = 1,
             )
         }
+        // The visible twin of the long press (UX26 §0.3): a 48 dp button at the end of the row.
+        QhIconButton(
+            icon = Icons.Rounded.MoreHoriz,
+            contentDescription = known.juzMoreA11y(row.juz),
+            onClick = tracked("juz_list_row_more") { onMore(row) },
+            filled = false,
+            tint = colors.inkSecondary,
+        )
+      }
         // The hairline starts under the name, not under the badge.
         Box(
             Modifier
