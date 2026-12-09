@@ -230,6 +230,8 @@ val readingUiModule = module {
     // Stage 3: the bookmarks live on the device (the file of UiPrefs); the one sheet of an ayah, the one player and the list of bookmarks.
     single { BookmarkStore(SharedPreferencesStore(androidContext(), UiPrefs.PREFS_NAME)) }
     single<TranslationVoice> { TtsTranslationVoice(androidContext()) }
+    // Bulk «Знаю наизусть»: Android does not load `sharedUiModule`, so the controller of its bar «Отменить» is bound here.
+    single { tj.app.quran_todo.ui.known.KnownController(hifz = get(), ticker = get(), clock = System::currentTimeMillis) }
     viewModel { params ->
         AyahSheetViewModel(
             surah = params.get<Int>(0),

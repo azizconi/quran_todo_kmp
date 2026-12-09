@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.MoreHoriz
 import androidx.compose.material3.Text
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.customActions
 import tj.app.quran_todo.common.analytics.trackedLongPress
@@ -58,6 +59,8 @@ internal fun JuzListRow(
     onMore: (JuzRowUi) -> Unit = {},
 ) {
     val known = rememberKnownCopy()
+    // From 1.3 nothing is cut (as in the surah row): the long range wraps as far as it needs.
+    val subtitleLines = if (LocalDensity.current.fontScale >= 1.3f) Int.MAX_VALUE else SubtitleLines
     val haptics = LocalHaptics.current
     val colors = QhTheme.colors
     val type = QhTheme.type
@@ -114,7 +117,7 @@ internal fun JuzListRow(
                     text = row.subtitle,
                     style = type.callout,
                     color = colors.inkSecondary,
-                    maxLines = SubtitleLines,
+                    maxLines = subtitleLines,
                     overflow = TextOverflow.Ellipsis,
                 )
                 if (learnedLine != null) {
@@ -122,7 +125,7 @@ internal fun JuzListRow(
                         text = learnedLine,
                         style = type.callout,
                         color = colors.primary,
-                        maxLines = SubtitleLines,
+                        maxLines = subtitleLines,
                         overflow = TextOverflow.Ellipsis,
                     )
                 }

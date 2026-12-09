@@ -36,7 +36,6 @@ import tj.app.quran_todo.common.analytics.AnalyticsValues
 import tj.app.quran_todo.common.analytics.tracked
 import tj.app.quran_todo.common.analytics.trackedDismiss
 import tj.app.quran_todo.ui.components.QhDialogButton
-import tj.app.quran_todo.ui.components.QhSectionHeader
 import tj.app.quran_todo.ui.components.QhSheet
 import tj.app.quran_todo.ui.home.JuzRowUi
 import tj.app.quran_todo.ui.i18n.HomeCopy
@@ -98,8 +97,6 @@ internal fun JuzSheet(
         }
         Text(row.subtitle, style = type.callout, color = colors.inkSecondary, modifier = Modifier.padding(top = QhSpacing.x1))
         Spacer(Modifier.height(QhSpacing.x6))
-        QhSectionHeader(copy.sheetStatus)
-        Spacer(Modifier.height(QhSpacing.x3))
         Row(horizontalArrangement = Arrangement.spacedBy(QhSpacing.x3)) {
             StatusCard(
                 label = known.juzNotStarted,
