@@ -107,6 +107,7 @@ import tj.app.quran_todo.ui.i18n.updateWelcomeCopy
 object IosCopy {
     private val language: StateFlow<AppLanguage> get() = IosUi.language
 
+    fun knownCopy(): tj.app.quran_todo.ui.i18n.KnownCopy = tj.app.quran_todo.ui.i18n.knownCopy(language.value)
     fun a11yCopy(): A11yCopy = a11yCopy(language.value)
     fun analyticsCopy(): AnalyticsCopy = analyticsCopy(language.value)
     fun audioCopy(): AudioCopy = audioCopy(language.value)

@@ -34,6 +34,8 @@ final class Copy {
         return value
     }
 
+    /// Bulk «Знаю наизусть» (docs/redesign/BULK_MARK_PLAN.md): quick entries, juz sheet, bar of undo.
+    var known: KnownCopy { cached("known") { IosCopy.shared.knownCopy() } }
     var home: HomeCopy { cached("home") { IosCopy.shared.homeCopy() } }
     var tabs: TabsCopy { cached("tabs") { IosCopy.shared.tabsCopy() } }
     var today: TodayCopy { cached("today") { IosCopy.shared.todayCopy() } }

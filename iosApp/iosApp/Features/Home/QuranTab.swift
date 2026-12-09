@@ -14,6 +14,7 @@ struct QuranTabView: View {
     @State private var query = ""
     @State private var listTab = 0
     @State private var sheetSurah: Int?
+    @State private var sheetJuz: Int?
     @State private var celebration = QuranCelebration()
     @State private var pendingChange: PendingStatusChange?
     @State private var stagger = StaggerState(screen: "quranTab")
@@ -22,7 +23,7 @@ struct QuranTabView: View {
     var body: some View {
         let ui = home.ui.value
         QuranList(
-            home: home, ui: ui, query: $query, listTab: $listTab, sheetSurah: $sheetSurah,
+            home: home, ui: ui, query: $query, listTab: $listTab, sheetSurah: $sheetSurah, sheetJuz: $sheetJuz,
             celebration: celebration, stagger: stagger,
             requestStatus: requestStatus
         )
@@ -54,6 +55,12 @@ struct QuranTabView: View {
                 .presentationDragIndicator(.visible)
                 .presentationCornerRadius(28)
                 .presentationBackground(qh.colors.surface)
+        }
+        .qhSheet(isPresented: Binding(get: { sheetJuz != nil }, set: { if !$0 { sheetJuz = nil } }),
+                 title: copy.known.juzTitle(juz: Int32(sheetJuz ?? 1)), detents: [.medium, .large]) {
+            if let row = sheetJuz.flatMap({ n in home.ui.value.juzListing.first { Int($0.juz) == n } }) {
+                JuzSheetView(row: row) { router.openReader(Int(row.startSurah), ayah: Int(row.startAyah), origin: JuzRows.shared.ORIGIN) }
+            }
         }
         .confirmationDialog(
             pendingChange.map { copy.home.forgetTitle(n: Int32($0.lost)) } ?? "",
@@ -139,6 +146,7 @@ private struct QuranList: View {
     @Binding var query: String
     @Binding var listTab: Int
     @Binding var sheetSurah: Int?
+    @Binding var sheetJuz: Int?
     let celebration: QuranCelebration
     let stagger: StaggerState
     let requestStatus: (SurahRowUi, SurahTarget) -> Void
@@ -295,9 +303,10 @@ private struct QuranList: View {
             ListEmptyState(searching: true, filter: .all, query: query, onClear: { Track.tap("home_clear_2"); query = "" }).plainRow()
         }
         ForEach(rows, id: \.juz) { row in
-            JuzRowView(row: row) {
+            JuzRowView(row: row, onOpen: {
                 router.openReader(Int(row.startSurah), ayah: Int(row.startAyah), origin: JuzRows.shared.ORIGIN)
-            }
+            }, openSheet: { sheetJuz = Int(row.juz) })
+            .contextMenu { JuzActionItems(row: row, openSheet: { sheetJuz = Int(row.juz) }) }
             .listRowInsets(EdgeInsets())
             .listRowBackground(Color.clear)
             .listRowSeparator(.visible, edges: .bottom)

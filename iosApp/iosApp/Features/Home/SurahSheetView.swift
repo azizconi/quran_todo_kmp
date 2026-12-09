@@ -27,6 +27,7 @@ struct SurahSheetView: View {
         let hard = coverage.map { Int($0.hardAyahs.count) } ?? 0
         let sub = [row.translatedName, copy.home.ayahCount(n: row.ayahCount)].filter { !$0.isEmpty }.joined(separator: " · ")
 
+        ScrollView {
         VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: QhSpacing.x4) {
                 SurahNumberBadge(number: Int(row.number), status: row.status == .some(.learned) ? .learned : (row.status == .some(.learning) ? .learning : .notStarted),
@@ -52,6 +53,10 @@ struct SurahSheetView: View {
                 .qhText({ $0.callout }, color: { $0.inkSecondary })
                 .padding(.top, QhSpacing.x3).padding(.horizontal, QhSpacing.x1)
 
+            // «Только часть ›»: the wheel «До аята N» and one button (BULK_MARK_PLAN §3.1).
+            KnownPartSection(surah: Int(row.number), ayahCount: Int(row.ayahCount), covered: coverage?.coveredAyahs,
+                             onMarked: { close {} })
+                .padding(.top, QhSpacing.x1)
             sheetAction(icon: row.isPinned ? "pin.slash" : "pin", title: row.isPinned ? copy.home.unpin : copy.home.pin, tint: qh.colors.gold) {
                 close { home.togglePin(Int(row.number)) }
             }
@@ -59,7 +64,8 @@ struct SurahSheetView: View {
             sheetAction(icon: "headphones", title: copy.home.listenSurah, tint: qh.colors.primary, enabled: row.canOpen) {
                 close { home.listen(surah: Int(row.number), readAyah: 1) }
             }
-            Spacer(minLength: 0)
+        }
+        .padding(.bottom, QhSpacing.x6)
         }
         .padding(.horizontal, QhSpacing.screen)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)

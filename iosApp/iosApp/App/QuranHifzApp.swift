@@ -78,7 +78,7 @@ struct QuranHifzApp: App {
     var body: some Scene {
         WindowGroup {
             QhThemeRoot(settings: env.theme) {
-                rootView
+                rootView.qhKnownBar()
             }
             .qhTracksTouch()
             .qhSplash()
