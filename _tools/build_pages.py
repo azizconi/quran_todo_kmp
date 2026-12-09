@@ -9,7 +9,7 @@
 """
 import html, json, re, subprocess, sys
 
-SITE = "https://azizconi.github.io/quran_todo_kmp/"
+SITE = "https://quranhifz.net/"
 OG_LOCALE = {"en": "en_US", "ar": "ar_AR", "tr": "tr_TR", "fa": "fa_IR", "ru": "ru_RU", "fr": "fr_FR", "ms": "ms_MY", "uz": "uz_UZ",
              "sw": "sw_KE", "de": "de_DE", "zh": "zh_CN", "tg": "tg_TJ", "bs": "bs_BA", "pt": "pt_BR", "ta": "ta_IN", "uk": "uk_UA",
              "vi": "vi_VN", "ja": "ja_JP"}

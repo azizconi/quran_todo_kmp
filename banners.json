@@ -14,11 +14,11 @@
         "minDaysSinceInstall": 0
       },
       "imageByLanguage": {
-        "ru": "https://azizconi.github.io/quran_todo_kmp/banners/ramadan_ru.jpg",
-        "en": "https://azizconi.github.io/quran_todo_kmp/banners/ramadan_en.jpg",
-        "tg": "https://azizconi.github.io/quran_todo_kmp/banners/ramadan_tg.jpg",
-        "uz": "https://azizconi.github.io/quran_todo_kmp/banners/ramadan_uz.jpg",
-        "tr": "https://azizconi.github.io/quran_todo_kmp/banners/ramadan_tr.jpg"
+        "ru": "https://quranhifz.net/banners/ramadan_ru.jpg",
+        "en": "https://quranhifz.net/banners/ramadan_en.jpg",
+        "tg": "https://quranhifz.net/banners/ramadan_tg.jpg",
+        "uz": "https://quranhifz.net/banners/ramadan_uz.jpg",
+        "tr": "https://quranhifz.net/banners/ramadan_tr.jpg"
       },
       "link": "quranhifz://tarawih",
       "text": {
@@ -52,11 +52,11 @@
         "minDaysSinceInstall": 0
       },
       "imageByLanguage": {
-        "ru": "https://azizconi.github.io/quran_todo_kmp/banners/hifz_plus_ru.jpg",
-        "en": "https://azizconi.github.io/quran_todo_kmp/banners/hifz_plus_en.jpg",
-        "tg": "https://azizconi.github.io/quran_todo_kmp/banners/hifz_plus_tg.jpg",
-        "uz": "https://azizconi.github.io/quran_todo_kmp/banners/hifz_plus_uz.jpg",
-        "tr": "https://azizconi.github.io/quran_todo_kmp/banners/hifz_plus_tr.jpg"
+        "ru": "https://quranhifz.net/banners/hifz_plus_ru.jpg",
+        "en": "https://quranhifz.net/banners/hifz_plus_en.jpg",
+        "tg": "https://quranhifz.net/banners/hifz_plus_tg.jpg",
+        "uz": "https://quranhifz.net/banners/hifz_plus_uz.jpg",
+        "tr": "https://quranhifz.net/banners/hifz_plus_tr.jpg"
       },
       "link": "quranhifz://paywall",
       "text": {
@@ -89,11 +89,11 @@
         "minDaysSinceInstall": 0
       },
       "imageByLanguage": {
-        "ru": "https://azizconi.github.io/quran_todo_kmp/banners/memory_mode_ru.jpg",
-        "en": "https://azizconi.github.io/quran_todo_kmp/banners/memory_mode_en.jpg",
-        "tg": "https://azizconi.github.io/quran_todo_kmp/banners/memory_mode_tg.jpg",
-        "uz": "https://azizconi.github.io/quran_todo_kmp/banners/memory_mode_uz.jpg",
-        "tr": "https://azizconi.github.io/quran_todo_kmp/banners/memory_mode_tr.jpg"
+        "ru": "https://quranhifz.net/banners/memory_mode_ru.jpg",
+        "en": "https://quranhifz.net/banners/memory_mode_en.jpg",
+        "tg": "https://quranhifz.net/banners/memory_mode_tg.jpg",
+        "uz": "https://quranhifz.net/banners/memory_mode_uz.jpg",
+        "tr": "https://quranhifz.net/banners/memory_mode_tr.jpg"
       },
       "link": "quranhifz://mushaf",
       "text": {
@@ -128,11 +128,11 @@
         "minDaysSinceInstall": 0
       },
       "imageByLanguage": {
-        "ru": "https://azizconi.github.io/quran_todo_kmp/banners/lesson_ru.jpg",
-        "en": "https://azizconi.github.io/quran_todo_kmp/banners/lesson_en.jpg",
-        "tg": "https://azizconi.github.io/quran_todo_kmp/banners/lesson_tg.jpg",
-        "uz": "https://azizconi.github.io/quran_todo_kmp/banners/lesson_uz.jpg",
-        "tr": "https://azizconi.github.io/quran_todo_kmp/banners/lesson_tr.jpg"
+        "ru": "https://quranhifz.net/banners/lesson_ru.jpg",
+        "en": "https://quranhifz.net/banners/lesson_en.jpg",
+        "tg": "https://quranhifz.net/banners/lesson_tg.jpg",
+        "uz": "https://quranhifz.net/banners/lesson_uz.jpg",
+        "tr": "https://quranhifz.net/banners/lesson_tr.jpg"
       },
       "link": "quranhifz://lesson",
       "text": {
@@ -167,11 +167,11 @@
         "minDaysSinceInstall": 0
       },
       "imageByLanguage": {
-        "ru": "https://azizconi.github.io/quran_todo_kmp/banners/plan_ru.jpg",
-        "en": "https://azizconi.github.io/quran_todo_kmp/banners/plan_en.jpg",
-        "tg": "https://azizconi.github.io/quran_todo_kmp/banners/plan_tg.jpg",
-        "uz": "https://azizconi.github.io/quran_todo_kmp/banners/plan_uz.jpg",
-        "tr": "https://azizconi.github.io/quran_todo_kmp/banners/plan_tr.jpg"
+        "ru": "https://quranhifz.net/banners/plan_ru.jpg",
+        "en": "https://quranhifz.net/banners/plan_en.jpg",
+        "tg": "https://quranhifz.net/banners/plan_tg.jpg",
+        "uz": "https://quranhifz.net/banners/plan_uz.jpg",
+        "tr": "https://quranhifz.net/banners/plan_tr.jpg"
       },
       "link": "quranhifz://plan",
       "text": {
@@ -206,11 +206,11 @@
         "minDaysSinceInstall": 0
       },
       "imageByLanguage": {
-        "ru": "https://azizconi.github.io/quran_todo_kmp/banners/follow_ru.jpg",
-        "en": "https://azizconi.github.io/quran_todo_kmp/banners/follow_en.jpg",
-        "tg": "https://azizconi.github.io/quran_todo_kmp/banners/follow_tg.jpg",
-        "uz": "https://azizconi.github.io/quran_todo_kmp/banners/follow_uz.jpg",
-        "tr": "https://azizconi.github.io/quran_todo_kmp/banners/follow_tr.jpg"
+        "ru": "https://quranhifz.net/banners/follow_ru.jpg",
+        "en": "https://quranhifz.net/banners/follow_en.jpg",
+        "tg": "https://quranhifz.net/banners/follow_tg.jpg",
+        "uz": "https://quranhifz.net/banners/follow_uz.jpg",
+        "tr": "https://quranhifz.net/banners/follow_tr.jpg"
       },
       "link": "quranhifz://follow/67",
       "text": {
@@ -244,11 +244,11 @@
         "minDaysSinceInstall": 0
       },
       "imageByLanguage": {
-        "ru": "https://azizconi.github.io/quran_todo_kmp/banners/listen_ru.jpg",
-        "en": "https://azizconi.github.io/quran_todo_kmp/banners/listen_en.jpg",
-        "tg": "https://azizconi.github.io/quran_todo_kmp/banners/listen_tg.jpg",
-        "uz": "https://azizconi.github.io/quran_todo_kmp/banners/listen_uz.jpg",
-        "tr": "https://azizconi.github.io/quran_todo_kmp/banners/listen_tr.jpg"
+        "ru": "https://quranhifz.net/banners/listen_ru.jpg",
+        "en": "https://quranhifz.net/banners/listen_en.jpg",
+        "tg": "https://quranhifz.net/banners/listen_tg.jpg",
+        "uz": "https://quranhifz.net/banners/listen_uz.jpg",
+        "tr": "https://quranhifz.net/banners/listen_tr.jpg"
       },
       "link": "quranhifz://listen/67",
       "text": {
@@ -283,11 +283,11 @@
         "minDaysSinceInstall": 0
       },
       "imageByLanguage": {
-        "ru": "https://azizconi.github.io/quran_todo_kmp/banners/tajweed_ru.jpg",
-        "en": "https://azizconi.github.io/quran_todo_kmp/banners/tajweed_en.jpg",
-        "tg": "https://azizconi.github.io/quran_todo_kmp/banners/tajweed_tg.jpg",
-        "uz": "https://azizconi.github.io/quran_todo_kmp/banners/tajweed_uz.jpg",
-        "tr": "https://azizconi.github.io/quran_todo_kmp/banners/tajweed_tr.jpg"
+        "ru": "https://quranhifz.net/banners/tajweed_ru.jpg",
+        "en": "https://quranhifz.net/banners/tajweed_en.jpg",
+        "tg": "https://quranhifz.net/banners/tajweed_tg.jpg",
+        "uz": "https://quranhifz.net/banners/tajweed_uz.jpg",
+        "tr": "https://quranhifz.net/banners/tajweed_tr.jpg"
       },
       "link": "quranhifz://mushaf",
       "text": {
@@ -322,11 +322,11 @@
         "minDaysSinceInstall": 0
       },
       "imageByLanguage": {
-        "ru": "https://azizconi.github.io/quran_todo_kmp/banners/meaning_ru.jpg",
-        "en": "https://azizconi.github.io/quran_todo_kmp/banners/meaning_en.jpg",
-        "tg": "https://azizconi.github.io/quran_todo_kmp/banners/meaning_tg.jpg",
-        "uz": "https://azizconi.github.io/quran_todo_kmp/banners/meaning_uz.jpg",
-        "tr": "https://azizconi.github.io/quran_todo_kmp/banners/meaning_tr.jpg"
+        "ru": "https://quranhifz.net/banners/meaning_ru.jpg",
+        "en": "https://quranhifz.net/banners/meaning_en.jpg",
+        "tg": "https://quranhifz.net/banners/meaning_tg.jpg",
+        "uz": "https://quranhifz.net/banners/meaning_uz.jpg",
+        "tr": "https://quranhifz.net/banners/meaning_tr.jpg"
       },
       "link": "quranhifz://tafsir/2/255",
       "text": {
@@ -361,11 +361,11 @@
         "minDaysSinceInstall": 0
       },
       "imageByLanguage": {
-        "ru": "https://azizconi.github.io/quran_todo_kmp/banners/report_ru.jpg",
-        "en": "https://azizconi.github.io/quran_todo_kmp/banners/report_en.jpg",
-        "tg": "https://azizconi.github.io/quran_todo_kmp/banners/report_tg.jpg",
-        "uz": "https://azizconi.github.io/quran_todo_kmp/banners/report_uz.jpg",
-        "tr": "https://azizconi.github.io/quran_todo_kmp/banners/report_tr.jpg"
+        "ru": "https://quranhifz.net/banners/report_ru.jpg",
+        "en": "https://quranhifz.net/banners/report_en.jpg",
+        "tg": "https://quranhifz.net/banners/report_tg.jpg",
+        "uz": "https://quranhifz.net/banners/report_uz.jpg",
+        "tr": "https://quranhifz.net/banners/report_tr.jpg"
       },
       "link": "quranhifz://progress",
       "text": {
@@ -400,11 +400,11 @@
         "minDaysSinceInstall": 0
       },
       "imageByLanguage": {
-        "ru": "https://azizconi.github.io/quran_todo_kmp/banners/wallpaper_ru.jpg",
-        "en": "https://azizconi.github.io/quran_todo_kmp/banners/wallpaper_en.jpg",
-        "tg": "https://azizconi.github.io/quran_todo_kmp/banners/wallpaper_tg.jpg",
-        "uz": "https://azizconi.github.io/quran_todo_kmp/banners/wallpaper_uz.jpg",
-        "tr": "https://azizconi.github.io/quran_todo_kmp/banners/wallpaper_tr.jpg"
+        "ru": "https://quranhifz.net/banners/wallpaper_ru.jpg",
+        "en": "https://quranhifz.net/banners/wallpaper_en.jpg",
+        "tg": "https://quranhifz.net/banners/wallpaper_tg.jpg",
+        "uz": "https://quranhifz.net/banners/wallpaper_uz.jpg",
+        "tr": "https://quranhifz.net/banners/wallpaper_tr.jpg"
       },
       "link": "quranhifz://wallpaper/2/255",
       "text": {
@@ -439,11 +439,11 @@
         "minDaysSinceInstall": 0
       },
       "imageByLanguage": {
-        "ru": "https://azizconi.github.io/quran_todo_kmp/banners/feed_ru.jpg",
-        "en": "https://azizconi.github.io/quran_todo_kmp/banners/feed_en.jpg",
-        "tg": "https://azizconi.github.io/quran_todo_kmp/banners/feed_tg.jpg",
-        "uz": "https://azizconi.github.io/quran_todo_kmp/banners/feed_uz.jpg",
-        "tr": "https://azizconi.github.io/quran_todo_kmp/banners/feed_tr.jpg"
+        "ru": "https://quranhifz.net/banners/feed_ru.jpg",
+        "en": "https://quranhifz.net/banners/feed_en.jpg",
+        "tg": "https://quranhifz.net/banners/feed_tg.jpg",
+        "uz": "https://quranhifz.net/banners/feed_uz.jpg",
+        "tr": "https://quranhifz.net/banners/feed_tr.jpg"
       },
       "link": "quranhifz://feed",
       "text": {
@@ -478,11 +478,11 @@
         "minDaysSinceInstall": 0
       },
       "imageByLanguage": {
-        "ru": "https://azizconi.github.io/quran_todo_kmp/banners/quiz_ru.jpg",
-        "en": "https://azizconi.github.io/quran_todo_kmp/banners/quiz_en.jpg",
-        "tg": "https://azizconi.github.io/quran_todo_kmp/banners/quiz_tg.jpg",
-        "uz": "https://azizconi.github.io/quran_todo_kmp/banners/quiz_uz.jpg",
-        "tr": "https://azizconi.github.io/quran_todo_kmp/banners/quiz_tr.jpg"
+        "ru": "https://quranhifz.net/banners/quiz_ru.jpg",
+        "en": "https://quranhifz.net/banners/quiz_en.jpg",
+        "tg": "https://quranhifz.net/banners/quiz_tg.jpg",
+        "uz": "https://quranhifz.net/banners/quiz_uz.jpg",
+        "tr": "https://quranhifz.net/banners/quiz_tr.jpg"
       },
       "link": "quranhifz://quiz",
       "text": {

@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://azizconi.github.io/quran_todo_kmp/sitemap.xml
+Sitemap: https://quranhifz.net/sitemap.xml
