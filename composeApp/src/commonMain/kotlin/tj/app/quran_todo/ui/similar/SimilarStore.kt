@@ -19,7 +19,7 @@ import tj.app.quran_todo.common.analytics.AppTelemetry
 import tj.app.quran_todo.common.i18n.AppLanguage
 import tj.app.quran_todo.common.mushaf.AyahKey
 import tj.app.quran_todo.common.similar.SimilarIndex
-import tj.app.quran_todo.common.similar.wordDiff
+import tj.app.quran_todo.common.similar.similarWords
 import tj.app.quran_todo.data.database.entity.quran.SurahWithAyahs
 import tj.app.quran_todo.domain.model.ChapterNameModel
 import tj.app.quran_todo.hifz.HifzRepository
@@ -28,7 +28,10 @@ import tj.app.quran_todo.ui.state.SurahViewModel
 import tj.app.quran_todo.ui.common.SurahNames
 import tj.app.quran_todo.ui.reader.splitBismillah
 
-/** One place in the sheet of similar ayahs: [differing] are the character ranges of the words that [text] does not share with the ayah asked about. */
+/**
+ * One place in the sheet of similar ayahs: [differing] are the character ranges of the words that [text] does not share with the ayah asked
+ * about (from the ops of the family, including the words of a fork); [score] is the confusability of the family it was found in.
+ */
 @Immutable
 data class SimilarPlace(
     val key: AyahKey,
@@ -56,7 +59,8 @@ data class SimilarSheetUi(
  * memorized and what is difficult (for the marks of the sheet, the line of the lesson and the question "Tell apart"), the text as the
  * screens draw it, and the state of the sheet "Similar verses", which one host at the root of the app shows over any screen.
  *
- * The index is data only; it never leaves the app and is made from our own text (`scripts/build_mutashabihat.py`).
+ * The index is data only; it never leaves the app and is made from our own text (`scripts/build_mutashabihat.py`): phrase families since M3.
+ * The sheet lists the places of the best one to three families of the ayah (`SimilarIndex.sheetPlaces`).
  */
 class SimilarStore(
     private val hifz: HifzRepository,
@@ -165,10 +169,13 @@ class SimilarStore(
     private fun buildSheet(key: AyahKey, index: SimilarIndex, covered: Map<Int, Set<Int>>, quran: List<SurahWithAyahs>): SimilarSheetUi? {
         val currentText = textIn(quran, key) ?: return null
         fun learned(ref: AyahKey) = covered[ref.surah]?.contains(ref.ayah) == true
-        val similar = index.similar(key).mapNotNull { other ->
-            val text = textIn(quran, other.ref) ?: return@mapNotNull null
-            val diff = wordDiff(currentText, text)
-            SimilarPlace(other.ref, text, learned(other.ref), diff.b.differingRanges, other.score)
+        // The best families of the ayah and their places; the words to colour come from the ops of the families, no text is compared.
+        val similar = index.sheetPlaces(key).mapNotNull { place ->
+            val ref = place.member.ref
+            val text = textIn(quran, ref) ?: return@mapNotNull null
+            val words = similarWords(text).ranges
+            val differing = place.differingWords().flatMap { range -> range.mapNotNull { words.getOrNull(it) } }
+            SimilarPlace(ref, text, learned(ref), differing, place.family.confusability)
         }
         val group = index.repeats(key)
         val repeats = group?.let { members ->

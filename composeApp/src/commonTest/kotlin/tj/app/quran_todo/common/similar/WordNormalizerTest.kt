@@ -66,4 +66,50 @@ class WordNormalizerTest {
         assertEquals(listOf("ان", "الله"), words.words)
         assertTrue(words.ranges.all { it.first > 0 })
     }
+
+    // -- the rule of similarity (M3): the spelling of the mushaf is not a difference --------------------------------------------
+
+    @Test
+    fun aDaggerAlefIsARealAlefForSimilarity() {
+        // 6:135 "عامل" and 39:39 "عَٰمِل" are one word; the voice normalizer still drops the dagger.
+        assertEquals("عامل", normalizeSimilarWord("عَامِل"))
+        assertEquals(normalizeSimilarWord("عَامِل"), normalizeSimilarWord("عَٰمِلٌ"))
+        assertEquals("عمل", normalizeWord("عَٰمِل"))
+        assertEquals("ابراهيم", normalizeSimilarWord("إِبْرَٰهِۦمَ"))
+        assertEquals("هاذه", normalizeSimilarWord("هَٰذِهِ"))
+        assertEquals("ملك", normalizeSimilarWord("مَلِك"))
+        assertEquals("مالك", normalizeSimilarWord("مَٰلِكِ"))
+    }
+
+    @Test
+    fun aDaggerOnAFinalAlefMaqsuraIsNoLetter() {
+        assertEquals("علي", normalizeSimilarWord("عَلَىٰ"))
+        assertEquals(normalizeSimilarWord("عَلَى"), normalizeSimilarWord("عَلَىٰ"))
+        assertEquals("الهدي", normalizeSimilarWord("ٱلْهُدَىٰ"))
+    }
+
+    @Test
+    fun aSmallWawOrYehInsideAWordIsALetterAtTheEndItIsDropped() {
+        assertEquals("النبيين", normalizeSimilarWord("ٱلنَّبِيِّۦنَ"))
+        assertEquals("له", normalizeSimilarWord("لَهُۥ"))
+        assertEquals("به", normalizeSimilarWord("بِهِۦ"))
+    }
+
+    @Test
+    fun theOtherRulesAreTheSameAsTheVoiceNormalizer() {
+        for (word in listOf("رَبِّكُمَا", "قُلۡنَا۟", "حِطَّةٌۭ", "كـِـتَـب", "أَنتَ", "فَبِأَىِّ")) {
+            assertEquals(normalizeWord(word), normalizeSimilarWord(word), word)
+        }
+        assertEquals("", normalizeSimilarWord("۞"))
+        assertEquals("", normalizeSimilarWord(""))
+    }
+
+    @Test
+    fun similarWordsSplitTheTextAsNormalizedWordsDo() {
+        val text = "۞ إِنَّ ٱللَّهَ عَلَىٰ كُلِّ شَىْءٍ قَدِيرٌ"
+        val similar = similarWords(text)
+        val voice = normalizedWords(text)
+        assertEquals(voice.ranges, similar.ranges)
+        assertEquals(listOf("ان", "الله", "علي", "كل", "شيء", "قدير"), similar.words)
+    }
 }

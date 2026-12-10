@@ -24,12 +24,12 @@ class WordDiff(val a: AyahWordDiff, val b: AyahWordDiff) {
 
 /**
  * Compares two ayahs by words (task F6): [textA] and [textB] are the texts as the screens draw them (after `splitBismillah`, so no
- * Bismillah and no rub el hizb sign), the words are normalized ([normalizeWord]) and matched by the longest common subsequence. A word of
+ * Bismillah and no rub el hizb sign), the words are normalized ([normalizeSimilarWord]) and matched by the longest common subsequence. A word of
  * an ayah that has a partner in the other is [AyahWordDiff.differs] = false; every other word differs.
  */
 fun wordDiff(textA: String, textB: String): WordDiff {
-    val a = normalizedWords(textA)
-    val b = normalizedWords(textB)
+    val a = similarWords(textA)
+    val b = similarWords(textB)
     val n = a.size
     val m = b.size
     // lcs[i][j]: the length of the LCS of the words a[i..] and b[j..].
@@ -63,8 +63,8 @@ fun wordDiff(textA: String, textB: String): WordDiff {
  * rest is up to memory.
  */
 fun commonPrefixWords(textA: String, textB: String): Int {
-    val a = normalizedWords(textA).words
-    val b = normalizedWords(textB).words
+    val a = similarWords(textA).words
+    val b = similarWords(textB).words
     var count = 0
     while (count < a.size && count < b.size && a[count] == b[count]) count++
     return count

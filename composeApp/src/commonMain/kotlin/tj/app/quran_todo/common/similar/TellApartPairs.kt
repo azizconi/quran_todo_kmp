@@ -22,13 +22,18 @@ data class TellApartPair(
  * Picks the pairs for "Tell apart" (task F6) from the index of similar ayahs and what the person has memorized. Pure: the same arguments
  * and the same [Random] seed give the same pairs.
  *
- * A pair is fit when both ayahs are covered (`HifzRepository.coveredAyahs()`), the score is at least [MIN_SCORE] (a stronger likeness
- * confuses; a weaker one is a shared phrase), the ayahs have words that differ (otherwise there is nothing to tell apart), and neither is
+ * A pair is fit when both ayahs are covered (`HifzRepository.coveredAyahs()`), the score is at least [MIN_SCORE] (a higher confusability
+ * is a surer mix-up; a lower one is a shared phrase), the ayahs have words that differ (otherwise there is nothing to tell apart), and neither is
  * only the beginning of the other (otherwise one of them has nothing to recall). Pairs with a difficult ayah come first.
  */
 object TellApartPairs {
-    /** A pair with a lower score is not offered by the quiz (the sheet of one ayah offers every pair of it). */
-    const val MIN_SCORE = 40
+    /**
+     * A pair with a lower score is not offered by the quiz (the sheet of one ayah offers every pair of it). The score of a pair is the
+     * confusability (0-100) of the best shown family that has both ayahs (`SimilarIndex.similar`), not the share of matched words as it was
+     * before the families: 60 is where the display filter itself starts to trust a FORK family, and it keeps about as many pairs as the old
+     * limit of 40 on the old scores did (6200 pairs of 11900 against 3400 of 5100), the places that are easiest to mix up.
+     */
+    const val MIN_SCORE = 60
 
     /** The pairs are drawn from this many of the best candidates, so that two quizzes in a row are not the same. */
     private const val POOL_FACTOR = 3

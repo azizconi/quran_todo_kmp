@@ -15,15 +15,34 @@ object SimilarFixtures {
     val BAQARA_58 = AyahKey(2, 58)
     val ARAF_161 = AyahKey(7, 161)
 
-    /** A small index in the format of the file: two pairs, one refrain, a comment and a damaged line. */
+    /**
+     * A small index in the format of the file (v2): three NEAR families (2:35 / 7:19 at 81, 2:35 / 2:58 at 20, 2:58 / 7:161 at 70), one refrain,
+     * a variant rule, a comment, a damaged line of each kind. The consensus words are not the real ones: only the tests of the pairs use it.
+     */
     const val INDEX = """# comment
-R	3	55:13	55:16	55:18
-P	2:35	7:19=81	2:58=20
-P	7:19	2:35=81
-P	2:58	2:35=20	7:161=60
-P	7:161	2:58=60
-P	bad	line
-P	3:4	not-an-entry
+V	2
+F	1	N	81	2	1	-	a b c
+M	1	2:35	0	3	=
+M	1	7:19	0	3	S1=1,#1
+F	2	N	20	2	1	-	a b c
+M	2	2:35	0	3	=
+M	2	2:58	0	3	=
+F	3	N	70	2	1	-	a b c
+M	3	2:58	0	3	=
+M	3	7:161	0	3	=
+F	4	R	30	3	1	-	a b c
+M	4	55:13	0	3	=
+M	4	55:16	0	3	=
+M	4	55:18	0	3	=
+G	1	a b
+V	1	1	a b	2:35,7:19
+V	1	0	a b [no c]	2:58
+F	bad	line
+F	5	N	50	2	1	-	a b c
+M	5	3:4	not-a-number	3	=
+M	5	3:4	0	3	broken-op
+M	5	99	0	3	=
+M	6	3:4	0	3	=
 """
 
     /** Texts by key, for the tests of the pairs. */
