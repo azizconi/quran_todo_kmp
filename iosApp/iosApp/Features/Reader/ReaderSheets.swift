@@ -538,8 +538,7 @@ struct AppearanceSheetContent: View {
                             description: copy.tafsir.wordsSwitchHint)
                 QhRowDivider(startIndent: QhSpacing.card)
             }
-            QhSwitchRow(title: copy.similar.switchTitle, isOn: Track.bind(Binding(get: { prefs.similarMarks }, set: { prefs.setSimilarMarks($0) }), "reader_switch_title"),
-                        description: copy.similar.switchHint)
+            SimilarModeRows(prefs: prefs)
             QhRowDivider(startIndent: QhSpacing.card)
             QhSwitchRow(title: r.keepScreenOn, isOn: Track.bind(Binding(get: { prefs.keepScreenOn }, set: { prefs.setKeepScreenOn($0) }), "reader_keep_screen_on"))
         }
