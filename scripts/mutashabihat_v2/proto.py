@@ -484,6 +484,7 @@ def finalize_family(C, members, depth=0):
     fams = []
     used = {}
     if len(al) >= 2:
+        cons = extend_common(C, al, cons)
         out = []
         for ai, A in al:
             extend_ends(C, A, list(cons), sf(cons), ai)
@@ -554,6 +555,45 @@ def extend_ends(C, A, cons, cons_soft, ai):
             A.cols.append((x, y, "L")); A.x1, A.y1 = x + 1, y + 1; changed = True
         else: break
     if changed: A.ops = make_ops(A, cons, ids)
+
+def extend_common(C, al, cons):
+    """The phrase starts (or ends) where EVERY member has one more word that only differs in a conjunction / preposition / article (99:7 فمن يعمل / 99:8 ومن يعمل:
+    the phrase began at the second word, so the fa / wa of the first was no difference). When all members reach the consensus edge, have the neighbouring word
+    inside their own ayah and these words agree by the soft key but not all exactly, the phrase takes that word (the most frequent form is the consensus word)
+    and the members that write it differently get a LETTER op. al: list of (ayah index, Aln), changed in place; returns the new consensus."""
+    cons = tuple(cons)
+    for left in (True, False):
+        for _ in range(2):
+            if len(al) < 2: break
+            words = []
+            for ai, A in al:
+                ids = C.ids[ai]
+                if left:
+                    if A.x0 != 0 or A.y0 < 1: words = None; break
+                    words.append(ids[A.y0 - 1])
+                else:
+                    if A.x1 != len(cons) or A.y1 >= len(ids): words = None; break
+                    words.append(ids[A.y1])
+            if not words or len({soft_of(C, w) for w in words}) != 1 or len(set(words)) == 1: break
+            cnt = collections.Counter(words)
+            w0 = max(cnt, key=lambda w: (cnt[w], -words.index(w)))
+            n_old = len(cons)
+            cons = (w0,) + cons if left else cons + (w0,)
+            for ai, A in al:
+                ids = C.ids[ai]
+                if left:
+                    y = A.y0 - 1
+                    A.cols = [(0, y, "M" if ids[y] == w0 else "L")] + [(i + 1 if i >= 0 else i, j, k) for i, j, k in A.cols]
+                    A.orders = [(p + 1, q, n) for p, q, n in A.orders]
+                    A.swap_pairs = [((a[0] + 1, a[1]), (b[0] + 1, b[1])) for a, b in A.swap_pairs]
+                    A.x1 += 1; A.y0 = y
+                else:
+                    y = A.y1
+                    A.cols = A.cols + [(n_old, y, "M" if ids[y] == w0 else "L")]
+                    A.x1 += 1; A.y1 = y + 1
+                if ids[y] == w0: A.exact += 1
+                A.ops = make_ops(A, list(cons), ids)
+    return cons
 
 def add_forks(C, fam):
     """Fork points: the words right before / after the shared phrase inside the member's own ayah (up to FORK_BEFORE_N before, FORK_AFTER_N after).

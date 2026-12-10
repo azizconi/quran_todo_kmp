@@ -128,7 +128,11 @@ class SimilarIndexDataTest {
         assertTrue(index.familiesOf(key("2:58")).none { it.consensus.take(3) == listOf("فكلوا", "منها", "واطعموا") })
         // every place shares at least three exact words with its family's phrase (or the whole phrase when it is shorter)
         for (family in index.families.filter { it.kind != FamilyKind.Refrain }) {
-            for (member in family.members) assertTrue(member.consensusMap.size >= minOf(3, family.consensus.size), "family ${family.id} ${member.ref}")
+            for (member in family.members) {
+                // a word that differs only by a conjunction (the fa / wa before the phrase) is a shared word too
+                val shared = member.consensusMap.size + member.ops.count { it.kind == OpKind.Letter }
+                assertTrue(shared >= minOf(3, family.consensus.size), "family ${family.id} ${member.ref}")
+            }
         }
         // the famous pair is highly confusable
         assertTrue(familiesWith("2:58", "7:161").first { it.kind == FamilyKind.Near }.confusability >= 80)
