@@ -44,7 +44,7 @@ struct AyahEndSignSpec: Equatable {
     var weak: Bool
     /// What a screen reader says for the sign: «Аят 255».
     var spoken: String
-    /// M5, mode "Colour": the number in the ink of its group on the fill of the group (nil: as always).
+    /// M5, mode "Colour": the number in the ink of its group, no box (nil: as always).
     var tint: SimilarShade?
 }
 
@@ -245,7 +245,6 @@ private enum QuranRunCache {
             open.foregroundColor = gold
             var number = AttributedString(AyahEndSign.arabicIndic(endSign.number))
             number.foregroundColor = endSign.tint?.ink ?? endSign.numberColor
-            if let tint = endSign.tint { number.backgroundColor = tint.fill }
             number.inlinePresentationIntent = .stronglyEmphasized
             var close = AttributedString("\u{FD3E}")
             close.foregroundColor = gold
@@ -415,7 +414,6 @@ struct AyahEndSign: View {
         open.foregroundColor = qh.colors.gold
         var number = AttributedString(Self.arabicIndic(spec.number))
         number.foregroundColor = spec.tint?.ink ?? spec.numberColor
-        if let tint = spec.tint { number.backgroundColor = tint.fill }
         number.inlinePresentationIntent = .stronglyEmphasized
         var close = AttributedString("\u{FD3E}")
         close.foregroundColor = qh.colors.gold

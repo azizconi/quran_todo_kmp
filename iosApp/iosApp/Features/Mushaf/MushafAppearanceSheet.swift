@@ -33,6 +33,8 @@ struct MushafAppearanceSheet: View {
                 }
                 ReaderViewPicker(selection: draft, onView: { Track.tap("mushaf_view"); draft = $0 }, onOneByOne: onOneByOne)
                 fontPicker
+                // M5: the similar marks live here too, so the colour mode can be turned on from the pages (it applies at once).
+                QhCard(padding: 0) { SimilarModeRows(prefs: ReadingPrefs.shared) }
             }
             .padding(.horizontal, QhSpacing.screen).padding(.top, QhSpacing.x5).padding(.bottom, QhSpacing.x8)
         }

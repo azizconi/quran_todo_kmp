@@ -148,7 +148,8 @@ struct SimilarColorStrip: View {
 
     var body: some View {
         let prefs = ReadingPrefs.shared
-        Group {
+        // A VStack, not a Group: an empty Group has no view to carry `.task`, so the flow would never start.
+        VStack(spacing: 0) {
             if prefs.similarMode == SimilarMarksMode.color, let coloring, !coloring.groups.isEmpty {
                 let t = copy.similar
                 VStack(alignment: .leading, spacing: 2) {

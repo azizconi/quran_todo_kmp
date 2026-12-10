@@ -543,6 +543,10 @@ internal fun MushafViewSheet(
                 tj.app.quran_todo.ui.components.QhRowDivider(startIndent = QhSpacing.card)
                 tj.app.quran_todo.ui.components.QhSwitchRow(title = voice.mushafFullWidth, checked = fullWidth, onCheckedChange = trackedValue("mushaf_full_width", onFullWidth))
             }
+            // M5: the similar marks live here too, so the colour mode can be turned on from the pages.
+            tj.app.quran_todo.ui.components.QhCard(contentPadding = androidx.compose.foundation.layout.PaddingValues(0.dp)) {
+                tj.app.quran_todo.ui.similar.SimilarMarksModeControl()
+            }
         }
     }
 }
