@@ -18,7 +18,8 @@ P = dict(
     COVER_FRAC=0.3, MAX_CANDS=20, MIN_LETTERS=10, MIN_LETTERS_LOW=10, MIN_LETTERS_NEAR=10, NEAR_IDENT=0.75, FIT_MIN=0.6,
     FORMULA_MIN_EXACT=5, FORMULA_MAX_OPS=2, FORMULA_MIN_IDENT=0.8,
     OVERLAP=0.5, BIG=25, SPLIT_MIN_IDENT=0.7, SPLIT_LEVELS=((0.8, 5), (0.85, 7), (0.9, 9), (0.95, 12), (1.0, 16), (1.0, 24)),
-    MEMBER_MIN_EXACT=2,
+    MEMBER_MIN_EXACT=3,     # a place must share at least this many exact words with the consensus (or all of it when it is shorter)
+    DIFF_RATE=(0.25, 0.42, 0.58),   # ops per consensus word at which the difference factor drops to 0.85 / 0.6 / 0.4
     ORDER_SLACK=3, SOFT_PREP=True, TWO_MAX_DF=3, TWO_MIN_LETTERS=8, CONTENT_DF=200, CONTENT_FULL=24, EXT_RATIO=0.6, DOM_COVER=0.8,
 )
 
@@ -447,7 +448,7 @@ def finalize_family(C, members, depth=0):
     texts = [tuple(C.ids[ai][s:e]) for ai, (s, e) in members]
     cnt = collections.Counter(texts)
     cands = [t for t, _ in sorted(cnt.items(), key=lambda kv: (-kv[1], -len(kv[0])))[:P["MAX_CANDS"]]]
-    def need_for(cons): return max(P["MEMBER_MIN_EXACT"], -(-len(cons) // 2))
+    def need_for(cons): return min(len(cons), max(P["MEMBER_MIN_EXACT"], -(-len(cons) // 2)))
     def align_all(cons, need=None):
         cl = list(cons); cs = sf(cons); out = []
         need = need if need is not None else need_for(cons)
@@ -476,10 +477,10 @@ def finalize_family(C, members, depth=0):
                 if j - i > bst[0]: bst = (j - i, i, j)
                 i = j
             else: i += 1
-        if bst[0] < P["MEMBER_MIN_EXACT"]: al = []; break
+        if bst[0] < min(len(cons), P["MEMBER_MIN_EXACT"]): al = []; break
         if bst[0] == len(cons): break
         cons = cons[bst[1]:bst[2]]
-        al = align_all(cons, P["MEMBER_MIN_EXACT"])
+        al = align_all(cons, min(len(cons), P["MEMBER_MIN_EXACT"]))
     fams = []
     used = {}
     if len(al) >= 2:
@@ -618,7 +619,9 @@ def confusability(C, fam):
     else:
         exc = [len(m["ops"]) for m in ms if m["sig"] != fam["majority"]]
         avg = sum(exc) / max(1, len(exc))
-        diff = 1.0 if avg <= 1.5 else 0.85 if avg <= 2.5 else 0.6 if avg <= 3.5 else 0.4
+        rate = avg / max(1, len(fam["cons"]))     # differences relative to the length of the shared phrase, not their absolute count
+        r1, r2, r3 = P["DIFF_RATE"]
+        diff = 1.0 if rate <= r1 else 0.85 if rate <= r2 else 0.6 if rate <= r3 else 0.4
     surahs = [C.ayahs[m["ayah"]][0] for m in ms]
     bonus = 0.0
     if len(set(surahs)) < len(surahs): bonus += 0.15

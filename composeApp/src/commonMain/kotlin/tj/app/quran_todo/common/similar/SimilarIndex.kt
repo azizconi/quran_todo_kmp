@@ -307,17 +307,26 @@ class SimilarIndex private constructor(
 
     /**
      * What the sheet lists for [ref], and the number of the marks: the places (other ayahs, once each) of the [MAX_SHEET_FAMILIES]
-     * shown families with the highest confusability, family by family, in each the order of the Quran, at most [MAX_SHEET_PLACES].
+     * shown families that share the most exact words with [ref] (then the highest confusability), family by family, in each the places of the same surah
+     * first, then the closest (the fewest differing words), at most [MAX_SHEET_PLACES].
      * Each place comes with the family it was found in and the place of [ref] in that family.
      */
     fun sheetPlaces(ref: AyahKey): List<SheetPlace> {
         val out = ArrayList<SheetPlace>()
         val seen = HashSet<AyahKey>()
         val inRefrain = refrainOf[ref].orEmpty()
-        val best = familiesOf(ref).filter { it.shown && it.kind != FamilyKind.Refrain }.take(MAX_SHEET_FAMILIES)
+        // Families by how much of THIS ayah they share (the exact words its place has in common with the phrase), then by confusability;
+        // inside a family the places closest to the ayah (the fewest differing words) come first.
+        val best = familiesOf(ref).filter { it.shown && it.kind != FamilyKind.Refrain && it.memberOf(ref) != null }
+            .sortedWith(compareByDescending<SimilarFamily> { it.memberOf(ref)!!.consensusMap.size }.thenByDescending { it.confusability }.thenBy { it.id })
+            .take(MAX_SHEET_FAMILIES)
         for (family in best) {
             val mine = family.memberOf(ref) ?: continue
-            for (member in family.members) {
+            val closest = family.members.sortedWith(
+                compareBy<SimilarMember> { it.ref.surah != ref.surah }
+                    .thenBy { member -> family.differingWords(member, mine).sumOf { it.last - it.first + 1 } },
+            )
+            for (member in closest) {
                 if (member.ref == ref || member.ref in inRefrain || !seen.add(member.ref)) continue
                 if (out.size >= MAX_SHEET_PLACES) return out
                 out += SheetPlace(member, family, mine)

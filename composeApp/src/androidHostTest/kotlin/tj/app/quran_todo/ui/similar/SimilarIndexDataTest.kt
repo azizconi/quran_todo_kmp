@@ -44,7 +44,7 @@ class SimilarIndexDataTest {
     @Test
     fun theFileHasTheFamiliesOfTheScriptAndTheCountsAreSane() {
         assertTrue(index.families.size in 1_900..2_200, "families: ${index.families.size}")
-        assertTrue(index.families.sumOf { it.members.size } in 6_500..8_500)
+        assertTrue(index.families.sumOf { it.members.size } in 6_000..8_500)
         assertTrue(index.families.all { it.sizeInQuran == it.members.size }, "sizeInQuran is the number of places")
         assertTrue(index.families.all { it.shown })
         assertTrue(index.families.filter { it.kind != FamilyKind.Refrain }.all { it.members.size <= 15 })
@@ -117,6 +117,21 @@ class SimilarIndexDataTest {
         assertTrue(index.similar(key("2:58")).any { it.ref == key("7:161") })
         val place = index.sheetPlaces(key("2:58")).first { it.member.ref == key("7:161") }
         assertTrue(place.differingWords().isNotEmpty())
+    }
+
+    @Test
+    fun theClosestPlaceIsFirstInTheSheet() {
+        for ((asked, first) in listOf("2:58" to "7:161", "84:7" to "84:10", "2:48" to "2:123")) {
+            assertEquals(key(first), index.sheetPlaces(key(asked)).first().member.ref, "first place of $asked")
+        }
+        // 2:58 shares only two words with "فكلوا منها واطعموا": it is no place of that family
+        assertTrue(index.familiesOf(key("2:58")).none { it.consensus.take(3) == listOf("فكلوا", "منها", "واطعموا") })
+        // every place shares at least three exact words with its family's phrase (or the whole phrase when it is shorter)
+        for (family in index.families.filter { it.kind != FamilyKind.Refrain }) {
+            for (member in family.members) assertTrue(member.consensusMap.size >= minOf(3, family.consensus.size), "family ${family.id} ${member.ref}")
+        }
+        // the famous pair is highly confusable
+        assertTrue(familiesWith("2:58", "7:161").first { it.kind == FamilyKind.Near }.confusability >= 80)
     }
 
     @Test
