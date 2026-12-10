@@ -299,18 +299,21 @@ private struct TokenFlow: View {
     }
 
     @ViewBuilder private func piece(_ token: StudyToken) -> some View {
-        let style = qh.type.quranBody(ReadingPrefs.shared.face, size: size)
+        let face = ReadingPrefs.shared.face
+        let style = qh.type.quranBody(face, size: size)
+        // The Madinah face has no glyph for U+06DF (small high rounded zero): draw it as a sukun, like the reader does.
+        let shown = QuranGlyphs.prepare(token.text, face: face)
         switch token.mark {
         case .diff:
-            Text(token.text).qhArabic(style, color: palette.hlInk)
+            Text(shown).qhArabic(style, color: palette.hlInk)
                 .padding(.horizontal, 4)
                 .background(palette.hl, in: RoundedRectangle(cornerRadius: 6, style: .continuous))
         case .phrase:
-            Text(token.text).qhArabic(style, color: qh.colors.ink)
+            Text(shown).qhArabic(style, color: qh.colors.ink)
         case .ellipsis:
             Text("\u{2026}").qhArabic(style, color: palette.dim)
         default:
-            Text(token.text).qhArabic(style, color: palette.dim)
+            Text(shown).qhArabic(style, color: palette.dim)
         }
     }
 }

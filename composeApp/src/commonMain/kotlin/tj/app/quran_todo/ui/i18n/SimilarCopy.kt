@@ -121,7 +121,7 @@ data class SimilarCopy(
     fun studyTabInside(scope: StudyScopeKind, groups: Int): String =
         (if (scope == StudyScopeKind.Juz) studyTabJuzPattern else studyTabSurahPattern).fill("n" to groups)
 
-    /** "With the whole Quran · 66". */
+    /** "Whole Quran · 66" (short: it shares a segmented control with the inside tab). */
     fun studyTabWithQuran(groups: Int): String = studyTabQuranPattern.fill("n" to groups)
 
     /** The label of the kind of a group ("Words differ"). */
@@ -239,7 +239,7 @@ fun similarCopy(language: AppLanguage): SimilarCopy = when (language) {
         studyReaderMenu = "Похожие в этой суре",
         studyTabJuzPattern = "В джузе · {n}",
         studyTabSurahPattern = "В суре · {n}",
-        studyTabQuranPattern = "Со всем Кораном · {n}",
+        studyTabQuranPattern = "Весь Коран · {n}",
         studyKindWords = "Отличаются слова",
         studyKindContinuation = "Разное продолжение",
         studyKindBeginning = "Разное начало",
@@ -297,7 +297,7 @@ fun similarCopy(language: AppLanguage): SimilarCopy = when (language) {
         studyReaderMenu = "Similar in this surah",
         studyTabJuzPattern = "In the juz · {n}",
         studyTabSurahPattern = "In the surah · {n}",
-        studyTabQuranPattern = "With the whole Quran · {n}",
+        studyTabQuranPattern = "Whole Quran · {n}",
         studyKindWords = "Words differ",
         studyKindContinuation = "Different continuation",
         studyKindBeginning = "Different beginning",
@@ -355,7 +355,7 @@ fun similarCopy(language: AppLanguage): SimilarCopy = when (language) {
         studyReaderMenu = "Монандҳо дар ин сура",
         studyTabJuzPattern = "Дар ҷуз · {n}",
         studyTabSurahPattern = "Дар сура · {n}",
-        studyTabQuranPattern = "Бо тамоми Қуръон · {n}",
+        studyTabQuranPattern = "Тамоми Қуръон · {n}",
         studyKindWords = "Калимаҳо фарқ мекунанд",
         studyKindContinuation = "Давоми гуногун",
         studyKindBeginning = "Оғози гуногун",
@@ -413,7 +413,7 @@ fun similarCopy(language: AppLanguage): SimilarCopy = when (language) {
         studyReaderMenu = "Shu suradagi o‘xshashlar",
         studyTabJuzPattern = "Juzda · {n}",
         studyTabSurahPattern = "Surada · {n}",
-        studyTabQuranPattern = "Butun Qur’on bilan · {n}",
+        studyTabQuranPattern = "Butun Qur’on · {n}",
         studyKindWords = "So‘zlari farq qiladi",
         studyKindContinuation = "Davomi boshqacha",
         studyKindBeginning = "Boshlanishi boshqacha",
@@ -471,7 +471,7 @@ fun similarCopy(language: AppLanguage): SimilarCopy = when (language) {
         studyReaderMenu = "Bu suredeki benzerler",
         studyTabJuzPattern = "Cüzde · {n}",
         studyTabSurahPattern = "Surede · {n}",
-        studyTabQuranPattern = "Tüm Kur’an ile · {n}",
+        studyTabQuranPattern = "Tüm Kur’an · {n}",
         studyKindWords = "Kelimeler farklı",
         studyKindContinuation = "Devamı farklı",
         studyKindBeginning = "Başlangıcı farklı",
