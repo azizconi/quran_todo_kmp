@@ -1,5 +1,6 @@
 package tj.app.quran_todo.ui.playback
 
+import tj.app.quran_todo.ui.similar.withSimilarTint
 import tj.app.quran_todo.common.theme.LocalReadingFontStyle
 import tj.app.quran_todo.ui.quran.displayQuranText
 import androidx.compose.animation.core.Animatable
@@ -135,12 +136,17 @@ fun FollowedArabicText(
     meaning: WordMeaningSelection? = null,
     /** Drawn right after the last word, in the same paragraph (the ayah-end sign of the reader); the word ranges are not touched. */
     suffix: AnnotatedString? = null,
+    /** M5 mode "Color": the words that differ from the similar ayah, tinted over the text. */
+    similarTint: tj.app.quran_todo.ui.similar.SimilarTint? = null,
 ) {
     val face = LocalReadingFontStyle.current
     val words = remember(words, face) { displayQuranText(words.text, face).let { if (it === words.text) words else AyahWords(it, words.ranges) } }
     val spans = if (follow != null) rememberAyahSpans(surah, ayahInSurah, words.wordCount) else emptyList()
     // The tajweed colours (F3b) go over the very same text: the wash of the word and the colours of the rules are drawn together.
-    val tajweed = rememberTajweedText(surah, ayahInSurah, words.text)
+    val plainTajweed = rememberTajweedText(surah, ayahInSurah, words.text)
+    val tajweed = remember(plainTajweed, words.text, similarTint) {
+        if (similarTint == null) plainTajweed else (plainTajweed ?: AnnotatedString(words.text)).withSimilarTint(similarTint)
+    }
     if (meaning == null && (follow == null || spans.isEmpty())) {
         TajweedAwareText(
             text = words.text,

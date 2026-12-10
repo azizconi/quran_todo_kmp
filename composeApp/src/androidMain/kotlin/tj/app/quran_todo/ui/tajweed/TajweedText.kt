@@ -19,6 +19,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import org.koin.compose.koinInject
 import tj.app.quran_todo.common.tajweed.TajweedSpan
+import tj.app.quran_todo.ui.similar.withSimilarTint
 import tj.app.quran_todo.ui.state.UiPrefs
 import tj.app.quran_todo.ui.theme.QhTheme
 
@@ -98,10 +99,14 @@ internal fun TajweedArabicText(
     /** Drawn right after the text, in the same paragraph (the ayah-end sign ﴿٢٥٥﴾ of the reader). Never touches the rules' alignment. */
     suffix: AnnotatedString? = null,
     tajweed: TajweedUi? = null,
+    /** M5 mode "Color": the words that differ from the similar ayah, tinted over the text. */
+    similarTint: tj.app.quran_todo.ui.similar.SimilarTint? = null,
 ) {
     val styled = rememberTajweedText(surah, ayahInSurah, text, tajweed)
     val face = LocalReadingFontStyle.current
-    val body = remember(styled, text, suffix, face) { withSuffix(styled ?: AnnotatedString(displayQuranText(text, face)), suffix) }
+    val body = remember(styled, text, suffix, face, similarTint) {
+        withSuffix((styled ?: AnnotatedString(displayQuranText(text, face))).withSimilarTint(similarTint), suffix)
+    }
     Text(text = body, style = style, color = color, textAlign = textAlign, modifier = modifier)
 }
 
@@ -121,9 +126,12 @@ internal fun TajweedAwareText(
     overflow: TextOverflow,
     onTextLayout: ((TextLayoutResult) -> Unit)? = null,
     suffix: AnnotatedString? = null,
+    similarTint: tj.app.quran_todo.ui.similar.SimilarTint? = null,
 ) {
     val face = LocalReadingFontStyle.current
-    val body = remember(styled, text, suffix, face) { withSuffix(styled ?: AnnotatedString(displayQuranText(text, face)), suffix) }
+    val body = remember(styled, text, suffix, face, similarTint) {
+        withSuffix((styled ?: AnnotatedString(displayQuranText(text, face))).withSimilarTint(similarTint), suffix)
+    }
     if (styled == null) {
         Text(
             text = body,

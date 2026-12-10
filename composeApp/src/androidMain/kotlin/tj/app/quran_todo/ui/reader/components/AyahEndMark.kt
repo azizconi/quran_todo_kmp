@@ -24,12 +24,15 @@ internal fun ayahEndMark(
     weak: Boolean,
     weakColor: Color,
     fontSize: TextUnit,
+    /** M5 mode "Color": the ink and the fill of the group; the sign gets the fill as its background and the ink for its number. */
+    similarInk: Color? = null,
+    similarFill: Color? = null,
 ): AnnotatedString = buildAnnotatedString {
     // A no-break space keeps the sign off a line of its own and gives it the gap of the mockup.
     append(' ')
-    withStyle(SpanStyle(color = bracketColor, fontSize = fontSize)) {
+    withStyle(SpanStyle(color = similarInk ?: bracketColor, fontSize = fontSize, background = similarFill ?: Color.Unspecified)) {
         append('﴿')
-        withStyle(SpanStyle(color = numberColor, fontWeight = FontWeight.Bold)) { append(arabicIndicDigits(number)) }
+        withStyle(SpanStyle(color = similarInk ?: numberColor, fontWeight = FontWeight.Bold)) { append(arabicIndicDigits(number)) }
         append('﴾')
     }
     if (weak) withStyle(SpanStyle(color = weakColor, fontSize = fontSize)) { append(" ●") }

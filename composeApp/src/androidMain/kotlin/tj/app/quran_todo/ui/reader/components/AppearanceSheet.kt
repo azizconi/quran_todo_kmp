@@ -104,7 +104,7 @@ import androidx.compose.foundation.layout.heightIn
 import tj.app.quran_todo.ui.settings.ThemeSegments
 import tj.app.quran_todo.ui.state.UiPrefs
 import tj.app.quran_todo.ui.tajweed.TajweedSettingsRows
-import tj.app.quran_todo.ui.similar.SimilarMarksSwitchRow
+import tj.app.quran_todo.ui.similar.SimilarMarksModeControl
 import tj.app.quran_todo.ui.words.WordMeaningsSwitchRow
 import tj.app.quran_todo.ui.theme.QhSpacing
 import tj.app.quran_todo.ui.translation.TranslationEditionRow
@@ -305,7 +305,7 @@ fun AppearanceSheet(
                     QhRowDivider(startIndent = QhSpacing.card)
                     WordMeaningsSwitchRow() // F4b: "Word meanings (English)", off by default.
                     QhRowDivider(startIndent = QhSpacing.card)
-                    SimilarMarksSwitchRow() // F6: "Similar verse marks", on by default.
+                    SimilarMarksModeControl() // F6 + M5: "Similar verse marks": Off / Marks / Color.
                     QhRowDivider(startIndent = QhSpacing.card)
                     QhSwitchRow(
                         title = copy.keepScreenOn,

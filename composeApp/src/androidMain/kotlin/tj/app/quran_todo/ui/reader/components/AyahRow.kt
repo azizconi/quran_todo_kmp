@@ -13,7 +13,9 @@ import tj.app.quran_todo.ui.motion.orSnap
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
+import tj.app.quran_todo.common.mushaf.AyahKey
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -67,7 +69,14 @@ import tj.app.quran_todo.ui.playback.FollowedArabicText
 import tj.app.quran_todo.ui.playback.WordFollow
 import tj.app.quran_todo.ui.reader.AyahMarks
 import tj.app.quran_todo.ui.reader.AyahWords
+import tj.app.quran_todo.common.similar.SimilarMarksMode
+import tj.app.quran_todo.ui.similar.SimilarColorChip
+import tj.app.quran_todo.ui.similar.SimilarColorStore
+import tj.app.quran_todo.ui.similar.SimilarGroupBadge
 import tj.app.quran_todo.ui.similar.SimilarMark
+import tj.app.quran_todo.ui.similar.SimilarStore
+import tj.app.quran_todo.ui.similar.groupColors
+import tj.app.quran_todo.ui.similar.similarTintOf
 import tj.app.quran_todo.ui.state.UiPrefs
 import tj.app.quran_todo.ui.tajweed.TajweedArabicText
 import tj.app.quran_todo.ui.theme.QhSpacing
@@ -115,15 +124,21 @@ internal data class AyahRowPrefs(
     /** Null: the marks are off, or the index is not read yet. */
     val similarIndex: tj.app.quran_todo.common.similar.SimilarIndex?,
     val tajweed: tj.app.quran_todo.ui.tajweed.TajweedUi,
+    /** M5: the mode of the similar ayahs and "easy to mix up only"; with [SimilarMarksMode.Color] the index is given too. */
+    val similarMode: SimilarMarksMode = SimilarMarksMode.Off,
+    val similarEasyOnly: Boolean = true,
 )
 
 @Composable
 internal fun rememberAyahRowPrefs(): AyahRowPrefs {
     val meaningsOn by koinInject<UiPrefs>().wordMeanings.collectAsState()
-    val marksOn by koinInject<UiPrefs>().similarMarks.collectAsState()
+    val mode by koinInject<UiPrefs>().similarMarksMode.collectAsState()
+    val easyOnly by koinInject<UiPrefs>().similarColorEasyOnly.collectAsState()
     val index by koinInject<tj.app.quran_todo.ui.similar.SimilarStore>().index.collectAsState()
     val tajweed = tj.app.quran_todo.ui.tajweed.rememberTajweedUi()
-    return remember(meaningsOn, marksOn, index, tajweed) { AyahRowPrefs(meaningsOn, if (marksOn) index else null, tajweed) }
+    return remember(meaningsOn, mode, easyOnly, index, tajweed) {
+        AyahRowPrefs(meaningsOn, if (mode != SimilarMarksMode.Off) index else null, tajweed, mode, easyOnly)
+    }
 }
 
 /**
@@ -179,8 +194,18 @@ internal fun AyahRow(
     val meaningsOn = if (rowPrefs != null) rowPrefs.meaningsOn else koinInject<UiPrefs>().wordMeanings.collectAsState().value
     val meaningSelection = remember(model.ayah.surahNumber, number) { WordMeaningSelection(model.ayah.surahNumber, number) }
     LaunchedEffect(meaningsOn) { if (!meaningsOn) meaningSelection.word = null }
+    // M5 mode "Color": the colour of the group of this ayah (null: not coloured, or another mode) and the tint of its differing words.
+    val colorStore = koinInject<SimilarColorStore>()
+    val similarMode = rowPrefs?.similarMode ?: colorStore.mode.collectAsState().value
+    val similarEasyOnly = rowPrefs?.similarEasyOnly ?: colorStore.easyOnly.collectAsState().value
+    val similarIndex = if (similarMode == SimilarMarksMode.Color) (rowPrefs?.similarIndex ?: koinInject<SimilarStore>().index.collectAsState().value) else null
+    val ayahColor = remember(similarMode, similarEasyOnly, similarIndex, model.ayah.surahNumber, number) {
+        if (similarMode == SimilarMarksMode.Color && similarIndex != null) colorStore.ayahColor(AyahKey(model.ayah.surahNumber, number)) else null
+    }
+    val groupColors = ayahColor?.let { groupColors(it.colorIndex, colors.isDark) }
+    val similarTint = remember(ayahColor, model.arabic, groupColors) { if (ayahColor != null && groupColors != null) similarTintOf(model.arabic, ayahColor, groupColors) else null }
     // The sign ﴿٢٥٥﴾ closes the Arabic text of the ayah; its number carries the status (learned / learning), a dot marks a weak ayah.
-    val endMark = remember(number, model.status, model.weak, arabicStyle.fontSize, colors) {
+    val endMark = remember(number, model.status, model.weak, arabicStyle.fontSize, colors, groupColors) {
         ayahEndMark(
             number = number,
             bracketColor = colors.gold,
@@ -192,11 +217,13 @@ internal fun AyahRow(
             weak = model.weak,
             weakColor = colors.due,
             fontSize = arabicStyle.fontSize * 0.72f,
+            similarInk = groupColors?.ink,
+            similarFill = groupColors?.fill,
         )
     }
 
     // The same sign at 28 sp, alone, for the view «Только перевод» (a ring of the size of the Arabic would shout in a page of translation).
-    val hiddenEndMark = remember(number, model.status, model.weak, colors) {
+    val hiddenEndMark = remember(number, model.status, model.weak, colors, groupColors) {
         ayahEndMark(
             number = number,
             bracketColor = colors.gold,
@@ -208,6 +235,8 @@ internal fun AyahRow(
             weak = model.weak,
             weakColor = colors.due,
             fontSize = 28.sp,
+            similarInk = groupColors?.ink,
+            similarFill = groupColors?.fill,
         )
     }
 
@@ -256,7 +285,18 @@ internal fun AyahRow(
             if (hifz == null && ayahLabel != null) {
                 // The place in plain digits above the text, like the verse key of other Quran apps; the end sign keeps the mushaf form.
                 // The dot of a weak ayah belongs to the end sign; the label takes it over only while the Arabic (and its sign) is hidden.
-                AyahLabel(text = ayahLabel, status = model.status, weak = model.weak && arabicHidden)
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(QhSpacing.x2)) {
+                    AyahLabel(
+                        text = ayahLabel,
+                        status = model.status,
+                        weak = model.weak && arabicHidden,
+                        similarInk = groupColors?.ink,
+                        similarFill = groupColors?.fill,
+                    )
+                    if (ayahColor != null && groupColors != null) {
+                        SimilarGroupBadge(ayahColor.number, groupColors)
+                    }
+                }
                 Spacer(Modifier.height(QhSpacing.x2))
             }
             if (hifz != null) {
@@ -314,6 +354,7 @@ internal fun AyahRow(
                             modifier = Modifier.fillMaxWidth(),
                             meaning = if (meaningsOn) meaningSelection else null,
                             suffix = endMark,
+                            similarTint = similarTint,
                         )
                     } else {
                         // Tajweed (F3b): the colours of the rules over this very text when the setting is on, the plain text when it is off.
@@ -327,6 +368,7 @@ internal fun AyahRow(
                             modifier = Modifier.fillMaxWidth(),
                             suffix = endMark,
                             tajweed = rowPrefs?.tajweed,
+                            similarTint = similarTint,
                         )
                     }
                 }
@@ -345,7 +387,7 @@ internal fun AyahRow(
                     TranslationMissingNote(copy = copy, onRetry = onRetryTranslation)
                 }
                 // Quiet extras, only when the ayah has them: a note, a sajda, similar ayahs.
-                AyahExtras(model = model, copy = copy, mushaf = mushaf, rowPrefs = rowPrefs)
+                AyahExtras(model = model, copy = copy, mushaf = mushaf, rowPrefs = rowPrefs, similarMode = similarMode, ayahColor = ayahColor)
             } else {
                 HifzAyahContent(
                     state = hifz,
@@ -362,7 +404,14 @@ internal fun AyahRow(
 
 /** A note mark, the sajda sign and the «Similar» chip under an ayah; nothing at all (no height) when it has none of them. */
 @Composable
-private fun AyahExtras(model: AyahRowModel, copy: ReaderCopy, mushaf: MushafCopy, rowPrefs: AyahRowPrefs?) {
+private fun AyahExtras(
+    model: AyahRowModel,
+    copy: ReaderCopy,
+    mushaf: MushafCopy,
+    rowPrefs: AyahRowPrefs?,
+    similarMode: SimilarMarksMode,
+    ayahColor: tj.app.quran_todo.common.similar.AyahColor?,
+) {
     val colors = QhTheme.colors
     Row(
         Modifier.fillMaxWidth(),
@@ -379,9 +428,12 @@ private fun AyahExtras(model: AyahRowModel, copy: ReaderCopy, mushaf: MushafCopy
             )
         }
         // The order of iOS: note, similar, sajda.
-        if (rowPrefs != null) {
+        if (similarMode == SimilarMarksMode.Color) {
+            // M5: a coloured ayah has the chip of its group; an ayah that is not coloured shows nothing.
+            if (ayahColor != null) SimilarColorChip(key = AyahKey(model.ayah.surahNumber, model.ayah.numberInSurah), color = ayahColor)
+        } else if (rowPrefs != null) {
             SimilarMark(surah = model.ayah.surahNumber, ayah = model.ayah.numberInSurah, current = rowPrefs.similarIndex)
-        } else {
+        } else if (similarMode == SimilarMarksMode.Marks) {
             SimilarMark(surah = model.ayah.surahNumber, ayah = model.ayah.numberInSurah)
         }
         val sajda = model.marks.sajda

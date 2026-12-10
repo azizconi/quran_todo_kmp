@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.background
+import androidx.compose.ui.graphics.Color
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -33,14 +34,17 @@ internal fun AyahLabel(
     status: AyahTodoStatus?,
     weak: Boolean,
     modifier: Modifier = Modifier,
+    /** M5 mode "Color": the capsule gets the fill of the group and its number the ink. */
+    similarInk: Color? = null,
+    similarFill: Color? = null,
 ) {
     val colors = QhTheme.colors
-    val textColor = when (status) {
+    val textColor = similarInk ?: when (status) {
         AyahTodoStatus.LEARNED -> colors.learned
         AyahTodoStatus.LEARNING -> colors.learning
         null -> colors.inkSecondary
     }
-    val outline = when (status) {
+    val outline = similarInk ?: when (status) {
         AyahTodoStatus.LEARNED -> colors.learned
         AyahTodoStatus.LEARNING -> colors.learning
         null -> colors.gold.copy(alpha = 0.45f)
@@ -51,6 +55,7 @@ internal fun AyahLabel(
             style = QhTheme.type.label.copy(fontSize = 12.sp, lineHeight = 16.sp, fontWeight = FontWeight.Bold).tabular(),
             color = textColor,
             modifier = Modifier
+                .then(if (similarFill != null) Modifier.background(similarFill, CircleShape) else Modifier)
                 .border(BorderStroke(1.dp, outline), CircleShape)
                 .padding(horizontal = 8.dp, vertical = 3.dp),
         )

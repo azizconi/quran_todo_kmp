@@ -588,7 +588,11 @@ fun MushafScreen(
         playerShown -> miniPlayerHeight(fontScale) + MiniPlayerGap
         else -> 0.dp
     }
-    val bottomReserve by animateDpAsState(reserved, label = "mushaf-bottom-reserve")
+    // M5 mode "Color": the strip of the groups of the page sits above the foot; the page leaves room for it in this mode (also on a page
+    // without groups, so the lines do not jump while turning pages). It gives way to the player and the panels, which use that place.
+    val similarColorMode by koinInject<tj.app.quran_todo.ui.similar.SimilarColorStore>().mode.collectAsState()
+    val legendRoom = similarColorMode == tj.app.quran_todo.common.similar.SimilarMarksMode.Color && !focused && reserved == 0.dp
+    val bottomReserve by animateDpAsState(if (legendRoom) tj.app.quran_todo.ui.similar.LegendChipHeight else reserved, label = "mushaf-bottom-reserve")
     val appContext = androidx.compose.ui.platform.LocalContext.current.applicationContext
     val fonts = remember { PageFonts(File(appContext.cacheDir, "mushaf_palette")) }
     val layouts = remember { PageLayouts() }
@@ -929,6 +933,20 @@ fun MushafScreen(
         ) {
             // The foot sits at the very bottom, under the player and the check panel; in focus it is the page number alone, smaller.
             MushafFoot(page = currentPage, height = footHeight, solid = !focused)
+        }
+        if (legendRoom) {
+            val legendStore = koinInject<tj.app.quran_todo.ui.similar.SimilarColorStore>()
+            val legendEasy by legendStore.easyOnly.collectAsState()
+            val legendColoring by remember(currentPage, legendStore) { legendStore.coloringFlow(currentPage) }.collectAsState(null)
+            legendColoring?.let { found ->
+                tj.app.quran_todo.ui.similar.SimilarLegendStrip(
+                    coloring = found,
+                    easyOnly = legendEasy,
+                    modifier = Modifier
+                        .align(Alignment.BottomCenter)
+                        .padding(bottom = navInset + footHeight),
+                )
+            }
         }
         AnimatedVisibility(
             visible = chromeVisible && !checkShown,
@@ -1392,6 +1410,10 @@ private fun ReadyPage(
     onTapBlank: () -> Unit,
     onDoubleTap: ((Offset) -> Unit)? = null,
 ) {
+    // M5 mode "Color": the colours of this page (null in the other modes); a tap on a coloured circle opens the sheet of similar ayahs.
+    val colorStore = koinInject<tj.app.quran_todo.ui.similar.SimilarColorStore>()
+    val coloring by remember(loaded.page.number, colorStore) { colorStore.coloringFlow(loaded.page.number) }.collectAsState(null)
+    val similarCopy = tj.app.quran_todo.ui.i18n.rememberSimilarCopy()
     // Until the text of the page is read it would be drawn in the glyphs of its own font: wait (the skeleton) instead.
     if (!textReady) {
         // Nothing for the first 300 ms (the rule of waiting), then the skeleton.
@@ -1450,7 +1472,12 @@ private fun ReadyPage(
     val lineCount = ready.page.lineCount
     // A body shorter than the lines need (a phone held sideways) scrolls.
     val contentHeight = maxOf(bodyHeightPx, slot.value * lineCount)
-    val description = copy.pageOf(loaded.page.number)
+    val pageOf = copy.pageOf(loaded.page.number)
+    // TalkBack: the coloured ayahs of the page (the circles are drawn on the canvas) are said after the page.
+    val description = remember(pageOf, coloring) {
+        val colored = coloring?.byAyah?.takeIf { it.isNotEmpty() }
+        if (colored == null) pageOf else pageOf + ". " + colored.entries.joinToString(". ") { (key, color) -> similarCopy.a11yAyah(key.ayah, color.number) }
+    }
     Box(
         Modifier
             .fillMaxSize()
@@ -1470,6 +1497,8 @@ private fun ReadyPage(
             onLongPressAyah = onLongPressAyah,
             onTapBlank = onTapBlank,
             onDoubleTap = onDoubleTap,
+            coloring = coloring,
+            onTapColor = { key -> colorStore.openFromColor(key, tj.app.quran_todo.ui.similar.ColorSource.Badge) },
         )
     }
 }

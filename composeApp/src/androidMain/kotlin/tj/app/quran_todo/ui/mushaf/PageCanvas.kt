@@ -46,6 +46,9 @@ import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
 import tj.app.quran_todo.common.mushaf.AyahKey
+import tj.app.quran_todo.common.similar.PageColoring
+import tj.app.quran_todo.ui.similar.GroupColors
+import tj.app.quran_todo.ui.similar.groupColors
 import tj.app.quran_todo.ui.theme.QhColors
 import tj.app.quran_todo.ui.theme.QhTheme
 
@@ -110,8 +113,14 @@ internal fun PageBody(
     onTapBlank: () -> Unit,
     /** UX26-J: a double tap zooms (2x, then back); the point is given from the middle of the page. Null: a double tap is two taps. */
     onDoubleTap: ((Offset) -> Unit)? = null,
+    /** M5 mode "Color": the colours of the ayahs of this page (null: nothing coloured). The ayah-end circles get the fill and the ink of their group. */
+    coloring: PageColoring? = null,
+    /** M5: a tap on a coloured ayah-end circle (the sheet of similar ayahs); the long press and the other taps are not touched. */
+    onTapColor: ((AyahKey) -> Unit)? = null,
 ) {
     val colors = QhTheme.colors
+    val latestColoring by rememberUpdatedState(coloring)
+    val latestTapColor by rememberUpdatedState(onTapColor)
     val haptics = LocalHaptics.current
     val screen = LocalTrackScreen.current
     val latestDouble by rememberUpdatedState(onDoubleTap)
@@ -150,8 +159,21 @@ internal fun PageBody(
                             onTap = { point ->
                                 val x = point.x - (size.width - layout.blockWidth) / 2f
                                 val line = lineAt(point.y, size.height.toFloat())
+                                val colored = latestColoring
+                                val circle = if (line > 0 && colored != null) {
+                                    val slack = 24.dp.toPx()
+                                    layout.words.firstOrNull {
+                                        it.lineNumber == line && it.word.isAyahEnd && colored[it.word.key] != null &&
+                                            kotlin.math.abs(x - (it.x + it.width / 2f)) <= maxOf(it.width / 2f, slack)
+                                    }?.word?.key
+                                } else {
+                                    null
+                                }
                                 val key = if (line > 0) layout.ayahAt(x, line) else null
-                                if (key != null) {
+                                if (circle != null && latestTapColor != null) {
+                                    UiTelemetry.tap(screen, "page_similar_circle")
+                                    latestTapColor?.invoke(circle)
+                                } else if (key != null) {
                                     UiTelemetry.tap(screen, "page_ayah")
                                     latestTapAyah(key)
                                 } else {
@@ -183,7 +205,7 @@ internal fun PageBody(
             if (fade.cur.veil && fade.cur.level == MemoryVeil.Outline && BlurSupported) drawVeil(layout, fade, colors, left, top, slot.value)
             drawHeaders(layout, colors, left, top, slot.value)
             drawBismillahs(layout, colors, left, top, slot.value)
-            drawWords(layout, fade, colors, left, top, slot.value, hidden = false, colored = colored)
+            drawWords(layout, fade, colors, left, top, slot.value, hidden = false, colored = colored, coloring = coloring)
             if (fade.cur.level == MemoryVeil.FirstLetters) drawFirstLetters(layout, fade, colors, measurer, letters, left, top, slot.value)
             if (!BlurSupported && fade.cur.level == MemoryVeil.Outline) drawBars(layout, fade, colors, left, top, slot.value)
         }
@@ -198,7 +220,7 @@ internal fun PageBody(
             ) {
                 val left = (size.width - layout.blockWidth) / 2f
                 val top = pageTop(size.height, slot.value, lineCount)
-                drawWords(layout, fade, colors, left, top, slot.value, hidden = true, colored = colored)
+                drawWords(layout, fade, colors, left, top, slot.value, hidden = true, colored = colored, coloring = coloring)
             }
         }
     }
@@ -357,6 +379,7 @@ private fun DrawScope.drawWords(
     slot: Float,
     hidden: Boolean,
     colored: Boolean = false,
+    coloring: PageColoring? = null,
 ) {
     val now = fade.cur
     val was = fade.prev
@@ -377,10 +400,14 @@ private fun DrawScope.drawWords(
         val inkNow = wordInk(now, word, colors)
         val base = if (animating) lerpColor(wordInk(was, word, colors), inkNow, tone) else inkNow
         val y = lineCenter(top, slot, placed.lineNumber) - placed.layout.size.height / 2f
+        // M5: the colour of the group of this ayah, for the circle at its end (only that; the text is never recoloured).
+        val similar = if (word.isAyahEnd) coloring?.get(word.key)?.let { groupColors(it.colorIndex, colors.isDark) } else null
         if (placed.isMarker) {
-            drawAyahEnd(placed, colors, base, alpha, left, lineCenter(top, slot, placed.lineNumber))
+            drawAyahEnd(placed, colors, base, alpha, left, lineCenter(top, slot, placed.lineNumber), similar)
             continue
         }
+        // The medallion of a printed font is a glyph and is not tinted: our circle (fill and an ink ring) lies under it.
+        if (similar != null) drawSimilarCircle(placed, similar, alpha, left, lineCenter(top, slot, placed.lineNumber))
         if (colored) {
             // A colour font keeps its own colours whatever the paint says: a mistake, a hint or a faded word is the word drawn into a
             // layer that takes the ink (tinted) and the alpha. The ayah-end medallion of the font is never tinted (it would be a blot).
@@ -447,19 +474,44 @@ private const val LetterWaitingAlpha = 0.5f
  * The end of an ayah in a reading font: two thin gold circles, one in the other, and the number in the middle. A plain circle, as
  * wide as [PlacedWord.width] (a fixed share of the text size), so the justified line and the tap on it stay as measured.
  */
-private fun DrawScope.drawAyahEnd(placed: PlacedWord, colors: QhColors, ink: Color, alpha: Float, left: Float, centerY: Float) {
+private fun DrawScope.drawAyahEnd(
+    placed: PlacedWord,
+    colors: QhColors,
+    ink: Color,
+    alpha: Float,
+    left: Float,
+    centerY: Float,
+    similar: GroupColors? = null,
+) {
     val radius = placed.width / 2f
     val center = Offset(left + placed.x + radius, centerY)
     val outer = 1.dp.toPx().coerceAtMost(radius * 0.12f)
     val inner = 0.75.dp.toPx().coerceAtMost(radius * 0.09f)
-    drawCircle(colors.goldContainer.copy(alpha = colors.goldContainer.alpha * alpha), radius - outer, center)
-    drawCircle(colors.gold.copy(alpha = alpha), radius - outer / 2f, center, style = Stroke(outer))
-    drawCircle(colors.gold.copy(alpha = 0.7f * alpha), radius * 0.8f, center, style = Stroke(inner))
+    if (similar != null) {
+        // M5: the circle of the group, a fill with a ring of the ink (the number stays as it was).
+        drawCircle(similar.fill.copy(alpha = alpha), radius - outer, center)
+        drawCircle(similar.ink.copy(alpha = alpha), radius - 0.75.dp.toPx(), center, style = Stroke(1.5.dp.toPx()))
+    } else {
+        drawCircle(colors.goldContainer.copy(alpha = colors.goldContainer.alpha * alpha), radius - outer, center)
+        drawCircle(colors.gold.copy(alpha = alpha), radius - outer / 2f, center, style = Stroke(outer))
+        drawCircle(colors.gold.copy(alpha = 0.7f * alpha), radius * 0.8f, center, style = Stroke(inner))
+    }
     drawText(
         placed.layout,
         color = ink.copy(alpha = ink.alpha * alpha),
         topLeft = Offset(center.x - placed.layout.size.width / 2f, centerY - placed.layout.size.height / 2f),
     )
+}
+
+/**
+ * M5: the circle of a group behind the medallion glyph of a printed page: as wide as the glyph, a fill of the group with a ring of its ink.
+ * The glyph is drawn over it as it is.
+ */
+private fun DrawScope.drawSimilarCircle(placed: PlacedWord, similar: GroupColors, alpha: Float, left: Float, centerY: Float) {
+    val radius = placed.width / 2f * 0.96f
+    val center = Offset(left + placed.x + placed.width / 2f, centerY)
+    drawCircle(similar.fill.copy(alpha = alpha), radius, center)
+    drawCircle(similar.ink.copy(alpha = alpha), radius - 0.75.dp.toPx(), center, style = Stroke(1.5.dp.toPx()))
 }
 
 /** Without a blur, the words of a hidden ayah are covered by rounded bars, one for each line the ayah is on. */
