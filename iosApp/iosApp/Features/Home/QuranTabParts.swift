@@ -201,6 +201,8 @@ struct SurahActions {
     let togglePin: () -> Void
     let setStatus: (SurahTarget) -> Void
     let openSheet: () -> Void
+    /// "Similar places" of the surah; nil when it has none.
+    var openSimilar: (() -> Void)?
 }
 
 /// The items of the context menu of a surah row.
@@ -224,6 +226,9 @@ struct SurahActionItems: View {
         }
         if current != .notStarted {
             Button { Track.tap("home_set_status_3"); actions.setStatus(.notStarted) } label: { Label(copy.home.statusNotStarted, systemImage: "circle") }
+        }
+        if let openSimilar = actions.openSimilar {
+            Button(action: { Track.tap("home_open_similar"); openSimilar() }) { Label(copy.similar.studyEntryTitle, systemImage: "circle.on.circle") }
         }
         Button(action: { Track.tap("home_open_sheet"); actions.openSheet() }) { Label(copy.home.sheetStatus, systemImage: "slider.horizontal.3") }
     }

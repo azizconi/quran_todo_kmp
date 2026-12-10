@@ -151,6 +151,17 @@ struct JuzSheetView: View {
                 .disabled(!row.canOpen)
                 .padding(.top, QhSpacing.x3)
                 .accessibilityAddTraits(.isButton)
+
+                let studyCount = SimilarStudyService.shared.countJuz(Int(row.juz))
+                if SimilarService.shared.index != nil, studyCount > 0 {
+                    SimilarStudyEntryRow(count: studyCount) {
+                        dismiss()
+                        let language = copy.language
+                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
+                            SimilarStudyService.shared.openJuz(Int(row.juz), language: language)
+                        }
+                    }
+                }
             }
             .padding(.bottom, QhSpacing.x6)
         }

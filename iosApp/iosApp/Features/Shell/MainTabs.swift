@@ -45,6 +45,7 @@ struct MainTabs: View {
         .tint(qh.colors.primary)
         .miniPlayerAccessory(home)
         .similarSheetHost()
+        .similarStudyHost()
         .fullScreenCover(item: $router.wallpaper) { WallpaperScreen(request: $0).trackCover(AnalyticsScreens.shared.WALLPAPER) }
         // The lesson over any tab: closing it (router.closeLesson / pop at its root) returns where it was opened.
         .fullScreenCover(isPresented: $router.showLesson) {

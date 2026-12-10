@@ -64,6 +64,13 @@ struct SurahSheetView: View {
             sheetAction(icon: "headphones", title: copy.home.listenSurah, tint: qh.colors.primary, enabled: row.canOpen) {
                 close { home.listen(surah: Int(row.number), readAyah: 1) }
             }
+            let studyCount = SimilarStudyService.shared.countSurah(Int(row.number))
+            if SimilarService.shared.index != nil, studyCount > 0 {
+                SimilarStudyEntryRow(count: studyCount) {
+                    let language = copy.language
+                    close { SimilarStudyService.shared.openSurah(Int(row.number), source: .surahSheet, language: language) }
+                }
+            }
         }
         .padding(.bottom, QhSpacing.x6)
         }
