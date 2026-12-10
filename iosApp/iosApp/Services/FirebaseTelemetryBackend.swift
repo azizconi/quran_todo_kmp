@@ -4,7 +4,8 @@ import Foundation
 /// The Firebase Analytics + Crashlytics side of the telemetry (docs/redesign/ANALYTICS_FULL_PLAN.md).
 ///
 /// Analytics is always on (owner decision 2026-12-01): no switch in Settings, no question in onboarding. Rules this backend keeps:
-/// - collection is on (`Info.plist` `FIREBASE_ANALYTICS_COLLECTION_ENABLED = YES`, and `init` enables it again);
+/// - collection starts off (`Info.plist` `FIREBASE_ANALYTICS_COLLECTION_ENABLED = NO`) and `init` switches it on for App Store installs
+///   only, so a TestFlight build never sends a single analytics event, not even the automatic `first_open`;
 /// - no IDFA: only the `FirebaseAnalytics` product is linked (NOT `FirebaseAnalyticsIdentitySupport`, which brings AdSupport), and
 ///   `GOOGLE_ANALYTICS_DEFAULT_ALLOW_AD_PERSONALIZATION_SIGNALS = NO`, `GOOGLE_ANALYTICS_IDFV_COLLECTION_ENABLED = NO` in `Info.plist`;
 /// - no automatic `screen_view` (`FirebaseAutomaticScreenReportingEnabled = NO` in `Info.plist`): the only screens are the ones the
@@ -18,8 +19,8 @@ enum FirebaseTelemetryBackend {
     /// A Debug build and any build in the Simulator (Release ones too: agents and screenshot runs use them) never reach Firebase, so the
     /// production project shows only real devices (as on Android): Firebase is not even configured (no automatic
     /// `first_open`/`session_start`, no Crashlytics), and the events are printed to the Xcode console.
-    /// TestFlight builds do reach Firebase (their crashes matter), tagged with the user property `build_channel = testflight`
-    /// (App Store installs get `app_store`), so reports can leave them out.
+    /// TestFlight builds send crash reports to Crashlytics (their crashes matter, tagged `build_channel = testflight`) but no analytics
+    /// at all (owner decision 2026-12-10): the statistics count only App Store installs.
     static func register() {
         #if DEBUG || targetEnvironment(simulator)
         IosTelemetry.shared.register(backend: ConsoleBackend())
@@ -61,7 +62,7 @@ import FirebaseCrashlytics
 private final class Backend: NSObject, IosTelemetryBackend {
     override init() {
         if FirebaseApp.app() == nil { FirebaseApp.configure() }
-        Analytics.setAnalyticsCollectionEnabled(true)
+        Analytics.setAnalyticsCollectionEnabled(Self.sendsAnalytics)
         #if canImport(FirebaseCrashlytics)
         Crashlytics.crashlytics().setCrashlyticsCollectionEnabled(true)
         #endif
@@ -74,6 +75,9 @@ private final class Backend: NSObject, IosTelemetryBackend {
         Bundle.main.appStoreReceiptURL?.lastPathComponent == "sandboxReceipt" ? "testflight" : "app_store"
     }
 
+    /// Only App Store installs send analytics; TestFlight (and ad hoc) builds keep it off, whatever the shared layer asks.
+    private static var sendsAnalytics: Bool { buildChannel == "app_store" }
+
     /// Set again after `resetAnalyticsData`, which drops user properties.
     private func tagBuildChannel() {
         let channel = Self.buildChannel
@@ -84,7 +88,7 @@ private final class Backend: NSObject, IosTelemetryBackend {
     }
 
     func setCollectionEnabled(enabled: Bool) {
-        Analytics.setAnalyticsCollectionEnabled(enabled)
+        Analytics.setAnalyticsCollectionEnabled(enabled && Self.sendsAnalytics)
     }
 
     func clearStoredData() {

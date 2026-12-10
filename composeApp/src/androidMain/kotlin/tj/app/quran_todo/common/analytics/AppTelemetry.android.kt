@@ -2,7 +2,9 @@ package tj.app.quran_todo.common.analytics
 
 import android.content.Context
 import android.content.pm.ApplicationInfo
+import android.os.Build
 import android.os.Bundle
+import android.provider.Settings
 import android.util.Log
 import com.google.firebase.FirebaseApp
 import com.google.firebase.analytics.FirebaseAnalytics
@@ -22,6 +24,10 @@ import tj.app.quran_todo.ui.state.readAnalyticsEnabled
  * Logcat instead (tag `AppTelemetry`), and the SDK collection is switched off at start. The manifest placeholders of the debug
  * build type deactivate both SDKs before this code runs.
  *
+ * The same holds for test machines running a release build (owner decision 2026-12-10, so the statistics count only real people):
+ * the Google Play pre-launch report and Firebase Test Lab devices (they set the system setting `firebase.test.lab = true`), and
+ * Android emulators (our screenshot and agent runs). They report crashes in their own reports, so nothing goes to Firebase there.
+ *
  * In a release build both SDKs start switched off too (manifest: `firebase_analytics_collection_enabled=false`,
  * `firebase_crashlytics_collection_enabled=false`). [initialize] reads the stored choice and only a "yes" switches them on
  * (`setAnalyticsCollectionEnabled(true)`, `setCrashlyticsCollectionEnabled(true)`), so before that nothing is sent for anyone. A crash
@@ -31,8 +37,8 @@ import tj.app.quran_todo.ui.state.readAnalyticsEnabled
 actual object AppTelemetry {
     private val gate: TelemetryGate by lazy {
         // No application context (local unit tests) counts as debug: nothing can reach Firebase.
-        val debuggable = runCatching { isDebuggable(AndroidContextHolder.context) }.getOrDefault(true)
-        TelemetryGate(if (debuggable) LogcatTelemetrySink() else FirebaseTelemetrySink())
+        val local = runCatching { staysLocal(AndroidContextHolder.context) }.getOrDefault(true)
+        TelemetryGate(if (local) LogcatTelemetrySink() else FirebaseTelemetrySink())
     }
 
     // Calls made before the stored choice is applied wait here (see initialize): nothing is sent before the choice is known.
@@ -52,7 +58,7 @@ actual object AppTelemetry {
                 val consent = true // always on since 2026-12-01 (ANALYTICS_FULL_PLAN.md)
                 runCatching { FirebaseApp.initializeApp(context) }
                     .onFailure { error -> Log.e(TAG, "Telemetry initialization failed", error) }
-                if (isDebuggable(context)) FirebaseTelemetrySink().setCollectionEnabled(false)
+                if (staysLocal(context)) FirebaseTelemetrySink().setCollectionEnabled(false)
                 // The stored choice, not a change: the gate follows it before anything can be logged.
                 gate.restore(consent)
             } finally {
@@ -101,8 +107,23 @@ actual object AppTelemetry {
         pending.submit { gate.logError(throwable, context, params) }
     }
 
+    /** True where nothing may reach Firebase: a debuggable build, a Play pre-launch / Test Lab device, or an emulator. */
+    private fun staysLocal(context: Context): Boolean =
+        isDebuggable(context) || isTestLab(context) || isEmulator()
+
     private fun isDebuggable(context: Context): Boolean =
         context.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0
+
+    /** Firebase Test Lab, which also runs the Google Play pre-launch report, marks its devices with this system setting. */
+    private fun isTestLab(context: Context): Boolean =
+        runCatching { Settings.System.getString(context.contentResolver, "firebase.test.lab") == "true" }.getOrDefault(false)
+
+    /** The stock Android emulator images (goldfish / ranchu, sdk_gphone, generic). */
+    private fun isEmulator(): Boolean =
+        Build.HARDWARE == "goldfish" || Build.HARDWARE == "ranchu" ||
+            Build.FINGERPRINT.startsWith("generic") || Build.FINGERPRINT.contains("emulator") ||
+            Build.PRODUCT.contains("sdk_gphone") || Build.PRODUCT.startsWith("sdk") ||
+            Build.MODEL.contains("Android SDK built for")
 
     private const val TAG = "AppTelemetry"
 }
