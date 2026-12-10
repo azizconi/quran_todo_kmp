@@ -293,7 +293,9 @@ private struct QuranList: View {
             listen: { home.listen(surah: Int(row.number), readAyah: 1) },
             togglePin: { home.togglePin(Int(row.number)) },
             setStatus: { requestStatus(row, $0) },
-            openSheet: { sheetSurah = Int(row.number) }
+            openSheet: { sheetSurah = Int(row.number) },
+            openSimilar: SimilarService.shared.index != nil && SimilarStudyService.shared.countSurah(Int(row.number)) > 0
+                ? { SimilarStudyService.shared.openSurah(Int(row.number), source: .surahSheet, language: copy.language) } : nil
         )
     }
 

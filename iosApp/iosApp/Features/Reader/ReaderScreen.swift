@@ -674,6 +674,11 @@ private struct ReaderContent: View {
             Button { Track.tap("reader_menu_bookmark");
                 if IosUi.shared.bookmarkStore.toggle(surah: Int32(model.number), ayah: Int32(current)) { QhHaptics.shared.perform(.success) }
             } label: { Label(r.menuBookmark, systemImage: marked ? "bookmark.fill" : "bookmark") }
+            if SimilarService.shared.index != nil, SimilarStudyService.shared.countSurah(model.number) > 0 {
+                Button { Track.tap("reader_menu_similar"); SimilarStudyService.shared.openSurah(model.number, source: .readerMenu, language: copy.language) } label: {
+                    Label(copy.similar.studyReaderMenu, systemImage: "circle.on.circle")
+                }
+            }
             Divider()
             Button { Track.tap("reader_sheet_surah"); sheet = .surah(status: false) } label: { Label(copy.reader.surahStatusTitle, systemImage: "circle.dashed") }
         } label: {
