@@ -167,6 +167,8 @@ struct MushafContent: View {
         ZStack(alignment: .bottom) {
             modeContent(arr, page: page, playing: playing)
             VStack(spacing: QhSpacing.x2) {
+                // M5: the groups of colour of the page in view (nothing unless the mode is Colour and the page has a group).
+                if check == nil, chrome, !memory.isOn, readAlong.state == .idle { SimilarColorStrip(page: page) }
                 if check == nil, zoomOn, !spread, arr.mode != .large, !arr.pane, chrome {
                     MushafZoomControl(zoom: zoom, onOut: { Track.tap("mushaf_out"); stepZoom(-1) }, onIn: { Track.tap("mushaf_in"); stepZoom(1) }, onReset: { Track.tap("mushaf_reset"); setZoom(1, animated: true) },
                                       onClose: { Track.tap("mushaf_close"); withQhAnimation(QhMotion.gentle) { setZoomOn(false) } })

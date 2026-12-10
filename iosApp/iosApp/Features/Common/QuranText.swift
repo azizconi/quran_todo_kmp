@@ -44,6 +44,8 @@ struct AyahEndSignSpec: Equatable {
     var weak: Bool
     /// What a screen reader says for the sign: «Аят 255».
     var spoken: String
+    /// M5, mode "Colour": the number in the ink of its group on the fill of the group (nil: as always).
+    var tint: SimilarShade?
 }
 
 /// One ayah, word by word, right to left, in the chosen reading face and size.
@@ -69,6 +71,9 @@ struct QuranText: View, Equatable {
     var showTajweed = false
     var currentWord: Int?
     var accentWords: Set<Int> = []
+    /// M5, mode "Colour": the words that differ from the closest similar place, in the ink of the group on its fill.
+    var tintWords: Set<Int> = []
+    var tint: SimilarShade?
     /// Words the voice check found wrong (a word skipped or said instead of another): the "due" colour with a faint wash.
     var flaggedWords: Set<Int> = []
     var anchoredWord: Int?
@@ -84,8 +89,10 @@ struct QuranText: View, Equatable {
 
     init(ayah: QuranAyahDisplay, face: QhQuranFace, readingSize: CGFloat = 28, showTajweed: Bool = false, currentWord: Int? = nil,
          accentWords: Set<Int> = [], flaggedWords: Set<Int> = [], anchoredWord: Int? = nil, veil: QuranVeil? = nil, endMarker: Bool = false, endSign: AyahEndSignSpec? = nil, color: Color? = nil,
-         onWordTap: ((Int) -> Void)? = nil, single: Bool = false) {
+         onWordTap: ((Int) -> Void)? = nil, single: Bool = false, tintWords: Set<Int> = [], tint: SimilarShade? = nil) {
         self.single = single
+        self.tintWords = tintWords
+        self.tint = tint
         self.ayah = ayah
         self.face = face
         self.readingSize = readingSize
@@ -104,13 +111,13 @@ struct QuranText: View, Equatable {
 
     static func == (a: QuranText, b: QuranText) -> Bool {
         a.ayah.id == b.ayah.id && a.ayah.text == b.ayah.text && a.ayah.tajweed.count == b.ayah.tajweed.count && a.face == b.face && a.readingSize == b.readingSize
-            && a.showTajweed == b.showTajweed && a.currentWord == b.currentWord && a.accentWords == b.accentWords && a.flaggedWords == b.flaggedWords
+            && a.showTajweed == b.showTajweed && a.currentWord == b.currentWord && a.accentWords == b.accentWords && a.tintWords == b.tintWords && a.tint == b.tint && a.flaggedWords == b.flaggedWords
             && a.anchoredWord == b.anchoredWord && a.veil == b.veil && a.endMarker == b.endMarker && a.endSign == b.endSign && a.color == b.color
             && (a.onWordTap == nil) == (b.onWordTap == nil) && a.single == b.single
     }
 
     private var isPlain: Bool {
-        single && onWordTap == nil && currentWord == nil && accentWords.isEmpty && flaggedWords.isEmpty && anchoredWord == nil
+        single && onWordTap == nil && currentWord == nil && accentWords.isEmpty && tintWords.isEmpty && flaggedWords.isEmpty && anchoredWord == nil
             && veil == nil && !endMarker
     }
 
@@ -141,8 +148,8 @@ struct QuranText: View, Equatable {
                     inkSecondary: c.inkSecondary,
                     dark: qh.isDark,
                     tajweed: showTajweed,
-                    accent: flaggedWords.contains(word.index) ? c.due : (accentWords.contains(word.index) ? c.primary : nil),
-                    wash: word.index == currentWord ? c.goldContainer : (flaggedWords.contains(word.index) ? c.dueContainer : (accentWords.contains(word.index) ? c.primaryContainer.opacity(0.5) : nil)),
+                    accent: flaggedWords.contains(word.index) ? c.due : (tintWords.contains(word.index) ? tint?.ink : (accentWords.contains(word.index) ? c.primary : nil)),
+                    wash: word.index == currentWord ? c.goldContainer : (flaggedWords.contains(word.index) ? c.dueContainer : (tintWords.contains(word.index) ? tint?.fill : (accentWords.contains(word.index) ? c.primaryContainer.opacity(0.5) : nil))),
                     veilAmount: veil.map { sharp ? 0 : $0.hidden } ?? 0,
                     veiled: veil != nil,
                     coveredAlpha: veil?.coveredAlpha ?? 1,
@@ -213,7 +220,7 @@ private enum QuranRunCache {
                       dark: Bool, gold: Color, due: Color) -> RunBox {
         let useTajweed = tajweed && !ayah.tajweed.isEmpty
         var key = "\(ayah.id)|\(ayah.text.utf16.count)|\(face.postScriptName)|\(fontSize)|\(useTajweed ? 1 : 0)|\(dark ? 1 : 0)|\(ink)"
-        if let endSign { key += "|\(endSign.number)|\(endSign.weak ? 1 : 0)|\(endSign.numberColor)" }
+        if let endSign { key += "|\(endSign.number)|\(endSign.weak ? 1 : 0)|\(endSign.numberColor)|t\(endSign.tint?.index ?? -1)" }
         if let hit = cache.object(forKey: key as NSString) { return hit }
 
         var out = AttributedString()
@@ -237,7 +244,8 @@ private enum QuranRunCache {
             var open = AttributedString("\u{FD3F}")
             open.foregroundColor = gold
             var number = AttributedString(AyahEndSign.arabicIndic(endSign.number))
-            number.foregroundColor = endSign.numberColor
+            number.foregroundColor = endSign.tint?.ink ?? endSign.numberColor
+            if let tint = endSign.tint { number.backgroundColor = tint.fill }
             number.inlinePresentationIntent = .stronglyEmphasized
             var close = AttributedString("\u{FD3E}")
             close.foregroundColor = gold
@@ -406,7 +414,8 @@ struct AyahEndSign: View {
         var open = AttributedString("\u{FD3F}")
         open.foregroundColor = qh.colors.gold
         var number = AttributedString(Self.arabicIndic(spec.number))
-        number.foregroundColor = spec.numberColor
+        number.foregroundColor = spec.tint?.ink ?? spec.numberColor
+        if let tint = spec.tint { number.backgroundColor = tint.fill }
         number.inlinePresentationIntent = .stronglyEmphasized
         var close = AttributedString("\u{FD3E}")
         close.foregroundColor = qh.colors.gold

@@ -81,12 +81,14 @@ struct FollowedQuranText: View {
     /// The word the voice has got to in "Follow my reading"; it takes the place of the word of the audio clock.
     var voiceWord: Int?
     var endSign: AyahEndSignSpec?
+    var tintWords: Set<Int> = []
+    var tint: SimilarShade?
     let onWordTap: (Int, Int?) -> Void
     @State private var clock = WordClock()
 
     var body: some View {
         QuranText(ayah: ayah, face: face, readingSize: size, showTajweed: tajweed, currentWord: voiceWord ?? clock.word, anchoredWord: anchoredWord,
-                  endSign: endSign, onWordTap: tappable ? { word in onWordTap(word, clock.startOf(word)) } : nil)
+                  endSign: endSign, onWordTap: tappable ? { word in onWordTap(word, clock.startOf(word)) } : nil, tintWords: tintWords, tint: tint)
             .animation(QhMotion.reduced ? nil : .easeInOut(duration: 0.12), value: voiceWord ?? clock.word)
             .task(id: ayah.id) { await clock.load(surah: ayah.surah, ayah: ayah.ayah, wordCount: ayah.wordCount); clock.run(playing: playing) }
             .onChange(of: playing) { _, now in clock.run(playing: now) }
@@ -121,6 +123,8 @@ struct AyahRowData: Equatable {
     var face: QhQuranFace
     var size: Int
     var similar: Bool
+    /// M5, mode "Colour": the colour of the group of this ayah (nil: not coloured, or another mode).
+    var color: AyahColorInfo?
     /// The word the voice has got to in this ayah ("Follow my reading"); nil for every other ayah.
     var voiceWord: Int?
     /// The place of the ayah in plain digits («94:5») above the text, in the views that show the translation
@@ -161,7 +165,7 @@ struct AyahRowView: View, Equatable {
             }
             if let label = data.label {
                 // The weak dot belongs to the end sign; the label shows it only while no sign is drawn (the Arabic is hidden).
-                AyahLabelChip(text: label, status: data.status, weak: data.weak && data.arabicHidden)
+                AyahLabelChip(text: label, status: data.status, weak: data.weak && data.arabicHidden, tint: tint)
                     .padding(.bottom, QhSpacing.x2)
                     .accessibilityElement(children: .ignore)
                     .accessibilityLabel(data.arabicHidden ? endSign.spoken : "")
@@ -206,7 +210,7 @@ struct AyahRowView: View, Equatable {
 
     /// A note mark, the sajda sign and the «Similar» rings under the ayah; no height at all when it has none of them.
     @ViewBuilder private var extras: some View {
-        if data.hasNote || data.similar || sajdaValue != nil {
+        if data.hasNote || data.similar || data.color != nil || sajdaValue != nil {
             HStack(spacing: 0) {
                 if data.hasNote {
                     Image(systemName: "note.text").font(.system(size: 15, weight: .semibold)).foregroundStyle(qh.colors.gold)
@@ -215,6 +219,7 @@ struct AyahRowView: View, Equatable {
                 if data.similar {
                     SimilarMarkButton(surah: data.ayah.surah, ayah: data.number)
                 }
+                if let color = data.color { SimilarColorChip(info: color) }
                 if let sajdaValue { SajdaSign(sajda: sajdaValue) }
                 Spacer(minLength: 0)
             }
@@ -230,7 +235,8 @@ struct AyahRowView: View, Equatable {
         case .learning: color = c.learning
         default: color = c.primary
         }
-        return AyahEndSignSpec(number: data.number, numberColor: color, weak: data.weak, spoken: "\(copy.reader.ayah) \(data.number)")
+        let tint = data.color.map { SimilarShade($0.colorIndex, dark: qh.isDark) }
+        return AyahEndSignSpec(number: data.number, numberColor: color, weak: data.weak, spoken: "\(copy.reader.ayah) \(data.number)", tint: tint)
     }
 
     @ViewBuilder private var arabic: some View {
@@ -250,18 +256,30 @@ struct AyahRowView: View, Equatable {
         }
     }
 
+    private var tint: SimilarShade? { data.color.map { SimilarShade($0.colorIndex, dark: qh.isDark) } }
+
     @ViewBuilder private var shownArabic: some View {
         if data.follow || data.voiceWord != nil {
             // Only the ayah that sounds (or is read aloud) owns a word clock.
             FollowedQuranText(ayah: data.ayah, face: data.face, size: CGFloat(data.size), tajweed: data.tajweed, playing: data.playing,
-                              tappable: true, anchoredWord: data.meaningWord, voiceWord: data.voiceWord, endSign: endSign) { word, startMs in
+                              tappable: true, anchoredWord: data.meaningWord, voiceWord: data.voiceWord, endSign: endSign,
+                              tintWords: data.color?.words ?? [], tint: tint) { word, startMs in
                 callbacks.wordTap(data.index, word, startMs)
             }
         } else if data.meaningsOn {
             // Word meanings: the words can be tapped, but there is no clock (and no timings to ask for) for an ayah that is silent.
             QuranText(ayah: data.ayah, face: data.face, readingSize: CGFloat(data.size), showTajweed: data.tajweed,
                       anchoredWord: data.meaningWord, endSign: endSign,
-                      onWordTap: { word in Track.tap("reader_word_tap_2"); callbacks.wordTap(data.index, word, nil) })
+                      onWordTap: { word in Track.tap("reader_word_tap_2"); callbacks.wordTap(data.index, word, nil) },
+                      tintWords: data.color?.words ?? [], tint: tint)
+                .equatable()
+        } else if let color = data.color, !color.words.isEmpty {
+            // M5: the differing words are tinted; a tap on one opens the sheet of similar ayahs, a tap on another word is a tap on the row.
+            QuranText(ayah: data.ayah, face: data.face, readingSize: CGFloat(data.size), showTajweed: data.tajweed, endSign: endSign,
+                      onWordTap: { word in
+                          if color.words.contains(word) { Track.tap("reader_similar_color_word"); color.open(ColorSource.word) }
+                          else { Track.tap("reader_select"); callbacks.select(data.index) }
+                      }, tintWords: color.words, tint: tint)
                 .equatable()
         } else {
             QuranText(ayah: data.ayah, face: data.face, readingSize: CGFloat(data.size), showTajweed: data.tajweed, endSign: endSign,
@@ -280,6 +298,8 @@ struct AyahLabelChip: View {
     let text: String
     let status: QhStatus?
     let weak: Bool
+    /// M5, mode "Colour": the pill in the ink and the fill of the group of the ayah.
+    var tint: SimilarShade?
 
     var body: some View {
         let c = qh.colors
@@ -294,9 +314,10 @@ struct AyahLabelChip: View {
             Text(text)
                 .font(.custom("Manrope-Bold", fixedSize: 12))
                 .monospacedDigit()
-                .foregroundStyle(textColor)
+                .foregroundStyle(tint?.ink ?? textColor)
                 .padding(.horizontal, 8).padding(.vertical, 3)
-                .overlay(Capsule().strokeBorder(outline, lineWidth: 1))
+                .background { if let tint { Capsule().fill(tint.fill) } }
+                .overlay(Capsule().strokeBorder(tint?.ink ?? outline, lineWidth: 1))
             if weak { Circle().fill(c.due).frame(width: 6, height: 6) }
         }
     }
@@ -493,7 +514,8 @@ struct ReaderRowHost: View, Equatable {
                 follow: follow, playing: player.active && player.isPlaying,
                 meaningsOn: prefs.wordMeanings && !recallPresent, meaningWord: meaningWord,
                 tajweed: prefs.tajweed, face: prefs.face, size: prefs.size,
-                similar: prefs.similarMarks && !recallPresent && SimilarService.shared.hasSimilar(surah: model.number, ayah: Int(ayah.numberInSurah)),
+                similar: prefs.similarMode == SimilarMarksMode.marks && !recallPresent && SimilarService.shared.hasSimilar(surah: model.number, ayah: Int(ayah.numberInSurah)),
+                color: recallPresent ? nil : AyahColorInfo.of(surah: model.number, ayah: Int(ayah.numberInSurah)),
                 voiceWord: voiceWord,
                 label: view.showsAyahLabel ? ReaderView.companion.ayahLabel(surah: Int32(model.number), ayah: ayah.numberInSurah) : nil
             )

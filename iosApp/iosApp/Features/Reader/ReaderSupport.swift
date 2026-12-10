@@ -60,6 +60,9 @@ final class ReadingPrefs {
     private(set) var tajweed: Bool
     private(set) var wordMeanings: Bool
     private(set) var similarMarks: Bool
+    /// M5: Off / Marks / Color of the similar ayahs, and «only easy to mix up» for Color. `similarMarks` is «not Off».
+    private(set) var similarMode: SimilarMarksMode
+    private(set) var similarEasyOnly: Bool
     private(set) var highlightWords: Bool
     private(set) var keepScreenOn: Bool
     private(set) var translationSize: Int
@@ -73,12 +76,16 @@ final class ReadingPrefs {
         tajweed = prefs.tajweed.value.boolValue
         wordMeanings = prefs.wordMeanings.value.boolValue && IosSources.shared.wordMeaningsAvailable
         similarMarks = prefs.similarMarks.value.boolValue
+        similarMode = prefs.similarMarksMode.value
+        similarEasyOnly = prefs.similarColorEasyOnly.value.boolValue
         highlightWords = prefs.highlightWords.value.boolValue
         keepScreenOn = prefs.keepScreenOn.value.boolValue
         translationSize = Int(truncating: prefs.translationTextSize.value)
         follow(prefs.tajweed) { [weak self] in self?.tajweed = $0.boolValue }
         follow(prefs.wordMeanings) { [weak self] in self?.wordMeanings = $0.boolValue && IosSources.shared.wordMeaningsAvailable }
         follow(prefs.similarMarks) { [weak self] in self?.similarMarks = $0.boolValue }
+        follow(prefs.similarMarksMode) { [weak self] in self?.similarMode = $0 }
+        follow(prefs.similarColorEasyOnly) { [weak self] in self?.similarEasyOnly = $0.boolValue }
         follow(prefs.highlightWords) { [weak self] in self?.highlightWords = $0.boolValue }
         follow(prefs.keepScreenOn) { [weak self] in self?.keepScreenOn = $0.boolValue }
         follow(prefs.translationTextSize) { [weak self] in self?.translationSize = Int(truncating: $0) }
@@ -133,6 +140,8 @@ final class ReadingPrefs {
     func setTajweed(_ on: Bool) { IosUi.shared.uiPrefs.setTajweed(value: on) }
     func setWordMeanings(_ on: Bool) { IosUi.shared.uiPrefs.setWordMeanings(value: on) }
     func setSimilarMarks(_ on: Bool) { IosUi.shared.uiPrefs.setSimilarMarks(value: on) }
+    func setSimilarMode(_ mode: SimilarMarksMode) { IosUi.shared.similarColor.setMode(mode: mode) }
+    func setSimilarEasyOnly(_ on: Bool) { IosUi.shared.similarColor.setEasyOnly(value: on) }
     func setHighlightWords(_ on: Bool) { IosUi.shared.uiPrefs.setHighlightWords(value: on) }
     func setKeepScreenOn(_ on: Bool) { IosUi.shared.uiPrefs.setKeepScreenOn(value: on) }
     func setTranslationSize(_ size: Int) { IosUi.shared.uiPrefs.setTranslationTextSize(value: Int32(size)) }

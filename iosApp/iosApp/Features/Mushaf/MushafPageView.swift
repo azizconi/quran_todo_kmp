@@ -51,6 +51,8 @@ struct MushafPageView: View {
     @State private var lineArt: LineArt?
     @State private var origin: CGPoint = .zero
     @State private var attempt = 0
+    /// M5: the colours of the similar ayahs of this page (nil: the mode is not Colour, or nothing to colour).
+    @State private var coloring: PageColoring?
 
     var body: some View {
         GeometryReader { geo in
@@ -74,6 +76,10 @@ struct MushafPageView: View {
         }
         .accessibilityElement(children: .contain)
         .accessibilityLabel(copy.pages.pageOf(page: Int32(page)))
+        .task(id: page) {
+            coloring = nil
+            do { for try await v in IosUi.shared.similarColor.coloringFlow(page: Int32(page)) { coloring = v } } catch {}
+        }
         .task(id: "\(page)-\(attempt)-\(active)-\(model.edition.value.key)") {
             guard active else { return }
             model.vm.ensureText(page: Int32(page))
@@ -131,6 +137,9 @@ struct MushafPageView: View {
                         }
                     }
                 }
+                if let coloring, !coloring.groups.isEmpty {
+                    SimilarEndCircles(layout: layout, coloring: coloring, left: left, areaTop: areaTop, slot: slot)
+                }
                 words(sprites, left: left, areaTop: areaTop, slot: slot)
                     .id(sprites.version)
                     .transition(.opacity)
@@ -139,7 +148,10 @@ struct MushafPageView: View {
                         onReadingRect?(rect)
                     }
                 TouchCatcher(onTap: { point in
-                    if let ref = hit(point, layout: layout, left: left, areaTop: areaTop, slot: slot) { onTap(ref) } else { onBlank() }
+                    if let key = colorCircle(at: point, layout: layout, left: left, areaTop: areaTop, slot: slot) {
+                        Track.tap("mushaf_similar_circle")
+                        IosUi.shared.similarColor.openFromColor(key: key, source: ColorSource.badge)
+                    } else if let ref = hit(point, layout: layout, left: left, areaTop: areaTop, slot: slot) { onTap(ref) } else { onBlank() }
                 }, onLong: { point in
                     if let ref = hit(point, layout: layout, left: left, areaTop: areaTop, slot: slot) {
                         QhHaptics.shared.perform(.longPress)
@@ -292,6 +304,20 @@ struct MushafPageView: View {
         }
         guard let first = rects.first else { return nil }
         return rects.dropFirst().reduce(first) { $0.union($1) }
+    }
+
+    /// The coloured circle of an ayah end under the finger (a 44 pt target at least), or nil: a tap on it opens the sheet of similar ayahs.
+    private func colorCircle(at point: CGPoint, layout: MushafLayout, left: CGFloat, areaTop: CGFloat, slot: CGFloat) -> AyahKey? {
+        guard let coloring, !coloring.groups.isEmpty else { return nil }
+        var best: (key: AyahKey, distance: CGFloat)?
+        for w in layout.words where w.isEnd {
+            let key = AyahKey(surah: Int32(w.key.surah), ayah: Int32(w.key.ayah))
+            guard coloring.get(key: key) != nil else { continue }
+            let cx = left + w.x + w.width / 2, cy = areaTop + CGFloat(w.line - 1) * slot + slot * 0.5
+            let distance = hypot(point.x - cx, point.y - cy)
+            if distance <= max(22, SimilarEndCircles.diameter(w, slot: slot) / 2), distance < (best?.distance ?? .greatestFiniteMagnitude) { best = (key, distance) }
+        }
+        return best?.key
     }
 
     private func hit(_ point: CGPoint, layout: MushafLayout, left: CGFloat, areaTop: CGFloat, slot: CGFloat) -> AyahRef? {
