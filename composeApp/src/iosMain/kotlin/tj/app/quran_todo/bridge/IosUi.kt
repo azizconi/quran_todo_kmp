@@ -149,6 +149,8 @@ object IosUi {
     /** The store's rate card: `onMoment(moment)` at a happy moment, `noteError()` after an error was shown. */
     val reviewPrompt: tj.app.quran_todo.ui.store.ReviewPrompt get() = koin.get()
     val similar: SimilarStore get() = koin.get()
+    /** M4, "Similar places in a juz / surah": `study` (StateFlow of SimilarStudyUi?), `openJuz` / `openSurah`, `studyCountJuz` ... see `SimilarStudyStore`. */
+    val similarStudy: tj.app.quran_todo.ui.similar.SimilarStudyStore get() = koin.get()
     /** Stage 3: the bookmarks of the device (`bookmarks` is a StateFlow, `isBookmarked`, `toggle`). */
     val bookmarkStore: BookmarkStore get() = koin.get()
 

@@ -294,6 +294,47 @@ M <id> <surah:ayah> <from>-<to> <ops: index:LETTER|SUBST|ADD|OMIT|ORDER,...>
 Макет экрана «Похожие в джузе / суре» (джуз 30, настоящие семьи из `similar.tsv` v2): https://claude.ai/artifact/8Fm9RUQpaVenee7RGunqiN.
 Артборды: вход из листа джуза, экран групп «В джузе · 17 / Со всем Кораном · 66», «Обычно так, кроме…», тёмная тема, «Сравнить» по группам.
 
-Пробел детектора: у 99:7 / 99:8 первое слово различается только союзом (فَمَن / وَمَن), а фраза семьи начинается со второго слова
-(`M 1942 99:7 1 6 =`), поэтому отличие не подсвечивается. Исправить при настройке порогов: если слово сразу перед фразой есть во всех местах
-и совпадает по мягкому ключу, расширять фразу на него и писать `L`. В макете 99:7 / 99:8 показаны так, как будет после исправления.
+Пробел детектора (исправлен 2026-12-10): у 99:7 / 99:8 первое слово различается только союзом (فَمَن / وَمَن), а фраза семьи начиналась
+со второго слова (`M 1942 99:7 1 6 =`), поэтому отличие не подсвечивалось. Теперь `proto.extend_common` расширяет фразу на слово перед ней (и после неё),
+если оно есть во всех местах и совпадает по мягкому ключу, но не у всех одинаково: общим словом становится самая частая форма, остальные места получают
+операцию `L`. Результат: `M 2105 99:7 0 6 =`, `M 2105 99:8 0 6 L0=0,...`. Данные пересобраны (2121 семья, 6925 мест), `--check` проходит.
+Полнота по Waqar144 на тех же данных: любая семья 85,1 % (1215) до и после (расширение полноту не меняет); под фильтром показа 75,9 % (1084) до,
+**77,0 %** (1100) после. (Цифры 85,9 / 76,1 из §9 были с прежнего состояния детектора до правок M3.)
+
+## 13. M4: общий слой экрана (2026-12-10)
+
+Всё, что нужно двум интерфейсам (Compose и SwiftUI), лежит в `commonMain`; экраны только рисуют.
+
+**Чистый построитель** (`common/similar/SimilarStudy.kt`). `SimilarStudyBuilder(index)`:
+- `count(scope)`: сколько групп с двумя и более местами внутри (строка входа; 0 = строку не показывать), `countWithQuran(scope)`;
+- `build(scope, mode, learned, text) -> SimilarStudy`: `groups`, `rules`, `ayahCount`. `StudyScope(kind Juz|Surah, number)`, границы джуза из `JuzIndex`.
+  `mode`: `ScopeMode.Inside` (две и более места в охвате) или `WithQuran` (одно и более, места вне охвата идут после мест охвата).
+- Группа `StudyGroup`: `kind` (`Words` = NEAR «Отличаются слова», `Continuation` = FORK с FA «Разное продолжение», `Beginning` = FORK только с FB
+  «Разное начало», `Repeat` = IDENTICAL, `WholeAyah` = REFRAIN), `confusability`, `easy` (от 90), `totalInQuran`, `placesInScope`, `learnedCount`,
+  `focusForCompare` (первое выученное место, если выучено два и больше; для `Dest.TellApart(surah, ayah)`), `members`. Порядок: уверенность по убыванию,
+  потом порядок мушафа.
+- Место `StudyMember`: `ref`, `learned`, `inScope`, `tokens`. Токен: слово аята как рисуется (знак паузы приклеен к слову), `mark`: `Phrase` (общая фраза),
+  `Diff` (операции L/S/A/M и слова развилки FA/FB), `Outside` (остаток аята, приглушён), `Ellipsis` («…», только в `WithQuran`: у длинных аятов оставлено
+  по 2 слова вокруг фразы). Пропущенное слово (операция O) не отмечается: в месте его нет.
+- Правила «Обычно так, кроме…» `StudyRule`: обычная форма как написана в настоящем аяте (`usual`, `usualTotal` = «×N в Коране», `usualInScope`) и
+  исключения `StudyException`: форма как написана в аяте охвата со словами, которые отличаются от обычной (`Diff`), `placesInScope`, `moreOutside`.
+  Для каждого варианта правила найден текст (1987 из 1987 по всем сурам).
+
+**Хранилище** (`ui/similar/SimilarStudyStore.kt`, Koin single рядом с `SimilarStore`, на iOS `IosUi.shared.similarStudy`):
+`openStudy(scope, source, language)` (`openJuz` / `openSurah` для Swift), `closeStudy()`, `setMode(mode)`, `setLanguage(language)`, `toggleExpanded(groupId)`,
+`playGroup(groupId)` / `toggleGroup` / `stopPlaying()` (очередь `PlaybackController.startListenQueue`, по одному месту на аят; останавливается при закрытии),
+`compareTapped(groupId)` и `ayahOpened(fromRule)` только пишут аналитику (переход делает интерфейс), `studyCount(scope)` (пока индекс не прочитан, 0; `indexReady`).
+Состояния: `study: StateFlow<SimilarStudyUi?>` (null = закрыто или Коран ещё грузится: заголовок `scopeName`/`arabicName`, `mode`, `insideCount` и
+`withQuranCount` для обоих сегментов, `groupCount`/`ayahCount` текущего режима, `groups` с названиями сур на языке приложения, `rules`, `playing`),
+`playing: StateFlow<StudyPlaying?>` (группа и номер места, за которым идёт очередь). Режим по умолчанию: «внутри», а если внутри групп нет, то «со всем Кораном».
+У группы показывают `shownCount` мест (3 или все), кнопка «Ещё N мест» при `hiddenCount > 0`.
+
+**Тексты** `SimilarCopy` (RU, EN, TG, UZ, TR): все строки `study*` и функции с числами (`studyEntrySubtitle`, `studyTabInside`, `studyTabWithQuran`, `studyKind`,
+`studyOutside`, `studyPlaces`, `studyMore`, `studyRulesSubtitle`, `studyTimesInQuran`, `studyInScope`, `studyMoreOutside`, `studySummary`). Тексты для tg, uz, tr
+ждут чтения носителем, как другие новые строки.
+
+**Аналитика** (`AnalyticsCatalog.kt`): `similar_study_opened` (kind, juz|surah, source: juz_sheet / surah_sheet / reader_menu), `similar_study_mode`,
+`similar_study_play` (action play|stop, kind), `similar_study_compare`, `similar_study_open_ayah` (source group|rule), `similar_study_expand`.
+
+**Цифры** (после исправления детектора): джуз 30: внутри 18 групп (38 аятов), со всем Кораном 71 (было 17 и 66); Аль-Бакара: 132 группы внутри
+(168 аятов), 430 со всем Кораном. Два самых тяжёлых построения вместе около 30 мс.

@@ -60,6 +60,8 @@ import tj.app.quran_todo.hifz.schedule.LessonPlan
 val sharedUiModule = module {
     // The similar ayahs: one single, shared by the reader, the pages, the lesson and the quiz.
     single { SimilarStore(hifz = get(), home = get(), surahViewModel = get()) }
+    // M4: the screen "Similar places in a juz / surah".
+    single { tj.app.quran_todo.ui.similar.SimilarStudyStore(similar = get(), playback = get()) }
     single { ReminderController(planner = get(), prefs = get()) }
     // The free daily voice check (UX26); iOS only: the voice engine is not on Android yet.
     single { VoiceAllowance(prefs = get()) }

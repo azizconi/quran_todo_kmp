@@ -195,6 +195,8 @@ val similarUiModule = module {
     // The similar ayahs (task F6): the index of files/quran/similar.tsv, what is memorized and the state of the sheet "Similar verses" are
     // one single, shared by the reader, the pages, the lesson and the quiz. The shared view models come in through the constructor.
     single { SimilarStore(hifz = get(), home = get(), surahViewModel = get()) }
+    // M4: the screen "Similar places in a juz / surah" (same declaration as sharedUiModule).
+    single { tj.app.quran_todo.ui.similar.SimilarStudyStore(similar = get(), playback = get()) }
 }
 
 val progressUiModule = module {

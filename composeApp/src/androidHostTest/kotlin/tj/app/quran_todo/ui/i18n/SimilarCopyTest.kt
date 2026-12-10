@@ -1,6 +1,8 @@
 package tj.app.quran_todo.ui.i18n
 
 import tj.app.quran_todo.common.i18n.AppLanguage
+import tj.app.quran_todo.common.similar.StudyKind
+import tj.app.quran_todo.common.similar.StudyScopeKind
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -72,5 +74,32 @@ class SimilarCopyTest {
                 assertFalse(value.any { it == '۞' || it == '★' || it == '☆' || it == '✦' || it == '*' }, "$language.$name has a star")
             }
         }
+    }
+
+    @Test
+    fun theStudyTextsFillTheirNumbersAndRussianInflects() {
+        AppLanguage.entries.forEach { language ->
+            val copy = similarCopy(language)
+            val texts = listOf(
+                copy.studyEntrySubtitle(17), copy.studyTabInside(StudyScopeKind.Juz, 17), copy.studyTabInside(StudyScopeKind.Surah, 17), copy.studyTabWithQuran(66),
+                copy.studyPlaces(5), copy.studyMore(3), copy.studyTimesInQuran(12), copy.studyInScope(StudyScopeKind.Juz, 2), copy.studyInScope(StudyScopeKind.Surah, 2),
+                copy.studyMoreOutside(StudyScopeKind.Juz, 4), copy.studyMoreOutside(StudyScopeKind.Surah, 4), copy.studySummary(17, 38),
+                copy.studyOutside(StudyScopeKind.Juz), copy.studyOutside(StudyScopeKind.Surah), copy.studyRulesSubtitle(StudyScopeKind.Juz), copy.studyRulesSubtitle(StudyScopeKind.Surah),
+            ) + StudyKind.entries.map { copy.studyKind(it) }
+            texts.forEach { assertFalse('{' in it || '}' in it || it.isBlank(), "$language leaves a placeholder: $it") }
+            assertTrue("17" in copy.studyTabInside(StudyScopeKind.Juz, 17) && "66" in copy.studyTabWithQuran(66) && "12" in copy.studyTimesInQuran(12), "$language numbers")
+            assertTrue(copy.studyKind(StudyKind.Words) != copy.studyKind(StudyKind.Continuation), "$language kinds")
+        }
+        val ru = similarCopy(AppLanguage.RU)
+        assertEquals("1 группа, которую легко спутать", ru.studyEntrySubtitle(1))
+        assertEquals("3 группы, которые легко спутать", ru.studyEntrySubtitle(3))
+        assertEquals("17 групп, которые легко спутать", ru.studyEntrySubtitle(17))
+        assertEquals("Ещё 1 место", ru.studyMore(1))
+        assertEquals("Ещё 2 места", ru.studyMore(2))
+        assertEquals("Ещё 7 мест", ru.studyMore(7))
+        assertEquals("17 групп · 38 аятов", ru.studySummary(17, 38))
+        assertEquals("ещё 2 места вне суры", ru.studyMoreOutside(StudyScopeKind.Surah, 2))
+        assertEquals("В джузе · 17", ru.studyTabInside(StudyScopeKind.Juz, 17))
+        assertEquals("×12 в Коране", ru.studyTimesInQuran(12))
     }
 }

@@ -5,6 +5,8 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.remember
 import tj.app.quran_todo.common.i18n.AppLanguage
 import tj.app.quran_todo.common.i18n.LocalAppLanguage
+import tj.app.quran_todo.common.similar.StudyKind
+import tj.app.quran_todo.common.similar.StudyScopeKind
 
 /**
  * Strings of the similar ayahs (mutashabihat, task F6) in the five app languages: the mark by an ayah, the row of the ayah sheet, the
@@ -49,6 +51,38 @@ data class SimilarCopy(
     val entryPattern: String,
     val emptyTitle: String,
     val emptyBody: String,
+
+    // "Similar places in a juz / surah" (M4): the entry row, the reader menu, the screen. Counts that inflect are functions below.
+    val studyEntryTitle: String,
+    val studyReaderMenu: String,
+    val studyTabJuzPattern: String,
+    val studyTabSurahPattern: String,
+    val studyTabQuranPattern: String,
+    val studyKindWords: String,
+    val studyKindContinuation: String,
+    val studyKindBeginning: String,
+    val studyKindRepeat: String,
+    val studyKindWholeAyah: String,
+    val studyEasy: String,
+    val studyNotLearned: String,
+    val studyOutsideJuz: String,
+    val studyOutsideSurah: String,
+    val studyListen: String,
+    val studyStop: String,
+    val studyCompare: String,
+    val studyCompareHint: String,
+    val studyLess: String,
+    val studyRulesTitle: String,
+    val studyRulesSubtitleJuz: String,
+    val studyRulesSubtitleSurah: String,
+    val studyUsual: String,
+    val studyExcept: String,
+    val studyTimesInQuranPattern: String,
+    val studyInJuzPattern: String,
+    val studyInSurahPattern: String,
+    val studyA11yLearned: String,
+    val studyA11yNotLearned: String,
+    val studyOpenInQuran: String,
 ) {
     private fun String.fill(vararg values: Pair<String, Any>): String =
         values.fold(this) { text, (key, value) -> text.replace("{$key}", value.toString()) }
@@ -71,6 +105,85 @@ data class SimilarCopy(
 
     /** "Tell apart similar verses - 3 pairs". */
     fun entry(pairs: Int): String = entryPattern.fill("pairs" to pairCountLabel(pairs, language))
+
+    // -- "Similar places in a juz / surah" (M4) -----------------------------------------------------------------
+
+    /** The subtitle of the entry row: "3 groups that are easy to mix up". */
+    fun studyEntrySubtitle(groups: Int): String = when (language) {
+        AppLanguage.RU -> "$groups ${russianPlural(groups, "группа, которую", "группы, которые", "групп, которые")} легко спутать"
+        AppLanguage.EN -> if (groups == 1) "1 group that is easy to mix up" else "$groups groups that are easy to mix up"
+        AppLanguage.TG -> "$groups гурӯҳ, ки ба осонӣ омехта мешаванд"
+        AppLanguage.UZ -> "$groups ta guruh, adashtirish oson"
+        AppLanguage.TR -> "Karıştırılması kolay $groups grup"
+    }
+
+    /** "In the juz · 17" / "In the surah · 17": the first segment, [groups] counts the groups inside the scope. */
+    fun studyTabInside(scope: StudyScopeKind, groups: Int): String =
+        (if (scope == StudyScopeKind.Juz) studyTabJuzPattern else studyTabSurahPattern).fill("n" to groups)
+
+    /** "With the whole Quran · 66". */
+    fun studyTabWithQuran(groups: Int): String = studyTabQuranPattern.fill("n" to groups)
+
+    /** The label of the kind of a group ("Words differ"). */
+    fun studyKind(kind: StudyKind): String = when (kind) {
+        StudyKind.Words -> studyKindWords
+        StudyKind.Continuation -> studyKindContinuation
+        StudyKind.Beginning -> studyKindBeginning
+        StudyKind.Repeat -> studyKindRepeat
+        StudyKind.WholeAyah -> studyKindWholeAyah
+    }
+
+    /** "outside the juz" / "outside the surah": the tag of a place that is not in the scope. */
+    fun studyOutside(scope: StudyScopeKind): String = if (scope == StudyScopeKind.Juz) studyOutsideJuz else studyOutsideSurah
+
+    /** "5 places": how many places a group has. */
+    fun studyPlaces(n: Int): String = when (language) {
+        AppLanguage.RU -> "$n ${russianPlural(n, "место", "места", "мест")}"
+        AppLanguage.EN -> "$n ${if (n == 1) "place" else "places"}"
+        AppLanguage.TG -> "$n ҷой"
+        AppLanguage.UZ -> "$n ta o‘rin"
+        AppLanguage.TR -> "$n yer"
+    }
+
+    /** "3 more places": the button that shows the rest of a group. */
+    fun studyMore(n: Int): String = when (language) {
+        AppLanguage.RU -> "Ещё $n ${russianPlural(n, "место", "места", "мест")}"
+        AppLanguage.EN -> "$n more ${if (n == 1) "place" else "places"}"
+        AppLanguage.TG -> "Боз $n ҷой"
+        AppLanguage.UZ -> "Yana $n ta o‘rin"
+        AppLanguage.TR -> "$n yer daha"
+    }
+
+    /** The subtitle of "Usually so, except...": the exceptions of this juz or surah. */
+    fun studyRulesSubtitle(scope: StudyScopeKind): String = if (scope == StudyScopeKind.Juz) studyRulesSubtitleJuz else studyRulesSubtitleSurah
+
+    /** "x12 in the Quran". */
+    fun studyTimesInQuran(n: Int): String = studyTimesInQuranPattern.fill("n" to n)
+
+    /** "3 in this juz" / "3 in this surah": how many places of a form the scope has. */
+    fun studyInScope(scope: StudyScopeKind, n: Int): String =
+        (if (scope == StudyScopeKind.Juz) studyInJuzPattern else studyInSurahPattern).fill("n" to n)
+
+    /** "2 more places outside the juz": the places of an exception that are not in the scope. */
+    fun studyMoreOutside(scope: StudyScopeKind, n: Int): String {
+        val juz = scope == StudyScopeKind.Juz
+        return when (language) {
+            AppLanguage.RU -> "ещё $n ${russianPlural(n, "место", "места", "мест")} вне ${if (juz) "джуза" else "суры"}"
+            AppLanguage.EN -> "$n more ${if (n == 1) "place" else "places"} outside the ${if (juz) "juz" else "surah"}"
+            AppLanguage.TG -> "боз $n ҷой берун аз ${if (juz) "ҷуз" else "сура"}"
+            AppLanguage.UZ -> "${if (juz) "juzdan" else "suradan"} tashqarida yana $n ta o‘rin"
+            AppLanguage.TR -> "${if (juz) "cüz" else "sure"} dışında $n yer daha"
+        }
+    }
+
+    /** "17 groups · 40 ayahs": the summary line of the screen. */
+    fun studySummary(groups: Int, ayahs: Int): String = when (language) {
+        AppLanguage.RU -> "$groups ${russianPlural(groups, "группа", "группы", "групп")} · $ayahs ${russianPlural(ayahs, "аят", "аята", "аятов")}"
+        AppLanguage.EN -> "$groups ${if (groups == 1) "group" else "groups"} · $ayahs ${if (ayahs == 1) "ayah" else "ayahs"}"
+        AppLanguage.TG -> "$groups гурӯҳ · $ayahs оят"
+        AppLanguage.UZ -> "$groups ta guruh · $ayahs ta oyat"
+        AppLanguage.TR -> "$groups grup · $ayahs ayet"
+    }
 }
 
 @Composable
@@ -122,6 +235,36 @@ fun similarCopy(language: AppLanguage): SimilarCopy = when (language) {
         entryPattern = "Сравнить похожие · {pairs}",
         emptyTitle = "Пока нечего сравнивать",
         emptyBody = "Когда выучены оба места похожих аятов, они появятся здесь. Нажмите «Сравнить», чтобы вспомнить оба.",
+        studyEntryTitle = "Похожие места",
+        studyReaderMenu = "Похожие в этой суре",
+        studyTabJuzPattern = "В джузе · {n}",
+        studyTabSurahPattern = "В суре · {n}",
+        studyTabQuranPattern = "Со всем Кораном · {n}",
+        studyKindWords = "Отличаются слова",
+        studyKindContinuation = "Разное продолжение",
+        studyKindBeginning = "Разное начало",
+        studyKindRepeat = "Повтор слово в слово",
+        studyKindWholeAyah = "Повтор целого аята",
+        studyEasy = "Легко спутать",
+        studyNotLearned = "ещё нет",
+        studyOutsideJuz = "вне джуза",
+        studyOutsideSurah = "вне суры",
+        studyListen = "Слушать",
+        studyStop = "Стоп",
+        studyCompare = "Сравнить",
+        studyCompareHint = "Чтобы сравнить, выучите ещё одно место",
+        studyLess = "Свернуть",
+        studyRulesTitle = "Обычно так, кроме…",
+        studyRulesSubtitleJuz = "Короткие фразы, которые почти везде пишутся одинаково. Здесь исключения из этого джуза.",
+        studyRulesSubtitleSurah = "Короткие фразы, которые почти везде пишутся одинаково. Здесь исключения из этой суры.",
+        studyUsual = "Обычно",
+        studyExcept = "Кроме",
+        studyTimesInQuranPattern = "×{n} в Коране",
+        studyInJuzPattern = "{n} в этом джузе",
+        studyInSurahPattern = "{n} в этой суре",
+        studyA11yLearned = "выучен",
+        studyA11yNotLearned = "ещё не выучен",
+        studyOpenInQuran = "Открыть в Коране",
     )
     AppLanguage.EN -> SimilarCopy(
         language = language,
@@ -150,6 +293,36 @@ fun similarCopy(language: AppLanguage): SimilarCopy = when (language) {
         entryPattern = "Compare similar ayahs · {pairs}",
         emptyTitle = "Nothing to compare yet",
         emptyBody = "Once both places of similar verses are memorized, they appear here.",
+        studyEntryTitle = "Similar places",
+        studyReaderMenu = "Similar in this surah",
+        studyTabJuzPattern = "In the juz · {n}",
+        studyTabSurahPattern = "In the surah · {n}",
+        studyTabQuranPattern = "With the whole Quran · {n}",
+        studyKindWords = "Words differ",
+        studyKindContinuation = "Different continuation",
+        studyKindBeginning = "Different beginning",
+        studyKindRepeat = "Word-for-word repeat",
+        studyKindWholeAyah = "Whole-ayah repeat",
+        studyEasy = "Easy to mix up",
+        studyNotLearned = "not yet",
+        studyOutsideJuz = "outside the juz",
+        studyOutsideSurah = "outside the surah",
+        studyListen = "Listen",
+        studyStop = "Stop",
+        studyCompare = "Compare",
+        studyCompareHint = "Memorize one more place to compare",
+        studyLess = "Collapse",
+        studyRulesTitle = "Usually so, except…",
+        studyRulesSubtitleJuz = "Short phrases that are written the same almost everywhere. Here are the exceptions in this juz.",
+        studyRulesSubtitleSurah = "Short phrases that are written the same almost everywhere. Here are the exceptions in this surah.",
+        studyUsual = "Usually",
+        studyExcept = "Except",
+        studyTimesInQuranPattern = "×{n} in the Quran",
+        studyInJuzPattern = "{n} in this juz",
+        studyInSurahPattern = "{n} in this surah",
+        studyA11yLearned = "learned",
+        studyA11yNotLearned = "not learned yet",
+        studyOpenInQuran = "Open in the Quran",
     )
     AppLanguage.TG -> SimilarCopy(
         language = language,
@@ -178,6 +351,36 @@ fun similarCopy(language: AppLanguage): SimilarCopy = when (language) {
         entryPattern = "Муқоисаи оятҳои шабеҳ · {pairs}",
         emptyTitle = "Ҳоло чизе барои муқоиса нест",
         emptyBody = "Вақте ҳар ду ҷойи оятҳои монанд ёд гирифта шаванд, дар ин ҷо пайдо мешаванд.",
+        studyEntryTitle = "Ҷойҳои монанд",
+        studyReaderMenu = "Монандҳо дар ин сура",
+        studyTabJuzPattern = "Дар ҷуз · {n}",
+        studyTabSurahPattern = "Дар сура · {n}",
+        studyTabQuranPattern = "Бо тамоми Қуръон · {n}",
+        studyKindWords = "Калимаҳо фарқ мекунанд",
+        studyKindContinuation = "Давоми гуногун",
+        studyKindBeginning = "Оғози гуногун",
+        studyKindRepeat = "Такрори айнан",
+        studyKindWholeAyah = "Такрори тамоми оят",
+        studyEasy = "Ба осонӣ омехта мешавад",
+        studyNotLearned = "ҳоло не",
+        studyOutsideJuz = "берун аз ҷуз",
+        studyOutsideSurah = "берун аз сура",
+        studyListen = "Шунидан",
+        studyStop = "Қатъ",
+        studyCompare = "Муқоиса кардан",
+        studyCompareHint = "Барои муқоиса як ҷои дигарро ёд гиред",
+        studyLess = "Ҷамъ кардан",
+        studyRulesTitle = "Одатан чунин, ғайр аз…",
+        studyRulesSubtitleJuz = "Ибораҳои кӯтоҳе, ки қариб ҳама ҷо якхела навишта мешаванд. Дар ин ҷо истисноҳои ҳамин ҷуз оварда шудаанд.",
+        studyRulesSubtitleSurah = "Ибораҳои кӯтоҳе, ки қариб ҳама ҷо якхела навишта мешаванд. Дар ин ҷо истисноҳои ҳамин сура оварда шудаанд.",
+        studyUsual = "Одатан",
+        studyExcept = "Ғайр аз",
+        studyTimesInQuranPattern = "×{n} дар Қуръон",
+        studyInJuzPattern = "{n} дар ин ҷуз",
+        studyInSurahPattern = "{n} дар ин сура",
+        studyA11yLearned = "ёд гирифта шудааст",
+        studyA11yNotLearned = "ҳоло ёд гирифта нашудааст",
+        studyOpenInQuran = "Дар Қуръон кушодан",
     )
     AppLanguage.UZ -> SimilarCopy(
         language = language,
@@ -206,6 +409,36 @@ fun similarCopy(language: AppLanguage): SimilarCopy = when (language) {
         entryPattern = "O‘xshash oyatlarni solishtirish · {pairs}",
         emptyTitle = "Hozircha solishtiradigan narsa yo‘q",
         emptyBody = "O‘xshash oyatlarning ikkala o‘rni ham yodlanganda, ular shu yerda paydo bo‘ladi.",
+        studyEntryTitle = "O‘xshash o‘rinlar",
+        studyReaderMenu = "Shu suradagi o‘xshashlar",
+        studyTabJuzPattern = "Juzda · {n}",
+        studyTabSurahPattern = "Surada · {n}",
+        studyTabQuranPattern = "Butun Qur’on bilan · {n}",
+        studyKindWords = "So‘zlari farq qiladi",
+        studyKindContinuation = "Davomi boshqacha",
+        studyKindBeginning = "Boshlanishi boshqacha",
+        studyKindRepeat = "So‘zma-so‘z takror",
+        studyKindWholeAyah = "Butun oyat takrori",
+        studyEasy = "Adashtirish oson",
+        studyNotLearned = "hali yo‘q",
+        studyOutsideJuz = "juzdan tashqarida",
+        studyOutsideSurah = "suradan tashqarida",
+        studyListen = "Tinglash",
+        studyStop = "To‘xtatish",
+        studyCompare = "Solishtirish",
+        studyCompareHint = "Solishtirish uchun yana bitta o‘rinni yodlang",
+        studyLess = "Yig‘ish",
+        studyRulesTitle = "Odatda shunday, faqat…",
+        studyRulesSubtitleJuz = "Deyarli hamma joyda bir xil yoziladigan qisqa iboralar. Bu yerda shu juzdagi istisnolar.",
+        studyRulesSubtitleSurah = "Deyarli hamma joyda bir xil yoziladigan qisqa iboralar. Bu yerda shu suradagi istisnolar.",
+        studyUsual = "Odatda",
+        studyExcept = "Istisno",
+        studyTimesInQuranPattern = "Qur’onda ×{n}",
+        studyInJuzPattern = "Shu juzda {n} ta",
+        studyInSurahPattern = "Shu surada {n} ta",
+        studyA11yLearned = "yodlangan",
+        studyA11yNotLearned = "hali yodlanmagan",
+        studyOpenInQuran = "Qur’onda ochish",
     )
     AppLanguage.TR -> SimilarCopy(
         language = language,
@@ -234,5 +467,35 @@ fun similarCopy(language: AppLanguage): SimilarCopy = when (language) {
         entryPattern = "Benzer ayetleri karşılaştır · {pairs}",
         emptyTitle = "Henüz karşılaştırılacak bir şey yok",
         emptyBody = "Benzer ayetlerin iki yeri de ezberlenince burada görünür.",
+        studyEntryTitle = "Benzer yerler",
+        studyReaderMenu = "Bu suredeki benzerler",
+        studyTabJuzPattern = "Cüzde · {n}",
+        studyTabSurahPattern = "Surede · {n}",
+        studyTabQuranPattern = "Tüm Kur’an ile · {n}",
+        studyKindWords = "Kelimeler farklı",
+        studyKindContinuation = "Devamı farklı",
+        studyKindBeginning = "Başlangıcı farklı",
+        studyKindRepeat = "Kelimesi kelimesine tekrar",
+        studyKindWholeAyah = "Tüm ayetin tekrarı",
+        studyEasy = "Karıştırması kolay",
+        studyNotLearned = "henüz değil",
+        studyOutsideJuz = "cüzün dışında",
+        studyOutsideSurah = "surenin dışında",
+        studyListen = "Dinle",
+        studyStop = "Durdur",
+        studyCompare = "Karşılaştır",
+        studyCompareHint = "Karşılaştırmak için bir yeri daha ezberle",
+        studyLess = "Daralt",
+        studyRulesTitle = "Genelde böyle, şunlar hariç…",
+        studyRulesSubtitleJuz = "Neredeyse her yerde aynı yazılan kısa ifadeler. Burada bu cüzdeki istisnalar var.",
+        studyRulesSubtitleSurah = "Neredeyse her yerde aynı yazılan kısa ifadeler. Burada bu suredeki istisnalar var.",
+        studyUsual = "Genelde",
+        studyExcept = "İstisna",
+        studyTimesInQuranPattern = "Kur’an’da ×{n}",
+        studyInJuzPattern = "Bu cüzde {n}",
+        studyInSurahPattern = "Bu surede {n}",
+        studyA11yLearned = "ezberlendi",
+        studyA11yNotLearned = "henüz ezberlenmedi",
+        studyOpenInQuran = "Kur’an’da aç",
     )
 }

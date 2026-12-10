@@ -540,6 +540,26 @@ object AnalyticsEvents {
     val NOTIFICATION_SHOWN = event("notification_shown", AnalyticsParams.KIND)
     val NOTIFICATION_OPENED = event("notification_opened", AnalyticsParams.KIND, AnalyticsParams.ACTION)
     val NOTIFICATION_DISMISSED = event("notification_dismissed", AnalyticsParams.KIND)
+
+    // M4: the screen "Similar places in a juz / surah" (`SimilarStudyStore`). It is no `Dest`, so it logs its own opening.
+
+    /** The screen was opened: `kind` is `juz` or `surah` with its number in `juz` / `surah`, `source` one of `SIMILAR_SOURCE_*`. */
+    val SIMILAR_STUDY_OPENED = event("similar_study_opened", AnalyticsParams.KIND, AnalyticsParams.JUZ, AnalyticsParams.SURAH, AnalyticsParams.SOURCE)
+
+    /** The segmented control: `mode` is `SIMILAR_MODE_*`. */
+    val SIMILAR_STUDY_MODE = event("similar_study_mode", AnalyticsParams.MODE)
+
+    /** "Listen" / "Stop" of a group: `action` is `play` or `stop`, `kind` the kind of the group (`SIMILAR_KIND_*`). */
+    val SIMILAR_STUDY_PLAY = event("similar_study_play", AnalyticsParams.ACTION, AnalyticsParams.KIND)
+
+    /** "Compare" of a group (it opens the drill "Tell apart"); `kind` the kind of the group. */
+    val SIMILAR_STUDY_COMPARE = event("similar_study_compare", AnalyticsParams.KIND)
+
+    /** A place was opened in the reader: `source` is `group` or `rule`. */
+    val SIMILAR_STUDY_OPEN_AYAH = event("similar_study_open_ayah", AnalyticsParams.SOURCE)
+
+    /** "More places" / "Collapse" of a group: `action` is `expand` or `collapse`. */
+    val SIMILAR_STUDY_EXPAND = event("similar_study_expand", AnalyticsParams.ACTION)
 }
 
 /**
@@ -1010,6 +1030,24 @@ object AnalyticsValues {
     val AYAH_NOTIF_READ = registered.registerOnce("read")
     val AYAH_NOTIF_SHARE = registered.registerOnce("share")
     val AYAH_NOTIF_SHOWN = registered.registerOnce("shown")
+
+    // M4, "Similar places": `source` of `similar_study_opened`, `mode` of `similar_study_mode`, `kind` of the group, `action` of play and expand.
+    val SIMILAR_SOURCE_JUZ_SHEET = registered.registerOnce("juz_sheet")
+    val SIMILAR_SOURCE_SURAH_SHEET = registered.registerOnce("surah_sheet")
+    val SIMILAR_SOURCE_READER_MENU = registered.registerOnce("reader_menu")
+    val SIMILAR_MODE_INSIDE = registered.registerOnce("inside")
+    val SIMILAR_MODE_WITH_QURAN = registered.registerOnce("with_quran")
+    val SIMILAR_KIND_WORDS = registered.registerOnce("words")
+    val SIMILAR_KIND_CONTINUATION = registered.registerOnce("continuation")
+    val SIMILAR_KIND_BEGINNING = registered.registerOnce("beginning")
+    val SIMILAR_KIND_REPEAT = registered.registerOnce("repeat")
+    val SIMILAR_KIND_WHOLE_AYAH = registered.registerOnce("whole_ayah")
+    val SIMILAR_ACTION_PLAY = registered.registerOnce("play")
+    val SIMILAR_ACTION_STOP = registered.registerOnce("stop")
+    val SIMILAR_ACTION_EXPAND = registered.registerOnce("expand")
+    val SIMILAR_ACTION_COLLAPSE = registered.registerOnce("collapse")
+    val SIMILAR_OPEN_FROM_GROUP = registered.registerOnce("group")
+    val SIMILAR_OPEN_FROM_RULE = registered.registerOnce("rule")
 }
 
 /**

@@ -82,7 +82,8 @@ class SimilarStore(
     val hard: StateFlow<Map<Int, Set<Int>>> = hifz.hardAyahs()
         .stateIn(scope, SharingStarted.Eagerly, emptyMap())
 
-    private val quran: StateFlow<List<SurahWithAyahs>> = home.uiState
+    /** The whole Quran as loaded (empty while it loads); read by [SimilarStudyStore] too. */
+    internal val quran: StateFlow<List<SurahWithAyahs>> = home.uiState
         .map { it.completeQuran }
         .distinctUntilChanged { old, new -> old === new }
         .stateIn(scope, SharingStarted.Eagerly, home.uiState.value.completeQuran)
