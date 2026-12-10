@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<title>Похожие аяты — проверка</title>
+<meta name="claude:search" content="Проверочный лист семей похожих аятов Корана (муташабихат): каждая семья показана с подсвеченными отличиями, расхождениями и пропусками. Хафиз и владелец отмечают для каждой семьи вердикт: верно, шум или ошибка в отличиях. Разделы: джуз 1, джуз 30, сура аль-Бакара, случайная выборка и правила.">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+@font-face{font-family:"Mushaf";src:url("./mushaf.ttf") format("truetype");font-display:swap}
+:root{
+  color-scheme:light dark;
+  --bg:light-dark(#fbfaf5,#12171a);
+  --card:light-dark(#ffffff,#1a2125);
+  --ink:light-dark(#1d2421,#e6ebe7);
+  --muted:light-dark(#5d6a64,#9aa8a1);
+  --line:light-dark(#dfe3da,#2c373c);
+  --green:light-dark(#1f5a41,#8fd1ae);
+  --green-bg:light-dark(#e4efe7,#1f3329);
+  --diff:light-dark(#f4d9a6,#6a4c14);
+  --diff-ink:light-dark(#7a4b00,#f1c877);
+  --fork:light-dark(#0b6f7c,#6cc9d6);
+  --same:light-dark(#edf4ee,#1d2a24);
+  --bad:light-dark(#a8321f,#f0907f);
+  --shadow:light-dark(0 1px 2px rgba(30,40,30,.06),0 1px 2px rgba(0,0,0,.3));
+}
+html[data-theme="light"]{color-scheme:light}
+html[data-theme="dark"]{color-scheme:dark}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-wrap:anywhere}
+.wrap{max-width:860px;margin:0 auto;padding:16px 14px 64px}
+h1{font-size:22px;line-height:1.25;margin:4px 0 6px;color:var(--green);font-weight:650}
+.lead{margin:0 0 12px;color:var(--muted)}
+.legend{display:flex;flex-wrap:wrap;gap:8px 10px;margin:0 0 14px;padding:0;list-style:none;font-size:13px;color:var(--muted)}
+.legend li{display:flex;align-items:center;gap:6px}
+.sw{font-family:Mushaf,"Noto Naskh Arabic","Amiri",serif;font-size:19px;line-height:1.5;padding:0 5px;color:var(--ink)}
+.sw.diff,.t.diff{background:var(--diff);border-radius:4px}
+.sw.moved,.t.moved{outline:1.6px dotted var(--ink);outline-offset:1px;border-radius:4px}
+.sw.fork,.t.fork{color:var(--fork);text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px;text-decoration-color:var(--fork)}
+.gapc{color:var(--diff-ink);font-weight:700;font-family:Inter,sans-serif;font-size:18px;line-height:1}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+.tabs a{display:block;padding:7px 11px;border:1px solid var(--line);border-radius:999px;color:var(--ink);text-decoration:none;background:var(--card);font-size:14px;white-space:nowrap}
+.tabs a b{font-weight:600}
+.tabs a small{color:var(--muted);margin-left:4px}
+.tabs a[aria-current="page"]{background:var(--green);border-color:var(--green);color:light-dark(#fff,#0e1c15)}
+.tabs a[aria-current="page"] small{color:inherit;opacity:.85}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;margin:0 0 12px}
+.progress{font-weight:600}
+.meter{height:6px;border-radius:3px;background:var(--line);flex:1 1 140px;min-width:100px;overflow:hidden}
+.meter i{display:block;height:100%;background:var(--green);width:0}
+.tog{display:flex;align-items:center;gap:7px;font-size:14px;cursor:pointer;user-select:none}
+.tog input{width:18px;height:18px;accent-color:var(--green)}
+.status{font-size:12.5px;color:var(--muted);margin:0 0 14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 12px 12px;margin:0 0 14px;box-shadow:var(--shadow)}
+.card.done{border-color:var(--green)}
+.head{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;font-size:13px;color:var(--muted)}
+.chip{display:inline-block;padding:1px 9px;border-radius:999px;border:1px solid var(--line);font-size:12.5px;white-space:nowrap}
+.chip.kind{background:var(--green-bg);border-color:transparent;color:var(--green);font-weight:600}
+.chip.hid{border-style:dashed}
+.chip.model{background:var(--diff);border-color:transparent;color:var(--diff-ink)}
+.fid{margin-left:auto;font-size:12px}
+.cons{font-family:Mushaf,"Noto Naskh Arabic","Amiri",serif;direction:rtl;text-align:right;font-size:26px;line-height:2.1;margin:6px 0 2px;color:var(--green)}
+.hint{font-size:12.5px;color:var(--muted);margin:0 0 4px}
+.mem{border-top:1px solid var(--line);padding:6px 0 4px}
+.mem:first-of-type{border-top:0}
+.ref{font-size:13px;color:var(--muted);display:flex;flex-wrap:wrap;gap:2px 10px;align-items:baseline}
+.ref b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
+.ref .ar{font-family:Mushaf,"Noto Naskh Arabic","Amiri",serif;font-size:17px}
+.ayah{font-family:Mushaf,"Noto Naskh Arabic","Amiri",serif;direction:rtl;text-align:right;font-size:27px;line-height:2.1;word-spacing:.05em}
+.t{padding:0 2px}
+.t.same{background:var(--same);border-radius:3px}
+.gap{color:var(--diff-ink);font-family:Inter,sans-serif;font-weight:700;font-size:20px;padding:0 1px;cursor:help}
+.gapline{font-size:13px;color:var(--diff-ink)}
+.gapline .ar{font-family:Mushaf,"Noto Naskh Arabic","Amiri",serif;font-size:19px;color:var(--ink)}
+.ops{font-size:12.5px;color:var(--muted);margin:0 0 2px}
+.vb{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.vb button{font:inherit;font-size:14px;padding:9px 14px;min-height:40px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.vb button[aria-pressed="true"]{color:#fff;border-color:transparent}
+.vb button[data-v="ok"][aria-pressed="true"]{background:#2b7a55}
+.vb button[data-v="noise"][aria-pressed="true"]{background:#7b6a3a}
+.vb button[data-v="bad"][aria-pressed="true"]{background:#a8321f}
+.note{display:block;width:100%;margin-top:8px;font:inherit;font-size:14px;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.note:focus,.vb button:focus-visible,.more:focus-visible,.copy:focus-visible,.tabs a:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+.more,.copy{font:inherit;font-size:14px;padding:9px 16px;min-height:40px;border-radius:10px;border:1px solid var(--green);background:transparent;color:var(--green);cursor:pointer}
+.copy{background:var(--green);color:light-dark(#fff,#0e1c15)}
+.empty{padding:30px 10px;text-align:center;color:var(--muted)}
+.vars{margin:6px 0 4px;padding:0;list-style:none;font-size:13px}
+.vars li{display:flex;flex-wrap:wrap;gap:2px 8px;padding:2px 0;align-items:baseline}
+.vars .ar{font-family:Mushaf,"Noto Naskh Arabic","Amiri",serif;font-size:19px;direction:rtl}
+.vars .n{font-weight:600;font-variant-numeric:tabular-nums}
+.vars .keys{color:var(--muted);font-size:12px}
+.vtag{font-size:12px;color:var(--muted)}
+table{width:100%;border-collapse:collapse;font-size:14px;margin:8px 0 16px}
+th,td{padding:6px 6px;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums}
+th:first-child,td:first-child{text-align:left}
+th{color:var(--muted);font-weight:500;font-size:12.5px}
+.foot{margin-top:26px;border-top:1px solid var(--line);padding-top:14px}
+.foot h2{font-size:16px;margin:0 0 4px;color:var(--green)}
+.foot textarea{width:100%;height:120px;margin-top:8px;font:12px/1.4 ui-monospace,monospace;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:8px}
+.cmsg{font-size:13px;color:var(--muted);margin-left:8px}
+@media (max-width:480px){.ayah{font-size:24px}.cons{font-size:23px}.wrap{padding:12px 10px 56px}h1{font-size:20px}.card{padding:10px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Похожие аяты — проверка</h1>
+  <p class="lead">Отметьте каждую семью: верно, шум или ошибка в отличиях.</p>
+  <ul class="legend" aria-label="Обозначения">
+    <li><span class="sw diff">كلمة</span>отличие</li>
+    <li><span class="sw moved">كلمة</span>перестановка</li>
+    <li><span class="sw fork">كلمة</span>расхождение</li>
+    <li><span class="gapc">⁁</span>пропущено (слова под аятом)</li>
+  </ul>
+  <nav class="tabs" id="tabs" aria-label="Разделы"></nav>
+  <div class="bar">
+    <span class="progress" id="progress"></span>
+    <span class="meter" aria-hidden="true"><i id="meter"></i></span>
+    <label class="tog"><input type="checkbox" id="hideDone"> Скрыть проверенные</label>
+    <label class="tog"><input type="checkbox" id="showHidden"> Показать скрытые фильтром</label>
+  </div>
+  <p class="status" id="status"></p>
+  <main id="list"></main>
+  <section class="foot">
+    <h2>Итоги</h2>
+    <table id="sum"></table>
+    <button class="copy" id="copy" type="button">Скопировать итоги</button><span class="cmsg" id="cmsg"></span>
+    <textarea id="fallback" hidden readonly aria-label="Итоги в JSON"></textarea>
+  </section>
+</div>
+<script>
+(function(){
+"use strict";
+var SECS=[["juz1","Джуз 1"],["juz30","Джуз 30"],["surah2","Аль-Бакара"],["sample","Выборка"],["rules","Правила"]];
+var VERD=[["ok","Верно"],["noise","Шум"],["bad","Ошибка в отличиях"]];
+var KIND={NEAR:"Отличие",FORK:"Расхождение",IDENTICAL:"Повтор",RULE:"Правило"};
+var MODEL={genuine:"верно",stock:"шаблон",wrong:"ошибка"};
+var PAGE=25;
+var data=null, db=null, cloudOk=false, cloudErr=false;
+var verdicts={};            // id -> record
+var cards={};               // id -> {el, btns, input}
+var shownCount={};          // section -> cards rendered
+var cur="juz1", ui={hideDone:false,showHidden:false};
+var $=function(id){return document.getElementById(id)};
+
+function h(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
+
+/* ---------- local storage ---------- */
+function lsGet(k){try{return JSON.parse(localStorage.getItem(k)||"null")}catch(e){return null}}
+function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+var local=lsGet("mutashabihat_verdicts_v1")||{};
+var u0=lsGet("mutashabihat_ui_v1"); if(u0){ui.hideDone=!!u0.hideDone;ui.showHidden=!!u0.showHidden}
+Object.keys(local).forEach(function(k){verdicts[k]=local[k]});
+
+/* ---------- ids / state ---------- */
+function vid(sec,item){return sec+"-"+item.id}
+function rec(id){return verdicts[id]||null}
+function verdictOf(id){var r=rec(id);return r&&r.verdict?r.verdict:""}
+
+/* ---------- saving ---------- */
+var chain={};
+function pushDb(id){
+  if(!db)return;
+  chain[id]=(chain[id]||Promise.resolve()).then(function(){
+    var r=verdicts[id]; if(!r)return;
+    return db.collection("verdicts").doc(id).set({section:r.section,fam:r.fam,verdict:r.verdict,note:r.note,updatedAt:r.updatedAt});
+  }).then(function(){cloudErr=false;setStatus()},function(){cloudErr=true;setStatus()});
+}
+function saveRec(sec,item,patch){
+  var id=vid(sec,item), old=verdicts[id]||{section:sec,fam:item.id,verdict:"",note:""};
+  var nv=patch.verdict!=null?patch.verdict:old.verdict, nn=patch.note!=null?patch.note:old.note;
+  if(nv===old.verdict&&nn===old.note&&verdicts[id])return;
+  var r={section:sec,fam:item.id,verdict:nv,note:nn,updatedAt:Date.now()};
+  verdicts[id]=r; local[id]=r; lsSet("mutashabihat_verdicts_v1",local);
+  pushDb(id); refreshCard(id); refreshStats();
+}
+function setStatus(){
+  var s=$("status");
+  if(db&&cloudOk&&!cloudErr)s.textContent="сохранено в облаке";
+  else if(db&&cloudErr)s.textContent="не удалось записать в облако; сохраняется только в этом браузере";
+  else s.textContent="сохраняется только в этом браузере";
+}
+
+/* ---------- filtering / counting ---------- */
+function items(sec){return (data&&data.sections[sec]&&data.sections[sec].items)||[]}
+function counted(sec){return items(sec).filter(function(i){return ui.showHidden||i.shown!==false})}
+function stat(sec){
+  var all=counted(sec), n=0;
+  all.forEach(function(i){if(verdictOf(vid(sec,i)))n++});
+  return {n:n,m:all.length};
+}
+
+/* ---------- rendering of Arabic ---------- */
+function ayahEl(tokens,gaps){
+  var p=h("div","ayah"); p.dir="rtl"; p.lang="ar";
+  var gm={}; (gaps||[]).forEach(function(g){(gm[g.at]=gm[g.at]||[]).push(g)});
+  for(var i=0;i<=tokens.length;i++){
+    (gm[i]||[]).forEach(function(g){var c=h("span","gap","⁁");c.title="пропущено: "+g.words;c.setAttribute("aria-label","пропущено: "+g.words);p.appendChild(c);p.appendChild(document.createTextNode(" "))});
+    if(i<tokens.length){
+      var t=tokens[i], s=h("span","t"+(t.m?" "+t.m:""),t.t);
+      p.appendChild(s); if(i<tokens.length-1)p.appendChild(document.createTextNode(" "));
+    }
+  }
+  return p;
+}
+function place(m,variantLabel){
+  var box=h("div","mem");
+  var r=h("div","ref");
+  r.appendChild(h("b",null,m.key));
+  var nm=h("span","ar",m.surah); nm.lang="ar"; r.appendChild(nm);
+  if(m.tr)r.appendChild(h("span",null,m.tr));
+  if(m.part)r.appendChild(h("span",null,"часть фразы: слова "+(m.part[0]+1)+"–"+m.part[1]+" из "+m.part[2]));
+  if(variantLabel)r.appendChild(h("span","vtag",variantLabel));
+  box.appendChild(r);
+  var a=ayahEl(m.tokens,m.gaps); if(m.ops&&m.ops.length)a.title=m.ops.join("; ");
+  box.appendChild(a);
+  if(m.gaps&&m.gaps.length){
+    var g=h("div","gapline","пропущено: ");
+    m.gaps.forEach(function(x,k){if(k)g.appendChild(document.createTextNode(" · "));var w=h("span","ar",x.words);w.lang="ar";w.dir="rtl";g.appendChild(w)});
+    box.appendChild(g);
+  }
+  if(m.ops&&m.ops.length)box.appendChild(h("div","ops",m.ops.join(" · ")));
+  return box;
+}
+
+/* ---------- cards ---------- */
+function verdictBlock(sec,item){
+  var id=vid(sec,item), wrap=h("div"), vb=h("div","vb"), btns={};
+  VERD.forEach(function(v){
+    var b=h("button",null,v[1]); b.type="button"; b.dataset.v=v[0]; b.setAttribute("aria-pressed","false");
+    b.addEventListener("click",function(){saveRec(sec,item,{verdict:verdictOf(id)===v[0]?"":v[0]})});
+    vb.appendChild(b); btns[v[0]]=b;
+  });
+  var inp=h("input","note"); inp.type="text"; inp.placeholder="Заметка (необязательно)"; inp.maxLength=500; inp.setAttribute("aria-label","Заметка к семье "+item.id);
+  inp.addEventListener("change",function(){saveRec(sec,item,{note:inp.value})});
+  inp.addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();inp.blur()}});
+  wrap.appendChild(vb); wrap.appendChild(inp);
+  cards[id]={btns:btns,input:inp};
+  return wrap;
+}
+function famCard(sec,item){
+  var c=h("article","card");
+  var hd=h("div","head");
+  hd.appendChild(h("span","chip kind",KIND[item.kind]||item.kind));
+  hd.appendChild(h("span",null,"опасность путаницы "+Math.round(item.conf)));
+  hd.appendChild(h("span",null,"мест в Коране: "+item.size));
+  if(sec==="sample"&&item.model)hd.appendChild(h("span","chip model","Модель: "+(MODEL[item.model]||item.model)));
+  if(item.shown===false)hd.appendChild(h("span","chip hid","скрыто фильтром"));
+  hd.appendChild(h("span","fid","семья №"+item.id));
+  c.appendChild(hd);
+  var cs=h("div","cons",item.cons); cs.lang="ar"; cs.dir="rtl"; c.appendChild(cs);
+  var hints=[];
+  if(item.major_text)hints.push(item.major_text);
+  if(sec!=="sample"&&item.inside<item.size)hints.push("в этой области "+item.inside+" из "+item.size+" мест");
+  if(item.extends&&item.extends.length)hints.push("продолжает семью №"+item.extends.join(", №"));
+  if(item.extended_by&&item.extended_by.length)hints.push("дальше продолжается семьёй №"+item.extended_by.join(", №"));
+  if(hints.length)c.appendChild(h("p","hint",hints.join(" · ")));
+  item.members.forEach(function(m){c.appendChild(place(m,m.major===false&&item.kind==="NEAR"?"исключение":""))});
+  c.appendChild(verdictBlock(sec,item));
+  cards[vid(sec,item)].el=c;
+  return c;
+}
+function ruleCard(sec,item){
+  var c=h("article","card");
+  var hd=h("div","head");
+  hd.appendChild(h("span","chip kind",KIND.RULE));
+  hd.appendChild(h("span",null,"мест в Коране: "+item.n));
+  if(item.model)hd.appendChild(h("span","chip model","Модель: "+(MODEL[item.model]||item.model)));
+  hd.appendChild(h("span","fid","правило №"+item.id));
+  c.appendChild(hd);
+  var cs=h("div","cons",item.core); cs.lang="ar"; cs.dir="rtl"; c.appendChild(cs);
+  c.appendChild(h("p","hint","обычно "+item.majority+" из "+item.n+", исключений: "+item.exceptions));
+  var ul=h("ul","vars");
+  item.variants.forEach(function(v,k){
+    var li=h("li");
+    li.appendChild(h("span","n","×"+v.count));
+    var f=h("span","ar",v.form); f.lang="ar"; li.appendChild(f);
+    if(k===0)li.appendChild(h("span","vtag","обычная форма"));
+    var keys=v.ayahs.length>12?v.ayahs.slice(0,12).join(" ")+" …":v.ayahs.join(" ");
+    li.appendChild(h("span","keys",keys));
+    ul.appendChild(li);
+  });
+  c.appendChild(ul);
+  var box=h("div"), lim=10;
+  function fill(n){
+    box.textContent="";
+    item.places.slice(0,n).forEach(function(p){box.appendChild(place(p,p.variant>0?"исключение: "+item.variants[p.variant].form:""))});
+    if(item.places.length>n){
+      var b=h("button","more","Показать ещё "+(item.places.length-n)); b.type="button";
+      b.addEventListener("click",function(){fill(item.places.length)});
+      box.appendChild(b);
+    }
+  }
+  fill(lim);
+  if(item.places.length<item.n)c.appendChild(h("p","hint","показаны места в проверяемых областях: "+item.places.length+" из "+item.n));
+  c.appendChild(box);
+  c.appendChild(verdictBlock(sec,item));
+  cards[vid(sec,item)].el=c;
+  return c;
+}
+function refreshCard(id){
+  var c=cards[id]; if(!c||!c.btns)return;
+  var v=verdictOf(id), r=rec(id);
+  Object.keys(c.btns).forEach(function(k){c.btns[k].setAttribute("aria-pressed",k===v?"true":"false")});
+  if(c.el)c.el.classList.toggle("done",!!v);
+  if(c.input&&document.activeElement!==c.input)c.input.value=r?r.note||"":"";
+}
+
+/* ---------- views ---------- */
+function visibleList(sec){
+  return counted(sec).filter(function(i){return !(ui.hideDone&&verdictOf(vid(sec,i)))});
+}
+function renderList(){
+  var sec=cur, list=$("list"); list.textContent="";
+  Object.keys(cards).forEach(function(k){delete cards[k]});
+  var vis=visibleList(sec);
+  if(!data){list.appendChild(h("div","empty","Загрузка данных…"));return}
+  if(!vis.length){list.appendChild(h("div","empty",ui.hideDone?"Все проверено или скрыто фильтром.":"Здесь пока нет семей."));return}
+  var n=Math.min(shownCount[sec]||PAGE,vis.length);
+  function add(from,to){
+    vis.slice(from,to).forEach(function(i){
+      var el=sec==="rules"?ruleCard(sec,i):famCard(sec,i); list.insertBefore(el,moreBtn);
+      refreshCard(vid(sec,i));
+    });
+  }
+  var moreBtn=h("button","more"); moreBtn.type="button";
+  list.appendChild(moreBtn);
+  var done=0;
+  function upd(){
+    if(done>=vis.length){moreBtn.hidden=true}else{moreBtn.hidden=false;moreBtn.textContent="Показать ещё (осталось "+(vis.length-done)+")"}
+    shownCount[sec]=done;
+  }
+  moreBtn.addEventListener("click",function(){var to=Math.min(done+PAGE,vis.length);add(done,to);done=to;upd()});
+  add(0,n); done=n; upd();
+}
+function refreshStats(){
+  var tabs=$("tabs"); tabs.textContent="";
+  SECS.forEach(function(s){
+    var st=stat(s[0]), a=h("a"); a.href="#"+s[0];
+    a.appendChild(h("b",null,s[1])); a.appendChild(h("small",null,st.n+"/"+st.m));
+    if(s[0]===cur)a.setAttribute("aria-current","page");
+    tabs.appendChild(a);
+  });
+  var st=stat(cur);
+  $("progress").textContent="проверено "+st.n+" из "+st.m;
+  $("meter").style.width=(st.m?100*st.n/st.m:0)+"%";
+  var t=$("sum"); t.textContent="";
+  var hr=h("tr"); ["Раздел","верно","шум","ошибка","не проверено"].forEach(function(x){hr.appendChild(h("th",null,x))}); t.appendChild(hr);
+  var tot=[0,0,0,0];
+  SECS.forEach(function(s){
+    var cnt={ok:0,noise:0,bad:0}, all=counted(s[0]), seen=0;
+    all.forEach(function(i){var v=verdictOf(vid(s[0],i));if(v){cnt[v]++;seen++}});
+    // verdicts on families that are currently hidden by the filter still count
+    var ids={}; all.forEach(function(i){ids[vid(s[0],i)]=1});
+    items(s[0]).forEach(function(i){var id=vid(s[0],i);if(!ids[id]){var v=verdictOf(id);if(v)cnt[v]++}});
+    var row=[cnt.ok,cnt.noise,cnt.bad,all.length-seen];
+    row.forEach(function(x,k){tot[k]+=x});
+    var tr=h("tr"); tr.appendChild(h("td",null,s[1])); row.forEach(function(x){tr.appendChild(h("td",null,String(x)))}); t.appendChild(tr);
+  });
+  var tr=h("tr"); tr.appendChild(h("td",null,"Всего")); tot.forEach(function(x){var td=h("td",null,String(x));td.style.fontWeight="600";tr.appendChild(td)}); t.appendChild(tr);
+}
+function route(){
+  var k=(location.hash||"").replace("#","");
+  cur=SECS.some(function(s){return s[0]===k})?k:"juz1";
+  document.title="Похожие аяты — проверка";
+  refreshStats(); renderList(); window.scrollTo(0,0);
+}
+
+/* ---------- cloud ---------- */
+function applyRemote(docs){
+  var changed=false;
+  docs.forEach(function(d){
+    var r=d.data&&d.data(); if(!r||!r.section)return;
+    var id=d.id, mine=verdicts[id];
+    if(!mine||(r.updatedAt||0)>(mine.updatedAt||0)){verdicts[id]={section:r.section,fam:r.fam,verdict:r.verdict||"",note:r.note||"",updatedAt:r.updatedAt||0};local[id]=verdicts[id];changed=true}
+  });
+  if(changed){lsSet("mutashabihat_verdicts_v1",local);Object.keys(cards).forEach(refreshCard);refreshStats()}
+  return docs.reduce(function(m,d){var x=d.data&&d.data();m[d.id]=(x&&x.updatedAt)||0;return m},{});
+}
+function initCloud(){
+  if(typeof claude==="undefined"||!claude||typeof claude.use!=="function")return;
+  var timeout=new Promise(function(res){setTimeout(function(){res(null)},10000)});
+  Promise.race([Promise.resolve().then(function(){return claude.use("db")}),timeout]).then(function(d){
+    if(!d)return;
+    db=d;
+    return db.collection("verdicts").get().then(function(snap){
+      var seen=applyRemote(snap.docs||[]);
+      cloudOk=true; setStatus();
+      // verdicts made while signed out go up once
+      Object.keys(local).forEach(function(id){var r=local[id];if(r&&(seen[id]==null||seen[id]<(r.updatedAt||0)))pushDb(id)});
+      db.collection("verdicts").onSnapshot(function(s){applyRemote(s.docs||[]);cloudOk=true;setStatus()});
+    });
+  }).catch(function(){db=null;cloudOk=false;setStatus()});
+}
+
+/* ---------- copy ---------- */
+function summaryJson(){
+  var out=[]; Object.keys(verdicts).sort().forEach(function(id){
+    var r=verdicts[id]; if(r&&(r.verdict||r.note))out.push({id:id,section:r.section,fam:r.fam,verdict:r.verdict,note:r.note,updatedAt:r.updatedAt});
+  });
+  return JSON.stringify({generated:new Date().toISOString(),verdicts:out},null,1);
+}
+$("copy").addEventListener("click",function(){
+  var txt=summaryJson(), msg=$("cmsg"), fb=$("fallback");
+  function manual(){fb.hidden=false;fb.value=txt;fb.focus();fb.select();msg.textContent="Не удалось скопировать автоматически: выделите текст и скопируйте вручную."}
+  try{
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(txt).then(function(){fb.hidden=true;msg.textContent="Скопировано"},manual);
+    }else manual();
+  }catch(e){manual()}
+});
+
+/* ---------- toggles ---------- */
+function saveUi(){lsSet("mutashabihat_ui_v1",ui)}
+$("hideDone").checked=ui.hideDone; $("showHidden").checked=ui.showHidden;
+$("hideDone").addEventListener("change",function(){ui.hideDone=this.checked;saveUi();shownCount[cur]=0;refreshStats();renderList()});
+$("showHidden").addEventListener("change",function(){ui.showHidden=this.checked;saveUi();shownCount={};refreshStats();renderList()});
+window.addEventListener("hashchange",route);
+
+/* ---------- start ---------- */
+setStatus(); route();
+fetch("./data.json").then(function(r){if(!r.ok)throw new Error(r.status);return r.text()}).then(function(t){/* the Madinah face has no usable glyph for U+06DF (small high rounded zero): drawn as the sukun, as the app does (QuranGlyphs) */return JSON.parse(t.split("\u06DF").join("\u0652"))}).then(function(d){
+  data=d; route();
+}).catch(function(e){$("list").textContent="";$("list").appendChild(h("div","empty","Не удалось загрузить data.json"))});
+initCloud();
+})();
+</script>
+</body>
+</html>

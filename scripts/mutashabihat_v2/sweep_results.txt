@@ -1,0 +1,16 @@
+config                                          refs  fams   W-all  W-near  W-disp  ayahs   disp     rt
+R0 prototype params (letters 18/16/15, cover .6) 29/30  1323   63.5%   42.0%   62.9%   2493   1190   4.9s
+R1 R0 + family member min 3 words              29/30  1328   64.5%   43.4%   64.1%   2538   1181   5.0s
+R2 R1 + cover rule off                         29/30  1461   66.4%   44.4%   66.0%   2694   1294   5.2s
+R3 letters 15/13/12                            30/30  2093   76.8%   49.4%   76.4%   3420   1592   6.3s
+R4 letters 12/11/11                            30/30  2527   80.9%   51.8%   80.5%   3783   1683   7.1s
+R5 letters 10/10/10                            30/30  2722   82.4%   52.8%   82.0%   3902   1717   7.4s
+R6 R5 + formula df 3:10 4:16 5:20              30/30  2837   83.0%   53.2%   81.9%   3957   1731   8.2s
+R7 R5 + seeds bigram df<=10, letters>=6        30/30  2731   82.4%   52.8%   82.0%   3902   1726   8.4s
+R8 R5 + two-word rare (df<=2), member min 2    30/30  3445   84.8%   54.3%   82.6%   4378   1736   8.3s
+R9 FINAL = R5 + two-word rare (df<=3), member min 2 30/30  3672   85.9%   54.8%   84.2%   4513   1746   9.0s
+R10 FINAL, two-word df<=6                      30/30  3844   87.5%   55.3%   85.9%   4671   1702  10.1s
+R11 FINAL, soft key without ب/ل prefixes       30/30  3669   85.9%   54.6%   84.2%   4513   1738   9.3s
+R12 FINAL, keep exact >=3 (no 4-word rule)     30/30  3672   85.9%   54.8%   84.2%   4513   1746   9.1s
+R13 FINAL, letters 14/14/14                    30/30  3020   78.3%   49.2%   77.8%   4120   1547   6.7s
+R14 FINAL, formula df 3:10 4:16 5:20           30/30  3850   86.3%   55.7%   85.5%   4548   1786   9.5s
