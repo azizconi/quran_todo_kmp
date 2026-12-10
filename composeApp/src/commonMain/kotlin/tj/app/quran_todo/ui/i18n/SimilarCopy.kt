@@ -161,7 +161,7 @@ data class SimilarCopy(
         AppLanguage.RU -> "$groups ${russianPlural(groups, "группа, которую", "группы, которые", "групп, которые")} легко спутать"
         AppLanguage.EN -> if (groups == 1) "1 group that is easy to mix up" else "$groups groups that are easy to mix up"
         AppLanguage.TG -> "$groups гурӯҳ, ки ба осонӣ омехта мешаванд"
-        AppLanguage.UZ -> "$groups ta guruh, adashtirish oson"
+        AppLanguage.UZ -> "Adashtirish oson $groups ta guruh"
         AppLanguage.TR -> "Karıştırılması kolay $groups grup"
     }
 
@@ -220,7 +220,7 @@ data class SimilarCopy(
             AppLanguage.EN -> "$n more ${if (n == 1) "place" else "places"} outside the ${if (juz) "juz" else "surah"}"
             AppLanguage.TG -> "боз $n ҷой берун аз ${if (juz) "ҷуз" else "сура"}"
             AppLanguage.UZ -> "${if (juz) "juzdan" else "suradan"} tashqarida yana $n ta o‘rin"
-            AppLanguage.TR -> "${if (juz) "cüz" else "sure"} dışında $n yer daha"
+            AppLanguage.TR -> "${if (juz) "cüzün" else "surenin"} dışında $n yer daha"
         }
     }
 
@@ -431,19 +431,19 @@ fun similarCopy(language: AppLanguage): SimilarCopy = when (language) {
         studyTabSurahPattern = "Дар сура · {n}",
         studyTabQuranPattern = "Тамоми Қуръон · {n}",
         studyKindWords = "Калимаҳо фарқ мекунанд",
-        studyKindContinuation = "Давоми гуногун",
-        studyKindBeginning = "Оғози гуногун",
+        studyKindContinuation = "Давомаш фарқ мекунад",
+        studyKindBeginning = "Оғозаш фарқ мекунад",
         studyKindRepeat = "Такрори айнан",
         studyKindWholeAyah = "Такрори тамоми оят",
         studyEasy = "Ба осонӣ омехта мешавад",
-        studyNotLearned = "ҳоло не",
+        studyNotLearned = "ҳанӯз не",
         studyOutsideJuz = "берун аз ҷуз",
         studyOutsideSurah = "берун аз сура",
         studyListen = "Шунидан",
         studyStop = "Қатъ",
         studyCompare = "Муқоиса кардан",
         studyCompareHint = "Барои муқоиса як ҷои дигарро ёд гиред",
-        studyLess = "Ҷамъ кардан",
+        studyLess = "Камтар",
         studyRulesTitle = "Одатан чунин, ғайр аз…",
         studyRulesSubtitleJuz = "Ибораҳои кӯтоҳе, ки қариб ҳама ҷо якхела навишта мешаванд. Дар ин ҷо истисноҳои ҳамин ҷуз оварда шудаанд.",
         studyRulesSubtitleSurah = "Ибораҳои кӯтоҳе, ки қариб ҳама ҷо якхела навишта мешаванд. Дар ин ҷо истисноҳои ҳамин сура оварда шудаанд.",
@@ -458,16 +458,16 @@ fun similarCopy(language: AppLanguage): SimilarCopy = when (language) {
         modeOff = "Хомӯш",
         modeMarks = "Нишонаҳо",
         modeColor = "Ранг",
-        modeHintOff = "Оятҳои монанд қайд намешаванд. Варақаи монандҳо аз менюи оят боз ҳам кушода мешавад.",
-        modeHintMarks = "Нишона дар зери оят, ки ҷойҳои монанд дорад.",
+        modeHintOff = "Оятҳои монанд нишон дода намешаванд. Варақаи монандҳо аз менюи оят ҳамчунон кушода мешавад.",
+        modeHintMarks = "Дар зери оятҳое, ки ҷойҳои монанд доранд, нишона пайдо мешавад.",
         modeHintColor = "Оятҳои монанди саҳифа ранг карда мешаванд: ҳар гурӯҳ рангу рақами худро дорад.",
-        easyOnlyTitle = "Танҳо ба осонӣ омехташаванда",
+        easyOnlyTitle = "Танҳо оятҳое, ки ба осонӣ омехта мешаванд",
         easyOnlyHint = "Ранги камтар дар саҳифа. Барои ранг кардани ҳамаи монандҳо хомӯш кунед.",
-        legendEasy = "Дар саҳифа ба осонӣ омехта мешаванд",
+        legendEasy = "Дар саҳифа: ба осонӣ омехта мешаванд",
         legendAll = "Ҳамаи монандҳо дар саҳифа",
         colorChipPattern = "Монанд ба {list}",
-        a11yGroupPattern = "Гурӯҳи монанд {n}",
-        a11yAyahPattern = "Оят {n}, гурӯҳи монанд {g}",
+        a11yGroupPattern = "Гурӯҳи монандҳо {n}",
+        a11yAyahPattern = "Оят {n}, гурӯҳи монандҳо {g}",
     )
     AppLanguage.UZ -> SimilarCopy(
         language = language,
@@ -514,7 +514,7 @@ fun similarCopy(language: AppLanguage): SimilarCopy = when (language) {
         studyStop = "To‘xtatish",
         studyCompare = "Solishtirish",
         studyCompareHint = "Solishtirish uchun yana bitta o‘rinni yodlang",
-        studyLess = "Yig‘ish",
+        studyLess = "Kamroq",
         studyRulesTitle = "Odatda shunday, faqat…",
         studyRulesSubtitleJuz = "Deyarli hamma joyda bir xil yoziladigan qisqa iboralar. Bu yerda shu juzdagi istisnolar.",
         studyRulesSubtitleSurah = "Deyarli hamma joyda bir xil yoziladigan qisqa iboralar. Bu yerda shu suradagi istisnolar.",
@@ -530,13 +530,13 @@ fun similarCopy(language: AppLanguage): SimilarCopy = when (language) {
         modeMarks = "Belgilar",
         modeColor = "Rang",
         modeHintOff = "O‘xshash oyatlar belgilanmaydi. O‘xshashlar varag‘i oyat menyusidan baribir ochiladi.",
-        modeHintMarks = "O‘xshash o‘rinlari bor oyat ostida belgi.",
+        modeHintMarks = "O‘xshash o‘rinlari bor oyat ostida belgi chiqadi.",
         modeHintColor = "Sahifadagi o‘xshash oyatlar bo‘yaladi: har bir guruhning o‘z rangi va raqami bor.",
-        easyOnlyTitle = "Faqat adashtirish oson",
+        easyOnlyTitle = "Faqat adashtirish oson o‘rinlar",
         easyOnlyHint = "Sahifada rang kamroq. Hammasini bo‘yash uchun o‘chiring.",
-        legendEasy = "Sahifada adashtirish oson",
+        legendEasy = "Sahifadagi adashtirish oson oyatlar",
         legendAll = "Sahifadagi barcha o‘xshashlar",
-        colorChipPattern = "{list} bilan o‘xshash",
+        colorChipPattern = "O‘xshash: {list}",
         a11yGroupPattern = "O‘xshashlar guruhi {n}",
         a11yAyahPattern = "{n}-oyat, o‘xshashlar guruhi {g}",
     )
@@ -555,7 +555,7 @@ fun similarCopy(language: AppLanguage): SimilarCopy = when (language) {
         repeatsInSurahPattern = "{surah} suresinde {times} tekrarlanır",
         places = "Tüm yerler",
         tellApart = "Karşılaştır",
-        tellApartNeedsTwo = "Ayırmak için en az iki yeri ezberle.",
+        tellApartNeedsTwo = "Ayırmak için en az iki yeri ezberleyin.",
         openInReader = "Okuyucuda aç",
         lessonHintPattern = "{place} ayetine benziyor — karşılaştırın",
         drillTitle = "Benzer ayetleri karşılaştırın",
@@ -577,14 +577,14 @@ fun similarCopy(language: AppLanguage): SimilarCopy = when (language) {
         studyKindBeginning = "Başlangıcı farklı",
         studyKindRepeat = "Kelimesi kelimesine tekrar",
         studyKindWholeAyah = "Tüm ayetin tekrarı",
-        studyEasy = "Karıştırması kolay",
-        studyNotLearned = "henüz değil",
+        studyEasy = "Karıştırılması kolay",
+        studyNotLearned = "ezberlenmedi",
         studyOutsideJuz = "cüzün dışında",
         studyOutsideSurah = "surenin dışında",
         studyListen = "Dinle",
         studyStop = "Durdur",
         studyCompare = "Karşılaştır",
-        studyCompareHint = "Karşılaştırmak için bir yeri daha ezberle",
+        studyCompareHint = "Karşılaştırmak için bir yeri daha ezberleyin",
         studyLess = "Daralt",
         studyRulesTitle = "Genelde böyle, şunlar hariç…",
         studyRulesSubtitleJuz = "Neredeyse her yerde aynı yazılan kısa ifadeler. Burada bu cüzdeki istisnalar var.",
@@ -600,7 +600,7 @@ fun similarCopy(language: AppLanguage): SimilarCopy = when (language) {
         modeOff = "Kapalı",
         modeMarks = "İşaretler",
         modeColor = "Renk",
-        modeHintOff = "Benzer ayetler işaretlenmez. Benzerler sayfası yine ayet menüsünden açılır.",
+        modeHintOff = "Benzer ayetler işaretlenmez. Benzer ayetler listesi yine ayet menüsünden açılır.",
         modeHintMarks = "Benzer yerleri olan ayetin altında bir işaret.",
         modeHintColor = "Sayfadaki benzer ayetler renklenir: her grubun kendi rengi ve numarası var.",
         easyOnlyTitle = "Yalnızca karıştırılması kolay olanlar",
