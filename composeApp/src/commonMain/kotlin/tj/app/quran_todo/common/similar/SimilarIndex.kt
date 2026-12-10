@@ -145,6 +145,15 @@ class SimilarFamily(
         return ranges(words)
     }
 
+    /**
+     * The places of the family, [mine] included, in the order the sheet lists them for [mine]: the places of the same surah first, then the
+     * closest (the fewest differing words). The first one that is not [mine] is the place [differingWords] is measured against.
+     */
+    fun closestTo(mine: SimilarMember): List<SimilarMember> = members.sortedWith(
+        compareBy<SimilarMember> { it.ref.surah != mine.ref.surah }
+            .thenBy { member -> differingWords(member, mine).sumOf { it.last - it.first + 1 } },
+    )
+
     private fun ranges(words: Set<Int>): List<IntRange> {
         val out = ArrayList<IntRange>()
         for (w in words.sorted()) {
@@ -322,10 +331,7 @@ class SimilarIndex private constructor(
             .take(MAX_SHEET_FAMILIES)
         for (family in best) {
             val mine = family.memberOf(ref) ?: continue
-            val closest = family.members.sortedWith(
-                compareBy<SimilarMember> { it.ref.surah != ref.surah }
-                    .thenBy { member -> family.differingWords(member, mine).sumOf { it.last - it.first + 1 } },
-            )
+            val closest = family.closestTo(mine)
             for (member in closest) {
                 if (member.ref == ref || member.ref in inRefrain || !seen.add(member.ref)) continue
                 if (out.size >= MAX_SHEET_PLACES) return out

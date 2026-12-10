@@ -1,6 +1,7 @@
 package tj.app.quran_todo.ui.i18n
 
 import tj.app.quran_todo.common.i18n.AppLanguage
+import tj.app.quran_todo.common.similar.SimilarMarksMode
 import tj.app.quran_todo.common.similar.StudyKind
 import tj.app.quran_todo.common.similar.StudyScopeKind
 import kotlin.test.Test
@@ -45,6 +46,9 @@ class SimilarCopyTest {
                 copy.lessonHint("Al-A'raf 19"),
                 copy.place(2),
                 copy.entry(4),
+                copy.colorChip("2:144, 2:150"),
+                copy.a11yGroup(3),
+                copy.a11yAyah(149, 2),
             )
             texts.forEach { assertFalse('{' in it || '}' in it, "$language leaves a placeholder: $it") }
             assertTrue("3" in copy.sheetRow(3), "$language sheet row")
@@ -52,6 +56,11 @@ class SimilarCopyTest {
             assertTrue("Al-A'raf 19" in copy.lessonHint("Al-A'raf 19"), "$language lesson hint")
             assertTrue("2" in copy.place(2), "$language place")
             assertTrue("4" in copy.entry(4), "$language entry")
+            assertTrue("2:144, 2:150" in copy.colorChip("2:144, 2:150"), "$language chip")
+            assertTrue("149" in copy.a11yAyah(149, 2) && "2" in copy.a11yAyah(149, 2), "$language ayah a11y")
+            assertTrue("3" in copy.a11yGroup(3), "$language group a11y")
+            SimilarMarksMode.entries.forEach { assertTrue(copy.modeLabel(it).isNotBlank() && copy.modeHint(it).isNotBlank()) }
+            assertTrue(copy.colorLegend(true) != copy.colorLegend(false), "$language legend")
         }
     }
 

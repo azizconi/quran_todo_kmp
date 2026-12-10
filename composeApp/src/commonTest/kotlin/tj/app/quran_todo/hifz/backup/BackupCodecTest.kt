@@ -390,6 +390,21 @@ class BackupCodecTest {
     }
 
     @Test
+    fun theSimilarMarksModeTravelsAsAStringAndAnUnknownOneIsDropped() {
+        val color = BackupCodec.encode(
+            verified(file.copy(settings = BackupSettings(similarMarks = true, similarMarksMode = "color", similarColorEasyOnly = false))),
+        )
+        val settings = (BackupCodec.decode(color) as BackupParse.Ok).backup.settings
+        assertEquals("color", settings.similarMarksMode)
+        assertEquals(false, settings.similarColorEasyOnly)
+        assertEquals("color", settings.sanitized().similarMarksMode)
+        assertNull(BackupSettings(similarMarks = true, similarMarksMode = "rainbow").sanitized().similarMarksMode)
+        // A copy of an older version has only the Boolean.
+        val old = (BackupCodec.decode(BackupCodec.encode(verified(file.copy(settings = BackupSettings(similarMarks = true))))) as BackupParse.Ok).backup.settings
+        assertNull(old.similarMarksMode)
+    }
+
+    @Test
     fun theTajweedSwitchIsOptionalAndTravelsAsABoolean() {
         // F3b: a copy written before the tajweed colours existed leaves the switch of the phone as it is; a new one carries it.
         val old = BackupCodec.encode(verified(file.copy(settings = BackupSettings(language = "ru"))))

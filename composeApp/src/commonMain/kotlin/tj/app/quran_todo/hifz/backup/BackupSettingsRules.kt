@@ -68,6 +68,8 @@ fun BackupSettings.sanitized(): BackupSettings = BackupSettings(
     tajweed = tajweed,
     wordMeanings = wordMeanings,
     similarMarks = similarMarks,
+    similarMarksMode = similarMarksMode?.takeIf { tj.app.quran_todo.common.similar.SimilarMarksMode.fromKey(it) != null },
+    similarColorEasyOnly = similarColorEasyOnly,
     tafsir = tafsir?.takeIf { it in BackupSettingsRules.TAFSIR_SOURCES },
     reminderEnabled = reminderEnabled,
     reminderMinuteOfDay = reminderMinuteOfDay?.takeIf { it in BackupSettingsRules.REMINDER_MINUTE_OF_DAY },

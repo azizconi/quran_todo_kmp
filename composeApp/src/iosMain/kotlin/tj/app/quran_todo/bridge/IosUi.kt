@@ -151,6 +151,9 @@ object IosUi {
     val similar: SimilarStore get() = koin.get()
     /** M4, "Similar places in a juz / surah": `study` (StateFlow of SimilarStudyUi?), `openJuz` / `openSurah`, `studyCountJuz` ... see `SimilarStudyStore`. */
     val similarStudy: tj.app.quran_todo.ui.similar.SimilarStudyStore get() = koin.get()
+
+    /** M5: the colours of the similar ayahs of a mushaf page (`coloring(page)`; the palette is `SimilarPalette`, the pure logic `SimilarColoring`). */
+    val similarColor: tj.app.quran_todo.ui.similar.SimilarColorStore get() = koin.get()
     /** Stage 3: the bookmarks of the device (`bookmarks` is a StateFlow, `isBookmarked`, `toggle`). */
     val bookmarkStore: BookmarkStore get() = koin.get()
 

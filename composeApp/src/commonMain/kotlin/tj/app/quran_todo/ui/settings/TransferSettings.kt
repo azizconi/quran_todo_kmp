@@ -59,7 +59,9 @@ object TransferSettings {
         reduceMotion = uiPrefs.reduceMotion.value,
         tajweed = uiPrefs.tajweed.value,
         wordMeanings = uiPrefs.wordMeanings.value,
-        similarMarks = uiPrefs.similarMarks.value,
+        similarMarks = uiPrefs.similarMarks.value, // for an older version of the app
+        similarMarksMode = uiPrefs.similarMarksMode.value.key,
+        similarColorEasyOnly = uiPrefs.similarColorEasyOnly.value,
         tafsir = uiPrefs.tafsirSource.value,
         reminderEnabled = uiPrefs.reminderEnabled.value,
         reminderMinuteOfDay = uiPrefs.reminderMinuteOfDay.value,
@@ -119,6 +121,12 @@ interface TransferSettingsTarget {
 
     /** "Similar verse marks" on or off (task F6). */
     fun setSimilarMarks(value: Boolean)
+
+    /** The mode of the similar ayahs, `SimilarMarksMode.key` (M5). Applied after [setSimilarMarks], so it wins. */
+    fun setSimilarMarksMode(key: String) {}
+
+    /** "Only easy to mix up" of the mode Color (M5). */
+    fun setSimilarColorEasyOnly(value: Boolean) {}
 
     /** The commentary chosen last (`TafsirSource.key`, task F4b). */
     fun setTafsirSource(key: String)
@@ -181,6 +189,8 @@ private fun BackupSettings.applyUnlogged(target: TransferSettingsTarget) {
     tajweed?.let(target::setTajweed)
     wordMeanings?.let(target::setWordMeanings)
     similarMarks?.let(target::setSimilarMarks)
+    similarMarksMode?.let(target::setSimilarMarksMode) // the new field wins over the old Boolean
+    similarColorEasyOnly?.let(target::setSimilarColorEasyOnly)
     tafsir?.let(target::setTafsirSource)
     reminderMinuteOfDay?.let(target::setReminderMinuteOfDay)
     reminderEnabled?.let(target::setReminderEnabled)

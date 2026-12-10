@@ -5,6 +5,7 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.remember
 import tj.app.quran_todo.common.i18n.AppLanguage
 import tj.app.quran_todo.common.i18n.LocalAppLanguage
+import tj.app.quran_todo.common.similar.SimilarMarksMode
 import tj.app.quran_todo.common.similar.StudyKind
 import tj.app.quran_todo.common.similar.StudyScopeKind
 
@@ -83,9 +84,56 @@ data class SimilarCopy(
     val studyA11yLearned: String,
     val studyA11yNotLearned: String,
     val studyOpenInQuran: String,
+
+    // M5: the mode "Color" of the "Aa" sheet and the coloured reader
+    /** The segments "Off | Marks | Colour". */
+    val modeOff: String,
+    val modeMarks: String,
+    val modeColor: String,
+    /** The hint under the segments, one per mode. */
+    val modeHintOff: String,
+    val modeHintMarks: String,
+    val modeHintColor: String,
+    /** The switch of the mode Color and its hint. */
+    val easyOnlyTitle: String,
+    val easyOnlyHint: String,
+    /** The title of the legend of the page: easy-only or all. */
+    val legendEasy: String,
+    val legendAll: String,
+    /** "Similar to {list}": the row under a coloured ayah; `{list}` is the places, e.g. "2:144, 2:150". */
+    val colorChipPattern: String,
+    /** Accessibility: "Similar group {n}" (the badge) and "Ayah {n}, similar group {g}" (the ayah number). */
+    val a11yGroupPattern: String,
+    val a11yAyahPattern: String,
 ) {
     private fun String.fill(vararg values: Pair<String, Any>): String =
         values.fold(this) { text, (key, value) -> text.replace("{$key}", value.toString()) }
+
+    /** The label of a segment of the mode picker. */
+    fun modeLabel(mode: SimilarMarksMode): String = when (mode) {
+        SimilarMarksMode.Off -> modeOff
+        SimilarMarksMode.Marks -> modeMarks
+        SimilarMarksMode.Color -> modeColor
+    }
+
+    /** The hint under the segments for the chosen [mode]. */
+    fun modeHint(mode: SimilarMarksMode): String = when (mode) {
+        SimilarMarksMode.Off -> modeHintOff
+        SimilarMarksMode.Marks -> modeHintMarks
+        SimilarMarksMode.Color -> modeHintColor
+    }
+
+    /** The title of the legend of a page. */
+    fun colorLegend(easyOnly: Boolean): String = if (easyOnly) legendEasy else legendAll
+
+    /** "Similar to 2:144, 2:150" ([places] already written as the screen writes them). */
+    fun colorChip(places: String): String = colorChipPattern.fill("list" to places)
+
+    /** Accessibility text of the badge of group [group]. */
+    fun a11yGroup(group: Int): String = a11yGroupPattern.fill("n" to group)
+
+    /** Accessibility text of the number of ayah [ayah] in group [group]. */
+    fun a11yAyah(ayah: Int, group: Int): String = a11yAyahPattern.fill("n" to ayah, "g" to group)
 
     /** "Similar (3)": the row of the ayah sheet. */
     fun sheetRow(count: Int): String = sheetRowPattern.fill("n" to count)
@@ -265,6 +313,19 @@ fun similarCopy(language: AppLanguage): SimilarCopy = when (language) {
         studyA11yLearned = "выучен",
         studyA11yNotLearned = "ещё не выучен",
         studyOpenInQuran = "Открыть в Коране",
+        modeOff = "Выкл",
+        modeMarks = "Значки",
+        modeColor = "Цвет",
+        modeHintOff = "Похожие аяты никак не отмечены. Лист похожих по-прежнему открывается из меню аята.",
+        modeHintMarks = "Значок под аятом, у которого есть похожие места.",
+        modeHintColor = "Похожие аяты страницы окрашены: у каждой группы свой цвет и номер.",
+        easyOnlyTitle = "Только легко спутать",
+        easyOnlyHint = "Меньше цвета на странице. Выключите, чтобы красить все похожие.",
+        legendEasy = "Легко спутать на странице",
+        legendAll = "Все похожие на странице",
+        colorChipPattern = "Похоже на {list}",
+        a11yGroupPattern = "Группа похожих {n}",
+        a11yAyahPattern = "Аят {n}, группа похожих {g}",
     )
     AppLanguage.EN -> SimilarCopy(
         language = language,
@@ -323,6 +384,19 @@ fun similarCopy(language: AppLanguage): SimilarCopy = when (language) {
         studyA11yLearned = "learned",
         studyA11yNotLearned = "not learned yet",
         studyOpenInQuran = "Open in the Quran",
+        modeOff = "Off",
+        modeMarks = "Marks",
+        modeColor = "Colour",
+        modeHintOff = "Similar ayahs are not marked. The sheet of similar ayahs still opens from the ayah menu.",
+        modeHintMarks = "A mark under an ayah that has similar places.",
+        modeHintColor = "The similar ayahs of a page are coloured: each group has its own colour and number.",
+        easyOnlyTitle = "Only easy to mix up",
+        easyOnlyHint = "Less colour on the page. Turn off to colour all similar ayahs.",
+        legendEasy = "Easy to mix up on this page",
+        legendAll = "All similar on this page",
+        colorChipPattern = "Similar to {list}",
+        a11yGroupPattern = "Similar group {n}",
+        a11yAyahPattern = "Ayah {n}, similar group {g}",
     )
     AppLanguage.TG -> SimilarCopy(
         language = language,
@@ -381,6 +455,19 @@ fun similarCopy(language: AppLanguage): SimilarCopy = when (language) {
         studyA11yLearned = "ёд гирифта шудааст",
         studyA11yNotLearned = "ҳоло ёд гирифта нашудааст",
         studyOpenInQuran = "Дар Қуръон кушодан",
+        modeOff = "Хомӯш",
+        modeMarks = "Нишонаҳо",
+        modeColor = "Ранг",
+        modeHintOff = "Оятҳои монанд қайд намешаванд. Варақаи монандҳо аз менюи оят боз ҳам кушода мешавад.",
+        modeHintMarks = "Нишона дар зери оят, ки ҷойҳои монанд дорад.",
+        modeHintColor = "Оятҳои монанди саҳифа ранг карда мешаванд: ҳар гурӯҳ рангу рақами худро дорад.",
+        easyOnlyTitle = "Танҳо ба осонӣ омехташаванда",
+        easyOnlyHint = "Ранги камтар дар саҳифа. Барои ранг кардани ҳамаи монандҳо хомӯш кунед.",
+        legendEasy = "Дар саҳифа ба осонӣ омехта мешаванд",
+        legendAll = "Ҳамаи монандҳо дар саҳифа",
+        colorChipPattern = "Монанд ба {list}",
+        a11yGroupPattern = "Гурӯҳи монанд {n}",
+        a11yAyahPattern = "Оят {n}, гурӯҳи монанд {g}",
     )
     AppLanguage.UZ -> SimilarCopy(
         language = language,
@@ -439,6 +526,19 @@ fun similarCopy(language: AppLanguage): SimilarCopy = when (language) {
         studyA11yLearned = "yodlangan",
         studyA11yNotLearned = "hali yodlanmagan",
         studyOpenInQuran = "Qur’onda ochish",
+        modeOff = "O‘chiq",
+        modeMarks = "Belgilar",
+        modeColor = "Rang",
+        modeHintOff = "O‘xshash oyatlar belgilanmaydi. O‘xshashlar varag‘i oyat menyusidan baribir ochiladi.",
+        modeHintMarks = "O‘xshash o‘rinlari bor oyat ostida belgi.",
+        modeHintColor = "Sahifadagi o‘xshash oyatlar bo‘yaladi: har bir guruhning o‘z rangi va raqami bor.",
+        easyOnlyTitle = "Faqat adashtirish oson",
+        easyOnlyHint = "Sahifada rang kamroq. Hammasini bo‘yash uchun o‘chiring.",
+        legendEasy = "Sahifada adashtirish oson",
+        legendAll = "Sahifadagi barcha o‘xshashlar",
+        colorChipPattern = "{list} bilan o‘xshash",
+        a11yGroupPattern = "O‘xshashlar guruhi {n}",
+        a11yAyahPattern = "{n}-oyat, o‘xshashlar guruhi {g}",
     )
     AppLanguage.TR -> SimilarCopy(
         language = language,
@@ -497,5 +597,18 @@ fun similarCopy(language: AppLanguage): SimilarCopy = when (language) {
         studyA11yLearned = "ezberlendi",
         studyA11yNotLearned = "henüz ezberlenmedi",
         studyOpenInQuran = "Kur’an’da aç",
+        modeOff = "Kapalı",
+        modeMarks = "İşaretler",
+        modeColor = "Renk",
+        modeHintOff = "Benzer ayetler işaretlenmez. Benzerler sayfası yine ayet menüsünden açılır.",
+        modeHintMarks = "Benzer yerleri olan ayetin altında bir işaret.",
+        modeHintColor = "Sayfadaki benzer ayetler renklenir: her grubun kendi rengi ve numarası var.",
+        easyOnlyTitle = "Yalnızca karıştırılması kolay olanlar",
+        easyOnlyHint = "Sayfada daha az renk. Tüm benzerleri renklendirmek için kapatın.",
+        legendEasy = "Bu sayfada karıştırılması kolay",
+        legendAll = "Sayfadaki tüm benzerler",
+        colorChipPattern = "{list} ile benzer",
+        a11yGroupPattern = "Benzer grup {n}",
+        a11yAyahPattern = "{n}. ayet, benzer grup {g}",
     )
 }

@@ -384,6 +384,25 @@ ink под глифом (печатный медальон-глиф не пер�
 **Аналитика.** Новых событий не больше одного (каталог 119/120). Смена режима — через `SettingTelemetry` (значения
 `off`/`marks`/`color`); открытие листа из цвета — новое значение `source` у события открытия листа, если оно есть.
 
+**M5: общий слой (2026-12-10).** Всё лежит в `commonMain`; экраны только рисуют.
+- `SimilarMarksMode { Off, Marks, Color }` (`key`: `off`/`marks`/`color`, `fromKey`). `UiPrefs.similarMarksMode` + `setSimilarMarksMode`,
+  `similarColorEasyOnly` (по умолчанию true) + `setSimilarColorEasyOnly`. `similarMarks: StateFlow<Boolean>` остаётся: это «режим не Off»;
+  `setSimilarMarks(Boolean)` ставит Marks или Off. Старое значение читается, если нового ключа нет. В резервной копии `similarMarksMode`,
+  `similarColorEasyOnly`; старое `similarMarks` тоже пишется, для старых версий.
+- Чистая логика `common/similar/SimilarColoring`: `page(index, page, easyOnly): PageColoring`, `ayah(index, key, easyOnly): AyahColor?`.
+  `PageColoring(page, groups: List<ColorGroup>, byAyah)`, `ColorGroup(number, colorIndex, familyId, ayahsOnPage)`,
+  `AyahColor(number, colorIndex, familyId, differingWords: List<IntRange>, others: List<AyahKey>)`. Индексы слов те же, что у `similarWords(текст аята)`
+  (Басмала первого аята уже срезана, как рисуют экраны). `others` и слова считаются как в листе: ближайшее место семьи (`SimilarFamily.closestTo`).
+- Палитра `SimilarPalette.colors[i]` / `colorOf(colorIndex)`: `ink(dark)`, `fill(dark)`, `badgeText(dark)`, ARGB как `Long`.
+- Хранилище `ui/similar/SimilarColorStore` (Koin single, в `sharedUiModule` и в Android `similarUiModule`; на iOS `IosUi.shared.similarColor`):
+  `mode`, `easyOnly`, `setMode`, `setEasyOnly`, `coloring(page): PageColoring?` (null, если режим не Color или индекс ещё не прочитан),
+  `coloringFlow(page)`, `ayahColor(key)`, `openFromColor(key, ColorSource)` (открывает лист и пишет `similar_color_open`; `ColorSource` Badge/Chip/Word/Strip).
+- Аналитика: одно новое событие `similar_color_open` (source badge/chip/word/strip), каталог 120/120; смена режима идёт через `setting_changed`
+  с ключом `similar_marks` и значением `off`/`marks`/`color`, переключатель через ключ `similar_color_easy_only`.
+- Тексты: `SimilarCopy` (`modeLabel`, `modeHint`, `easyOnlyTitle`, `easyOnlyHint`, `colorLegend(easyOnly)`, `colorChip(places)`, `a11yGroup`, `a11yAyah`).
+  Тексты tg, uz, tr ждут чтения носителем.
+- Страница 23: «легко спутать» даёт 3 группы (146 / 149+150 / 153, семьи 229, 227, 66), «все похожие» 6 групп (семьи 229, 231, 233, 227, 235, 66), 2:152 не красится.
+
 **Не трогаем** незакоммиченные файлы владельца: `Dest.kt`, `ReaderRouting.kt`, `ReaderRoutingTest.kt`, `FeedViewModel.kt`,
 `MushafViewModel.kt`, `ui/feed/*`, `ui/banners/*`, `Router.swift`, `NotificationRouter.swift`, `Feed*.swift`,
 `BannerCard.swift`, `*.xcstrings`, `RIGHTS_LETTERS.md`.

@@ -2,6 +2,7 @@ package tj.app.quran_todo.ui.state
 
 import kotlinx.coroutines.flow.MutableStateFlow
 import tj.app.quran_todo.common.mushaf.MushafEdition
+import tj.app.quran_todo.common.similar.SimilarMarksMode
 import tj.app.quran_todo.common.mushaf.MushafFontChoice
 import tj.app.quran_todo.ui.mushaf.MushafViewMode
 import tj.app.quran_todo.common.mushaf.MushafPages
@@ -480,18 +481,47 @@ class UiPrefs(
     }
 
     /**
-     * "Similar verse marks" (the "Aa" sheet of the reader, task F6): a small mark by an ayah that has similar ayahs, and the line "Similar
-     * to Al-A'raf 19" in the lesson. Off by default (2026-11-29: the ayah is the hero); a stored choice of the person stays. The sheet of similar ayahs is always reachable from the ayah sheet. It is in the backup
-     * file (`BackupSettings.similarMarks`, optional).
+     * "Similar verse marks" (the "Aa" sheet of the reader, task F6; M5 made it three modes): [SimilarMarksMode.Off] (the default since
+     * 2026-11-29: the ayah is the hero), [SimilarMarksMode.Marks] (a small mark by an ayah that has similar ayahs, and the line "Similar to
+     * Al-A'raf 19" in the lesson) and [SimilarMarksMode.Color] (the similar ayahs of a page get a colour and a number, see `SimilarColoring`).
+     * The sheet of similar ayahs is always reachable from the ayah sheet. A choice stored by an older version (the Boolean under
+     * [KEY_SIMILAR_MARKS]) is read when the new key is absent: true is Marks, false is Off. In the backup file as
+     * `BackupSettings.similarMarksMode` (and the old `similarMarks`, for older versions of the app).
      */
-    private val _similarMarks = MutableStateFlow(prefs.getBoolean(KEY_SIMILAR_MARKS, false))
+    private val _similarMarksMode = MutableStateFlow(
+        prefs.getString(KEY_SIMILAR_MARKS_MODE, null)?.let { SimilarMarksMode.fromKey(it) }
+            ?: if (prefs.getBoolean(KEY_SIMILAR_MARKS, false)) SimilarMarksMode.Marks else SimilarMarksMode.Off,
+    )
+    val similarMarksMode: StateFlow<SimilarMarksMode> = _similarMarksMode.asStateFlow()
+
+    /** Marks or colour are on: what the old Boolean said (the lesson line and the marks read it). Derived from [similarMarksMode]. */
+    private val _similarMarks = MutableStateFlow(_similarMarksMode.value != SimilarMarksMode.Off)
     val similarMarks: StateFlow<Boolean> = _similarMarks.asStateFlow()
 
-    fun setSimilarMarks(value: Boolean) {
-        val previous = _similarMarks.value
-        prefs.putBoolean(KEY_SIMILAR_MARKS, value)
-        _similarMarks.value = value
-        SettingTelemetry.logIfChanged(AnalyticsValues.SETTING_KEY_SIMILAR_MARKS, previous, value)
+    fun setSimilarMarksMode(mode: SimilarMarksMode) {
+        val previous = _similarMarksMode.value
+        prefs.putString(KEY_SIMILAR_MARKS_MODE, mode.key)
+        prefs.putBoolean(KEY_SIMILAR_MARKS, mode != SimilarMarksMode.Off) // for an older version of the app
+        _similarMarksMode.value = mode
+        _similarMarks.value = mode != SimilarMarksMode.Off
+        SettingTelemetry.logIfChanged(AnalyticsValues.SETTING_KEY_SIMILAR_MARKS, previous, mode) { it.key }
+    }
+
+    /** The old switch: on is [SimilarMarksMode.Marks], off is [SimilarMarksMode.Off]. */
+    fun setSimilarMarks(value: Boolean) = setSimilarMarksMode(if (value) SimilarMarksMode.Marks else SimilarMarksMode.Off)
+
+    /**
+     * "Only easy to mix up" (M5, mode Color): colour only the families of confusability 90 or more. On by default. In the backup file as
+     * `BackupSettings.similarColorEasyOnly`.
+     */
+    private val _similarColorEasyOnly = MutableStateFlow(prefs.getBoolean(KEY_SIMILAR_COLOR_EASY_ONLY, true))
+    val similarColorEasyOnly: StateFlow<Boolean> = _similarColorEasyOnly.asStateFlow()
+
+    fun setSimilarColorEasyOnly(value: Boolean) {
+        val previous = _similarColorEasyOnly.value
+        prefs.putBoolean(KEY_SIMILAR_COLOR_EASY_ONLY, value)
+        _similarColorEasyOnly.value = value
+        SettingTelemetry.logIfChanged(AnalyticsValues.SETTING_KEY_SIMILAR_COLOR_EASY_ONLY, previous, value)
     }
 
     /**
@@ -1006,6 +1036,8 @@ class UiPrefs(
         const val KEY_TRANSLATION_OFFER_ANSWERED = "translation_offer_answered"
         const val KEY_WORD_MEANINGS = "word_meanings"
         const val KEY_SIMILAR_MARKS = "similar_marks"
+        const val KEY_SIMILAR_MARKS_MODE = "similar_marks_mode"
+        const val KEY_SIMILAR_COLOR_EASY_ONLY = "similar_color_easy_only"
         const val KEY_TAFSIR_SOURCE = "tafsir_source"
         const val KEY_RECENT_SURAHS = "recent_surahs"
         const val KEY_PINNED_SURAHS = "pinned_surahs"

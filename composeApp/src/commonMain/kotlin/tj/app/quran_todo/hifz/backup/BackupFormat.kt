@@ -189,6 +189,10 @@ data class BackupSettings(
     val wordMeanings: Boolean? = null,
     /** "Similar verse marks" in the "Aa" sheet of the reader (Android, task F6): a mark by an ayah that has similar ayahs. */
     val similarMarks: Boolean? = null,
+    /** The mode of the similar ayahs (M5): `off`, `marks` or `color`. Wins over [similarMarks], which is still written for older versions. An unknown value is dropped on import. */
+    val similarMarksMode: String? = null,
+    /** "Only easy to mix up" of the mode Color (M5). */
+    val similarColorEasyOnly: Boolean? = null,
     /** The commentary chosen last (Android, task F4b): `TafsirSource.key`, an unknown key is dropped on import. */
     val tafsir: String? = null,
     /** The daily lesson reminder (Android): on or off. */

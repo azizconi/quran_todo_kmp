@@ -59,6 +59,8 @@ object IosTransferApply {
                 override fun setTajweed(value: Boolean) = viewModel.setTajweed(value)
                 override fun setWordMeanings(value: Boolean) = viewModel.setWordMeanings(value)
                 override fun setSimilarMarks(value: Boolean) = viewModel.setSimilarMarks(value)
+                override fun setSimilarMarksMode(key: String) = viewModel.setSimilarMarksMode(key)
+                override fun setSimilarColorEasyOnly(value: Boolean) = viewModel.setSimilarColorEasyOnly(value)
                 override fun setTafsirSource(key: String) = viewModel.setTafsirSource(key)
                 override fun setReminderMinuteOfDay(value: Int) = viewModel.setReminderMinuteOfDay(value)
                 override fun setReminderEnabled(value: Boolean) = viewModel.setReminderEnabled(value)

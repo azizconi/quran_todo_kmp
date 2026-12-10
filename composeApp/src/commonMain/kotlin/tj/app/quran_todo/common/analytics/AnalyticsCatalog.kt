@@ -560,6 +560,11 @@ object AnalyticsEvents {
 
     /** "More places" / "Collapse" of a group: `action` is `expand` or `collapse`. */
     val SIMILAR_STUDY_EXPAND = event("similar_study_expand", AnalyticsParams.ACTION)
+
+    // M5, the mode "Color" (`SimilarColorStore`): the sheet of similar ayahs was opened from the colours of a page.
+
+    /** The sheet was opened from a coloured ayah: `source` is one of `SIMILAR_COLOR_FROM_*`. */
+    val SIMILAR_COLOR_OPEN = event("similar_color_open", AnalyticsParams.SOURCE)
 }
 
 /**
@@ -988,6 +993,7 @@ object AnalyticsValues {
     val SETTING_KEY_TAJWEED = registered.registerOnce("tajweed")
     val SETTING_KEY_WORD_MEANINGS = registered.registerOnce("word_meanings")
     val SETTING_KEY_SIMILAR_MARKS = registered.registerOnce("similar_marks")
+    val SETTING_KEY_SIMILAR_COLOR_EASY_ONLY = registered.registerOnce("similar_color_easy_only")
     val SETTING_KEY_TAFSIR_SOURCE = registered.registerOnce("tafsir_source")
     val SETTING_KEY_HINT_MODE = registered.registerOnce("hint_mode")
     val SETTING_KEY_LESSON_AYAH_REPEATS = registered.registerOnce("lesson_ayah_repeats")
@@ -1048,6 +1054,15 @@ object AnalyticsValues {
     val SIMILAR_ACTION_COLLAPSE = registered.registerOnce("collapse")
     val SIMILAR_OPEN_FROM_GROUP = registered.registerOnce("group")
     val SIMILAR_OPEN_FROM_RULE = registered.registerOnce("rule")
+
+    // M5: the values of `similar_marks` (`setting_changed`) and the `source` of `similar_color_open`.
+    val SIMILAR_MARKS_OFF = registered.registerOnce("off")
+    val SIMILAR_MARKS_MARKS = registered.registerOnce("marks")
+    val SIMILAR_MARKS_COLOR = registered.registerOnce("color")
+    val SIMILAR_COLOR_FROM_BADGE = registered.registerOnce("badge")
+    val SIMILAR_COLOR_FROM_CHIP = registered.registerOnce("chip")
+    val SIMILAR_COLOR_FROM_WORD = registered.registerOnce("word")
+    val SIMILAR_COLOR_FROM_STRIP = registered.registerOnce("strip")
 }
 
 /**

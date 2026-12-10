@@ -220,6 +220,8 @@ object SyncCodec {
         tajweed = all.tajweed,
         wordMeanings = all.wordMeanings,
         similarMarks = all.similarMarks,
+        similarMarksMode = all.similarMarksMode,
+        similarColorEasyOnly = all.similarColorEasyOnly,
         tafsir = all.tafsir,
         // Sorted: the same choices must give the same text, or two phones would keep rewriting each other's value.
         translationChoice = all.translationChoice?.toList()?.sortedBy { it.first }?.toMap(),

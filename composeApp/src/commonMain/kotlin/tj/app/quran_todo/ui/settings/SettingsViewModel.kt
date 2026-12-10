@@ -160,6 +160,12 @@ class SettingsViewModel(
 
     fun setSimilarMarks(value: Boolean) = uiPrefs.setSimilarMarks(value)
 
+    fun setSimilarMarksMode(key: String) {
+        tj.app.quran_todo.common.similar.SimilarMarksMode.fromKey(key)?.let(uiPrefs::setSimilarMarksMode)
+    }
+
+    fun setSimilarColorEasyOnly(value: Boolean) = uiPrefs.setSimilarColorEasyOnly(value)
+
     fun setTafsirSource(key: String) = uiPrefs.setTafsirSource(key)
 
     fun setHifzHintMode(value: HifzHintMode) = uiPrefs.setHifzHintMode(value)

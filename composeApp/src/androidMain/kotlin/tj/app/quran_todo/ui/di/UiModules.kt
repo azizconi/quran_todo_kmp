@@ -197,6 +197,8 @@ val similarUiModule = module {
     single { SimilarStore(hifz = get(), home = get(), surahViewModel = get()) }
     // M4: the screen "Similar places in a juz / surah" (same declaration as sharedUiModule).
     single { tj.app.quran_todo.ui.similar.SimilarStudyStore(similar = get(), playback = get()) }
+    // M5: the colours of the similar ayahs of a page.
+    single { tj.app.quran_todo.ui.similar.SimilarColorStore(similar = get(), prefs = get()) }
 }
 
 val progressUiModule = module {
