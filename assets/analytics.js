@@ -1,9 +1,9 @@
-/* Google Analytics 4 for the landing (all pages and /app/). GA_ID is the web stream's measurement ID; empty = nothing is sent.
+/* Google Analytics 4 for the landing (all pages and /app/). GA_ID is the web stream's measurement ID in the separate site property "Quran Hifz site (quranhifz.net)" (569031140), not the Firebase app property; empty = nothing is sent.
    Automatic: page_view (the path shows the language: /, /ar/, /tr/...), source / medium / referrer, country, device, and the
    enhanced measurement of the stream (scroll depth, outbound clicks). Ours, from site.js: store_click, get_click, lang_change,
    faq_open, section_view, video_play, cards_arrow; from /app/: store_redirect. */
 (function () {
-  var GA_ID = "G-XB2JBRGFVE";
+  var GA_ID = "G-6QM6MXDXDS";
   window.dataLayer = window.dataLayer || [];
   function gtag() { window.dataLayer.push(arguments); }
   window.qhGA = GA_ID;
