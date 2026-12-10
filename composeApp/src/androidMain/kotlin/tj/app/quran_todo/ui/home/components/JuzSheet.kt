@@ -44,6 +44,9 @@ import tj.app.quran_todo.ui.known.JuzKnownStatus
 import tj.app.quran_todo.ui.known.JuzSheetModel
 import tj.app.quran_todo.ui.known.KnownController
 import tj.app.quran_todo.ui.motion.pressable
+import tj.app.quran_todo.common.similar.StudyScope
+import tj.app.quran_todo.ui.similar.SimilarStudyEntryRow
+import tj.app.quran_todo.ui.similar.StudySource
 import tj.app.quran_todo.ui.theme.QhSpacing
 import tj.app.quran_todo.ui.theme.QhTheme
 
@@ -146,6 +149,12 @@ internal fun JuzSheet(
             Text(known.juzRead, style = type.title2, color = colors.ink, modifier = Modifier.weight(1f), maxLines = 2, overflow = TextOverflow.Ellipsis)
             Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, contentDescription = null, tint = colors.inkSecondary)
         }
+        // M4: "Similar places" of this juz, only when it has groups of its own.
+        SimilarStudyEntryRow(
+            scope = StudyScope.juz(row.juz),
+            source = StudySource.JuzSheet,
+            wrap = { open -> closeThen(open) },
+        )
     }
 
     if (confirm) {

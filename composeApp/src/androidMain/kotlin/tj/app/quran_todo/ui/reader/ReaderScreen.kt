@@ -148,6 +148,9 @@ import tj.app.quran_todo.ui.bookmarks.BookmarkStore
 import tj.app.quran_todo.ui.i18n.rememberReadingCopy
 import tj.app.quran_todo.ui.navigation.LocalTafsirOpener
 import tj.app.quran_todo.ui.similar.SimilarStore
+import tj.app.quran_todo.ui.similar.SimilarStudyStore
+import tj.app.quran_todo.ui.similar.StudySource
+import tj.app.quran_todo.ui.i18n.rememberSimilarCopy
 import tj.app.quran_todo.common.mushaf.AyahKey
 import tj.app.quran_todo.ui.reader.components.BackToPageChip
 import tj.app.quran_todo.ui.reader.components.ReaderMenu
@@ -320,6 +323,11 @@ private fun ReaderContent(
     val revealed by viewModel.revealedArabic.collectAsState()
     val bookmarkStore = koinInject<BookmarkStore>()
     val similarStore = koinInject<SimilarStore>()
+    // M4: the menu item "Similar in this surah" only when the surah has groups of its own (the index is read).
+    val similarStudyStore = koinInject<SimilarStudyStore>()
+    val similarIndexReady by similarStudyStore.indexReady.collectAsState()
+    val similarLanguage = LocalAppLanguage.current
+    val similarStudyCopy = rememberSimilarCopy()
     val openTafsir = LocalTafsirOpener.current
     val bookmarks by bookmarkStore.bookmarks.collectAsState()
     val touchExploration = rememberTouchExploration()
@@ -681,6 +689,8 @@ private fun ReaderContent(
                         },
                         surahStatusLabel = copy.surahStatusTitle,
                         onSurahStatus = { sheet = ReaderSheet.Surah(SurahSheetPage.Menu) },
+                        similarLabel = if (similarIndexReady && similarStudyStore.studyCountSurah(surahNumber) > 0) similarStudyCopy.studyReaderMenu else null,
+                        onSimilar = { similarStudyStore.openSurah(surahNumber, StudySource.ReaderMenu, similarLanguage) },
                     )
                 },
             )

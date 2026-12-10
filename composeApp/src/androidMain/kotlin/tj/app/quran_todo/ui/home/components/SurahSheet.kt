@@ -80,6 +80,9 @@ import tj.app.quran_todo.ui.i18n.HomeCopy
 import tj.app.quran_todo.ui.motion.QhMotion
 import tj.app.quran_todo.ui.motion.orSnap
 import tj.app.quran_todo.ui.motion.pressable
+import tj.app.quran_todo.common.similar.StudyScope
+import tj.app.quran_todo.ui.similar.SimilarStudyEntryRow
+import tj.app.quran_todo.ui.similar.StudySource
 import tj.app.quran_todo.ui.theme.QhSpacing
 import tj.app.quran_todo.ui.theme.QhTheme
 
@@ -230,6 +233,12 @@ internal fun SurahSheet(
             tint = colors.primary,
             enabled = row.canOpen,
             onClick = tracked("choose_close_then_2") { closeThen(onListen) },
+        )
+        // M4: "Similar places" of this surah, only when it has groups of its own.
+        SimilarStudyEntryRow(
+            scope = StudyScope.surah(row.number),
+            source = StudySource.SurahSheet,
+            wrap = { open -> closeThen(open) },
         )
     }
 

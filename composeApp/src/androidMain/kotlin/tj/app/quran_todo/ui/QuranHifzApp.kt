@@ -157,6 +157,7 @@ import tj.app.quran_todo.ui.notes.NotesScreen
 import tj.app.quran_todo.ui.quiz.QuizMode
 import tj.app.quran_todo.ui.quiz.QuizScreen
 import tj.app.quran_todo.ui.similar.SimilarSheetHost
+import tj.app.quran_todo.ui.similar.SimilarStudyHost
 import tj.app.quran_todo.common.mushaf.AyahKey
 import tj.app.quran_todo.ui.reminder.ReminderOpenRequests
 import tj.app.quran_todo.ui.reminder.rememberReminderPermissionRequest
@@ -905,6 +906,12 @@ private fun AppNavigation() {
 
     // The sheet "Similar verses" (F6): one host over every screen; the ayah sheet, the mark of an ayah and the lesson only ask it to open.
     SimilarSheetHost(
+        onOpenReader = openReader,
+        onTellApart = { key -> navController.navigateOnce(Dest.TellApart(key.surah, key.ayah)) },
+    )
+
+    // M4: the screen "Similar places" of a juz or a surah (a full-screen dialog; the store's `study != null` means open).
+    SimilarStudyHost(
         onOpenReader = openReader,
         onTellApart = { key -> navController.navigateOnce(Dest.TellApart(key.surah, key.ayah)) },
     )
