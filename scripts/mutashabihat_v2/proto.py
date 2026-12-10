@@ -2,7 +2,7 @@
 """Prototype: phrase-level families of verbally similar Quran passages (mutashabihat lafziyya). stdlib only."""
 import collections, itertools, os, pickle, sys, time
 
-REPO = "/Users/azizjon/projects/quran_todo_kmp"
+REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 QURAN = REPO + "/composeApp/src/commonMain/composeResources/files/quran/quran-uthmani.tsv"
 CACHE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "families.pkl")
 
@@ -521,6 +521,15 @@ def finalize_family(C, members, depth=0):
         # no consensus at all: drop the most isolated candidate member and retry
         pass
     return fams
+
+# ---- display filter (ONE place; eval.py, export_review.py and scripts/build_mutashabihat.py read it from here) -----------------------
+DISPLAY_MAX = 15          # families with more members are not shown as "similar"
+DISPLAY_CONF = 30         # IDENTICAL repeats are shown from this confusability
+DISPLAY_FORK_CONF = 60    # FORK families are shown from this confusability; NEAR families at any confusability
+
+def display_ok(f):
+    """the display filter: at most DISPLAY_MAX members; NEAR families at any confusability, FORK from DISPLAY_FORK_CONF, IDENTICAL from DISPLAY_CONF"""
+    return len(f["members"]) <= DISPLAY_MAX and (f["kind"] == "NEAR" or f["confusability"] >= (DISPLAY_FORK_CONF if f["kind"] == "FORK" else DISPLAY_CONF))
 
 STANDALONE_CONJ = {"ثم"}
 FORK_BEFORE_N, FORK_AFTER_N = 2, 3

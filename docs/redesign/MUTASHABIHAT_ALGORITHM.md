@@ -276,3 +276,15 @@ M <id> <surah:ayah> <from>-<to> <ops: index:LETTER|SUBST|ADD|OMIT|ORDER,...>
 
 Пересборка: `python3 scripts/mutashabihat_v2/export_review.py <папка>` делает `data.json`; страница —
 `scripts/mutashabihat_v2/review_page/index.html` + шрифт `madinah_mushaf.ttf` как `mushaf.ttf`.
+
+## 11. M3: данные в приложении (2026-12-10)
+
+`scripts/build_mutashabihat.py` v2 запускает прототип и пишет `files/quran/similar.tsv` версии 2 (формат описан в шапке скрипта и в KDoc
+`SimilarIndex`): строки `F` (семья), `M` (место и отличия), `G`/`V` (правила). Пишутся только семьи под фильтром показа (порог в
+`mutashabihat_v2/proto.py`: `DISPLAY_*`) и повторы целого аята (вид `R`, как у ар-Рахмана): 1982 + 14 семей, 7102 места, 944 правила,
+512 КБ. `--check` сверяет файл со свежей сборкой, а каждое место при сборке раскодируется обратно (слова места и фразы совпадают).
+
+Старый API (`similar`, `repeats`, `count`, `has`, `ayahs`, `pairCount`) выводится из показываемых семей: оценка пары = уверенность лучшей
+общей семьи, порог вопроса «Различите» теперь 60. Лист «Похожие аяты» берёт 1–3 лучшие семьи аята и красит слова по отличиям мест
+(`SimilarFamily.differingWords`, без сравнения текстов). Правило сравнения слов из M1 (малая алиф, малые و/ي) есть в
+`normalizeSimilarWord`; `normalizeWord` для голоса не менялся. Экран M4 строится на `familiesIn`, `rulesOf`, `rulesIn`.

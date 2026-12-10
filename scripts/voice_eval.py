@@ -70,6 +70,39 @@ def normalize_word(word):
     return "".join(out)
 
 
+def normalize_similar_word(word):
+    """The comparison form for SIMILARITY of ayahs (the same as common/similar/WordNormalizer.kt `normalizeSimilarWord` and scripts/build_mutashabihat.py):
+    the normalize_word rules above, and in addition the dagger alef U+0670 is a real alef (except on a final alef maqsura) and a small waw / yeh
+    U+06E5 / U+06E6 inside a word is waw / yeh. The recitation check keeps normalize_word (voice recognition is not changed by this rule)."""
+    out = []
+    for idx, c in enumerate(word):
+        if c in "آأإٱ":
+            c = "ا"
+        elif c in "ىٮ":
+            c = "ي"
+        elif c == "ة":
+            c = "ه"
+        elif c in "ؤئ":
+            c = "ء"
+        elif c == "\u0670":
+            tail_letters = any(0x0621 <= ord(d) <= 0x064A and ord(d) != 0x0640 for d in word[idx + 1:])
+            if out and out[-1] == "ي" and not tail_letters:
+                continue
+            c = "ا"
+        elif c in "\u06E5\u06E6":
+            if any(0x0621 <= ord(d) <= 0x064A and ord(d) != 0x0640 for d in word[idx + 1:]):
+                c = "و" if c == "\u06E5" else "ي"
+        code = ord(c)
+        if 0x0621 <= code <= 0x063A or 0x0641 <= code <= 0x064A:
+            out.append(c)
+    return "".join(out)
+
+
+def similar_words_of(text):
+    """The words of a text as ayahs are compared for similarity (a token without a letter is no word)."""
+    return [w for w in (normalize_similar_word(t) for t in text.split()) if w]
+
+
 def words_of(text):
     """The normalized words of a text (a token without a letter is no word)."""
     result = []
@@ -211,17 +244,28 @@ def load_quran():
 
 
 def load_similar():
-    pairs = defaultdict(list)  # (surah, ayah) -> [(surah, ayah)] best first
+    """(surah, ayah) -> the other places of the shown phrase families that the ayah belongs to (similar.tsv v2: F and M lines), best family first.
+    The families are the ones of scripts/build_mutashabihat.py; a refrain (kind R: the whole ayah repeated) is no 'similar' place."""
+    family = {}  # id -> (confusability, kind)
+    members = defaultdict(list)  # id -> [(surah, ayah)]
     with open(SIMILAR, encoding="utf-8") as handle:
         for line in handle:
-            if not line.startswith("P\t"):
-                continue
-            fields = line.rstrip("\n").split("\t")
-            key = tuple(int(x) for x in fields[1].split(":"))
-            for item in fields[2:]:
-                other = item.split("=")[0]
-                pairs[key].append(tuple(int(x) for x in other.split(":")))
-    return pairs
+            if line.startswith("F\t"):
+                fields = line.rstrip("\n").split("\t")
+                family[int(fields[1])] = (int(fields[3]), fields[2])
+            elif line.startswith("M\t"):
+                fields = line.split("\t")
+                members[int(fields[1])].append(tuple(int(x) for x in fields[2].split(":")))
+    best = defaultdict(dict)  # (surah, ayah) -> {other: best confusability}
+    for fid, places in members.items():
+        confusability, kind = family[fid]
+        if kind == "R":
+            continue
+        for a in places:
+            for b in places:
+                if a != b and confusability > best[a].get(b, -1):
+                    best[a][b] = confusability
+    return {key: [other for other, _ in sorted(others.items(), key=lambda kv: (-kv[1], kv[0]))] for key, others in best.items()}
 
 
 # -- prepare ------------------------------------------------------------------------------------------------------------------
@@ -476,9 +520,14 @@ def similar_substitutions(passage, quran, similar):
     offset = 0
     for ayah in range(passage["first"], passage["last"] + 1):
         mine = words_of(quran[(passage["surah"], ayah)][1])
+        mine_sim = similar_words_of(quran[(passage["surah"], ayah)][1])
         for other in similar.get((passage["surah"], ayah), [])[:3]:
             theirs = words_of(quran[other][1])
-            matcher = difflib.SequenceMatcher(None, mine, theirs, autojunk=False)
+            theirs_sim = similar_words_of(quran[other][1])
+            if len(mine_sim) != len(mine) or len(theirs_sim) != len(theirs):
+                continue  # a token that is only a dagger alef: the two splits would not line up
+            # compared by the similarity rule (spelling of the mushaf is no difference), the word that goes in is the recitation form
+            matcher = difflib.SequenceMatcher(None, mine_sim, theirs_sim, autojunk=False)
             for tag, i1, i2, j1, j2 in matcher.get_opcodes():
                 if tag == "replace" and i2 - i1 == 1 and j2 - j1 == 1:
                     options.append((offset + i1, theirs[j1]))

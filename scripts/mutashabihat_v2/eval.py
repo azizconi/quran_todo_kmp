@@ -19,9 +19,7 @@ REFS = [
  ("7:73","11:61"),("28:20","36:20"),("3:40","3:47"),("6:95","3:27"),("2:48","2:123"),("7:12","38:76"),
  ("11:39","39:40"),("11:93","39:39"),("6:135","39:39"),("11:93","6:135"),
 ]
-DISPLAY_MAX = 15      # display filter: families with more members are not shown as "similar"
-DISPLAY_CONF = 30
-DISPLAY_FORK_CONF = 60   # FORK families are shown from this confusability (like IDENTICAL before)
+# DISPLAY_MAX / DISPLAY_CONF / DISPLAY_FORK_CONF and display_ok come from proto (one place for the thresholds)
 
 def fams_of(C, fams, key):
     ai = C.index_of[key]
@@ -76,10 +74,6 @@ def waqar_recall(C, fams, gp, kinds=("NEAR", "IDENTICAL", "FORK"), conf=0, maxn=
     idx = link_index(C, sel)
     ok = sum(pair_found(C, idx, s, m) for s, m, _, _ in gp)
     return ok
-
-def display_ok(f):
-    """the proposed display filter: at most 15 members; NEAR families at any confusability (judged noise 6%), IDENTICAL repeats only from confusability 30 (below it 22% noise)"""
-    return len(f["members"]) <= DISPLAY_MAX and (f["kind"] == "NEAR" or f["confusability"] >= (DISPLAY_FORK_CONF if f["kind"] == "FORK" else 30))
 
 def waqar_table(C, fams, gp, out):
     n = len(gp)
