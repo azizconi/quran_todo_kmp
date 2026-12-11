@@ -84,7 +84,7 @@ private fun baseTrustCopy(language: AppLanguage): TrustCopy = when (language) {
             ),
             PrivacyPoint(
                 "No ads",
-                "There are no ads in the app, and your data is never sold. To measure which of our Instagram or Facebook ads led to an install, the Meta SDK receives install and open events, device info, your IP address and the Google advertising ID. You can reset the ID in Android settings.",
+                "There are no ads in the app, and your data is never sold. To measure which of our ads (Instagram, Facebook, Google) led to an install, the Meta SDK and Firebase receive install and open events, device info, your IP address and the Google advertising ID. You can reset the ID in Android settings.",
             ),
             PrivacyPoint(
                 "Deleting data",
@@ -140,7 +140,7 @@ private fun baseTrustCopy(language: AppLanguage): TrustCopy = when (language) {
             ),
             PrivacyPoint(
                 "Без рекламы",
-                "В приложении нет рекламы, а ваши данные не продаются. Чтобы понять, какая наша реклама в Instagram или Facebook привела к установке, SDK Meta получает события установки и запуска, данные об устройстве, IP-адрес и рекламный идентификатор Google. Его можно сбросить в настройках Android.",
+                "В приложении нет рекламы, а ваши данные не продаются. Чтобы понять, какая наша реклама (Instagram, Facebook, Google) привела к установке, SDK Meta и Firebase получают события установки и запуска, данные об устройстве, IP-адрес и рекламный идентификатор Google. Его можно сбросить в настройках Android.",
             ),
             PrivacyPoint(
                 "Удаление данных",
@@ -196,7 +196,7 @@ private fun baseTrustCopy(language: AppLanguage): TrustCopy = when (language) {
             ),
             PrivacyPoint(
                 "Бе реклама",
-                "Дар барнома реклама нест ва маълумоти шумо фурӯхта намешавад. Барои фаҳмидани он ки кадом рекламаи мо дар Instagram ё Facebook ба насб оварда расонд, SDK-и Meta рӯйдодҳои насб ва кушодан, маълумоти дастгоҳ, IP-суроға ва шиносаи таблиғотии Google-ро мегирад. Онро дар танзимоти Android барқарор кардан мумкин аст.",
+                "Дар барнома реклама нест ва маълумоти шумо фурӯхта намешавад. Барои фаҳмидани он ки кадом рекламаи мо (Instagram, Facebook, Google) ба насб оварда расонд, SDK-и Meta ва Firebase рӯйдодҳои насб ва кушодан, маълумоти дастгоҳ, IP-суроға ва шиносаи таблиғотии Google-ро мегиранд. Онро дар танзимоти Android барқарор кардан мумкин аст.",
             ),
             PrivacyPoint(
                 "Нест кардани маълумот",
@@ -252,7 +252,7 @@ private fun baseTrustCopy(language: AppLanguage): TrustCopy = when (language) {
             ),
             PrivacyPoint(
                 "Reklamasiz",
-                "Ilovada reklama yo‘q, ma’lumotlaringiz sotilmaydi. Instagram yoki Facebook’dagi qaysi reklamamiz o‘rnatishga olib kelganini bilish uchun Meta SDK o‘rnatish va ochish hodisalarini, qurilma ma’lumotlarini, IP-manzilingizni va Google reklama identifikatorini oladi. Uni Android sozlamalarida tiklash mumkin.",
+                "Ilovada reklama yo‘q, ma’lumotlaringiz sotilmaydi. Qaysi reklamamiz (Instagram, Facebook, Google) o‘rnatishga olib kelganini bilish uchun Meta SDK va Firebase o‘rnatish va ochish hodisalarini, qurilma ma’lumotlarini, IP-manzilingizni va Google reklama identifikatorini oladi. Uni Android sozlamalarida tiklash mumkin.",
             ),
             PrivacyPoint(
                 "Ma’lumotlarni o‘chirish",
@@ -308,7 +308,7 @@ private fun baseTrustCopy(language: AppLanguage): TrustCopy = when (language) {
             ),
             PrivacyPoint(
                 "Reklam yok",
-                "Uygulamada reklam yoktur; verileriniz satılmaz. Instagram veya Facebook’taki hangi reklamımızın kuruluma yol açtığını ölçmek için Meta SDK’sı kurulum ve açılış olaylarını, cihaz bilgilerini, IP adresinizi ve Google reklam kimliğini alır. Kimliği Android ayarlarından sıfırlayabilirsiniz.",
+                "Uygulamada reklam yoktur; verileriniz satılmaz. Hangi reklamımızın (Instagram, Facebook, Google) kuruluma yol açtığını ölçmek için Meta SDK’sı ve Firebase kurulum ve açılış olaylarını, cihaz bilgilerini, IP adresinizi ve Google reklam kimliğini alır. Kimliği Android ayarlarından sıfırlayabilirsiniz.",
             ),
             PrivacyPoint(
                 "Verileri silme",
