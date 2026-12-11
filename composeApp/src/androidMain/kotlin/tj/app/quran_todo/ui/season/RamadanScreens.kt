@@ -8,6 +8,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -110,7 +112,7 @@ fun RamadanHubScreen(
             RamadanPhase.AFTER -> copy.hubAfter
             RamadanPhase.OUTSIDE -> copy.hubOutside
         }
-        QhCard(Modifier.staggeredEnter(0, stagger), style = QhCardStyle.Hero, contentPadding = androidx.compose.foundation.layout.PaddingValues(QhSpacing.cardLarge)) {
+        QhCard(Modifier.fillMaxWidth().staggeredEnter(0, stagger), style = QhCardStyle.Hero, contentPadding = androidx.compose.foundation.layout.PaddingValues(QhSpacing.cardLarge)) {
             Text(copy.hubTitle.uppercase(), style = QhTheme.type.overline, color = colors.primary)
             Spacer(Modifier.height(QhSpacing.x1))
             Text(headline, style = QhTheme.type.title1, color = colors.ink)
@@ -155,7 +157,7 @@ fun RamadanHubScreen(
         }
         if (ui.phase == RamadanPhase.DURING || ui.phase == RamadanPhase.BEFORE) {
             val state = ui.khatm
-            QhCard(Modifier.staggeredEnter(1, stagger), onClick = if (state != null) tracked("ramadan_khatm_card_open", onOpenKhatm) else null) {
+            QhCard(Modifier.fillMaxWidth().staggeredEnter(1, stagger), onClick = if (state != null) tracked("ramadan_khatm_card_open", onOpenKhatm) else null) {
                 Text(khatmCopy.title, style = QhTheme.type.title2, color = colors.ink)
                 Spacer(Modifier.height(QhSpacing.x2))
                 if (state != null) {
@@ -190,7 +192,7 @@ fun RamadanHubScreen(
 @Composable
 private fun OffSeasonState(headline: String, body: String, prepare: String?) {
     val colors = QhTheme.colors
-    QhCard(style = QhCardStyle.Hero, contentPadding = androidx.compose.foundation.layout.PaddingValues(QhSpacing.cardLarge)) {
+    QhCard(Modifier.fillMaxWidth(), style = QhCardStyle.Hero, contentPadding = androidx.compose.foundation.layout.PaddingValues(QhSpacing.cardLarge)) {
         Text(headline, style = QhTheme.type.title1, color = colors.ink)
         Spacer(Modifier.height(QhSpacing.x1))
         Text(body, style = QhTheme.type.callout, color = colors.inkSecondary)
@@ -204,7 +206,7 @@ private fun OffSeasonState(headline: String, body: String, prepare: String?) {
 @Composable
 private fun EntryRow(title: String, body: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val colors = QhTheme.colors
-    QhCard(modifier, onClick = onClick) {
+    QhCard(modifier.fillMaxWidth(), onClick = onClick) {
         Text(title, style = QhTheme.type.title2, color = colors.ink)
         Spacer(Modifier.height(QhSpacing.x1))
         Text(body, style = QhTheme.type.callout, color = colors.inkSecondary)
@@ -263,7 +265,7 @@ private fun NightCard(
     modifier: Modifier = Modifier,
 ) {
     val colors = QhTheme.colors
-    QhCard(modifier, style = if (night.tonight) QhCardStyle.Hero else QhCardStyle.Standard) {
+    QhCard(modifier.fillMaxWidth(), style = if (night.tonight) QhCardStyle.Hero else QhCardStyle.Standard) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(copy.nightLabel(night.night), style = QhTheme.type.title2, color = colors.ink, modifier = Modifier.weight(1f))
             if (night.tonight) Text(copy.tonight, style = QhTheme.type.overline, color = colors.primary)
@@ -305,6 +307,7 @@ private fun NightCard(
 }
 
 /** The khatm by prayers (`Dest.KhatmByPrayers`): the pages after each prayer, spread over the days left of Ramadan. */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun KhatmByPrayersScreen(onBack: () -> Unit, onOpenMushaf: (page: Int) -> Unit) {
     val viewModel = koinViewModel<RamadanViewModel>()
@@ -328,7 +331,7 @@ fun KhatmByPrayersScreen(onBack: () -> Unit, onOpenMushaf: (page: Int) -> Unit) 
                 prepare = if (ui.phase == RamadanPhase.BEFORE) copy.prayersPrepare else null,
             )
         }
-        QhCard(Modifier.staggeredEnter(0, stagger)) {
+        QhCard(Modifier.fillMaxWidth().staggeredEnter(0, stagger)) {
             Text(copy.cityTitle, style = QhTheme.type.overline, color = colors.inkSecondary)
             Spacer(Modifier.height(QhSpacing.x1))
             QhButton(
@@ -342,7 +345,7 @@ fun KhatmByPrayersScreen(onBack: () -> Unit, onOpenMushaf: (page: Int) -> Unit) 
             Text(copy.cityHint, style = QhTheme.type.callout, color = colors.inkSecondary)
         }
         QhSectionHeader(copy.prayersChoose)
-        Row(horizontalArrangement = Arrangement.spacedBy(QhSpacing.x2)) {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(QhSpacing.x2), verticalArrangement = Arrangement.spacedBy(QhSpacing.x2)) {
             KhatmByPrayersPlanner.FIVE_PRAYERS.forEach { prayer ->
                 val selected = prayer in ui.prayers
                 QhChip(
@@ -361,7 +364,7 @@ fun KhatmByPrayersScreen(onBack: () -> Unit, onOpenMushaf: (page: Int) -> Unit) 
             ui.city == null -> Text(copy.pickCityFirst, style = QhTheme.type.body, color = colors.inkSecondary)
             plan == null -> Text(copy.allRead, style = QhTheme.type.title2, color = colors.ink)
             else -> {
-                QhCard(Modifier.staggeredEnter(1, stagger), style = QhCardStyle.Hero) {
+                QhCard(Modifier.fillMaxWidth().staggeredEnter(1, stagger), style = QhCardStyle.Hero) {
                     Text(copy.pagesLeft(plan.pagesLeft, plan.daysLeft), style = QhTheme.type.title2, color = colors.ink)
                     Text(copy.perPrayer(plan.pagesPerSlot), style = QhTheme.type.callout, color = colors.inkSecondary)
                 }
@@ -426,7 +429,7 @@ private fun SlotRow(
     onMark: () -> Unit,
 ) {
     val colors = QhTheme.colors
-    QhCard(onClick = tracked("slot_row_read", onRead), style = if (highlighted) QhCardStyle.Hero else QhCardStyle.Standard) {
+    QhCard(Modifier.fillMaxWidth(), onClick = tracked("slot_row_read", onRead), style = if (highlighted) QhCardStyle.Hero else QhCardStyle.Standard) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text(copy.prayerName(slot.prayer), style = QhTheme.type.title2, color = colors.ink)
@@ -478,7 +481,7 @@ fun RamadanSummaryScreen(onBack: () -> Unit) {
             Text(line, style = QhTheme.type.body, color = colors.inkSecondary)
             return@AboutScaffold
         }
-        QhCard(Modifier.staggeredEnter(0, stagger), style = QhCardStyle.Hero) {
+        QhCard(Modifier.fillMaxWidth().staggeredEnter(0, stagger), style = QhCardStyle.Hero) {
             if (summary.khatmComplete) {
                 Text(copy.khatmDone, style = QhTheme.type.title1, color = colors.primary)
                 Spacer(Modifier.height(QhSpacing.x2))
@@ -488,7 +491,7 @@ fun RamadanSummaryScreen(onBack: () -> Unit) {
             SummaryLine(copy.rowLessonDays, summary.lessonDays)
             SummaryLine(copy.rowAyahs, summary.newAyahs)
         }
-        QhCard(Modifier.staggeredEnter(1, stagger)) {
+        QhCard(Modifier.fillMaxWidth().staggeredEnter(1, stagger)) {
             QhSwitchRow(title = copy.captionToggle, checked = ui.captionOn, onCheckedChange = trackedValue("ramadan_summary_screen_set_summary_caption", viewModel::setSummaryCaption))
         }
         QhButton(

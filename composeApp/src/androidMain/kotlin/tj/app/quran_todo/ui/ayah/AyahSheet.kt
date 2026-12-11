@@ -48,6 +48,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -193,13 +194,16 @@ fun AyahSheet(
                             ) { tint -> BookmarkRibbon(filled = ui.bookmarked, tint = tint) }
                         }
                         Cascade(80) {
-                            Box {
+                            val density = androidx.compose.ui.platform.LocalDensity.current
+                            var shareAnchor by remember { mutableStateOf(60.dp) }
+                            Box(Modifier.onSizeChanged { shareAnchor = with(density) { it.width.toDp() } }) {
                                 RoundAction(
                                     label = copy.share,
                                     onClick = tracked("ayah_sheet_share_open") { shareOpen = true },
                                 ) { tint -> Icon(Icons.Rounded.Share, contentDescription = null, tint = tint, modifier = Modifier.size(24.dp)) }
                                 ShareMenu(
                                     expanded = shareOpen,
+                                    anchorWidth = shareAnchor,
                                     copy = copy,
                                     onImage = {
                                         shareOpen = false

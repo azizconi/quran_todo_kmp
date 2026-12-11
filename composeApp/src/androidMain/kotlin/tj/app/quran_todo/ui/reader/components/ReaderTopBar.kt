@@ -74,13 +74,18 @@ fun ReaderTopBar(
             // The bar sits over the list: taps on its empty part must not reach the ayahs behind it.
             .pointerInput(Unit) { }
             .drawBehind {
-                // The text goes under the bar and fades out: page colour to transparent, status bar included.
+                // The bar is a solid page-colour backing (status bar included) so the text never shows between the buttons and under the
+                // title; only a short strip below it fades out, drawn outside the bar's own bounds.
+                drawRect(colors.readerBg)
+                val fade = 20.dp.toPx()
                 drawRect(
-                    Brush.verticalGradient(
-                        0f to colors.readerBg,
-                        0.55f to colors.readerBg,
-                        1f to colors.readerBg.copy(alpha = 0f),
+                    brush = Brush.verticalGradient(
+                        colors = listOf(colors.readerBg, colors.readerBg.copy(alpha = 0f)),
+                        startY = size.height,
+                        endY = size.height + fade,
                     ),
+                    topLeft = androidx.compose.ui.geometry.Offset(0f, size.height),
+                    size = androidx.compose.ui.geometry.Size(size.width, fade),
                 )
             }
             .statusBarsPadding(),

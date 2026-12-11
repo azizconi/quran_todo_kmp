@@ -671,7 +671,7 @@ private fun AppNavigation() {
                         MySurahsScreen(
                             onBack = { navController.popOnce() },
                             onOpenSurah = { surah -> openReader(Dest.Reader(surah = surah, origin = "my_surahs")) },
-                            onOpenPlan = { navController.navigateOnce(Dest.Plan) },
+                            onStartLesson = { navController.navigateOnce(Dest.Lesson) },
                         )
                     }
                 }

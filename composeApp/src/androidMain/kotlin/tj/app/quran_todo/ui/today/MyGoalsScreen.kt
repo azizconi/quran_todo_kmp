@@ -24,6 +24,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import tj.app.quran_todo.ui.adaptive.readableWidth
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.rounded.MenuBook
@@ -150,6 +151,7 @@ fun MyGoalsScreen(
             Modifier
                 .fillMaxSize()
                 .verticalScroll(scrollState)
+                .readableWidth()
                 .padding(
                     start = QhSpacing.screen,
                     end = QhSpacing.screen,

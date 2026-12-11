@@ -17,6 +17,9 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
+import androidx.compose.ui.unit.sp
+import tj.app.quran_todo.common.theme.LocalReadingFontStyle
+import tj.app.quran_todo.common.utils.getQuranFontFamily
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
@@ -160,8 +163,20 @@ private fun FontSample(option: MushafFontChoice) {
         val unit = (maxWidth.value / 12.4f).coerceAtMost(30f)
         val size = if (option.compact) unit * PageGeometry.compactGain() else unit
         if (page == null) {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
-                repeat(MushafFontChoice.SAMPLE_LINES) { Box(Modifier.fillMaxWidth(0.8f).height(14.dp).clip(RoundedCornerShape(7.dp)).background(PaperInk.copy(alpha = 0.08f))) }
+            // Not fetched yet (a fresh install, or offline): the bundled text of Al-Fatihah in the reading font, never grey bars.
+            Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+                    Text(
+                        text = "ٱلْحَمْدُ لِلَّهِ رَبِّ ٱلْعَٰلَمِينَ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ",
+                        style = QhTheme.type.body.copy(
+                            fontFamily = getQuranFontFamily(LocalReadingFontStyle.current),
+                            fontSize = (unit * 0.9f).sp,
+                            lineHeight = (unit * 1.8f).sp,
+                            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                        ),
+                        color = PaperInk,
+                    )
+                }
             }
         } else {
             val family = remember(page.fontPath) { FontFamily(Font(File(page.fontPath))) }

@@ -61,7 +61,7 @@ import tj.app.quran_todo.ui.theme.QhTheme
 enum class PlayerSheetValue { Collapsed, Expanded }
 
 /** The expanded sheet takes this share of the height of the window. */
-private const val ExpandedFraction = 0.74f
+private const val ExpandedFraction = 0.86f
 
 /** Share of the way the sheet has to travel before a release lets it settle on the other side. */
 private const val SettleThreshold = 0.35f

@@ -2,7 +2,6 @@ package tj.app.quran_todo.ui.onboarding
 
 import tj.app.quran_todo.common.analytics.tracked
 import androidx.compose.foundation.background
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -101,7 +100,8 @@ internal fun MeasuresStep(
     }
     if (knownOpen) {
         QhSheet(onDismiss = { knownOpen = false }) {
-            Column(Modifier.weight(1f, fill = false).verticalScroll(androidx.compose.foundation.rememberScrollState())) {
+            // KnownStep scrolls itself (StepColumn); a second scroll around it measures it with infinite height and crashes.
+            Box(Modifier.weight(1f, fill = false)) {
                 KnownStep(copy = copy, planCopy = planCopy, ui = ui, onToggle = onToggleKnown, onAdd = onAddKnown)
             }
             Spacer(Modifier.height(QhSpacing.x2))

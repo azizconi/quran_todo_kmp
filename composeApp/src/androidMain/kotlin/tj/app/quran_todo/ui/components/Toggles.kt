@@ -172,6 +172,8 @@ fun QhValueRow(
     icon: ImageVector? = null,
     iconTint: Color = QhTheme.colors.primary,
     enabled: Boolean = true,
+    /** Lines the value may take beside the title (2 by default); a name that must stay on one line passes 1. */
+    valueMaxLines: Int = 2,
 ) {
     val stacked = LocalDensity.current.fontScale >= StackedFontScale
     SettingsRow(
@@ -205,7 +207,7 @@ fun QhValueRow(
                     style = QhTheme.type.callout,
                     color = QhTheme.colors.inkSecondary,
                     textAlign = TextAlign.End,
-                    maxLines = 2,
+                    maxLines = valueMaxLines,
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f, fill = false),
                 )

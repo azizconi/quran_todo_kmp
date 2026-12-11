@@ -74,6 +74,7 @@ import tj.app.quran_todo.ui.undo.UndoBar
 import tj.app.quran_todo.ui.undo.UndoKind
 import tj.app.quran_todo.ui.undo.rememberUndoHandle
 import tj.app.quran_todo.ui.undo.undoRowMotion
+import tj.app.quran_todo.ui.adaptive.readableWidth
 import tj.app.quran_todo.ui.season.FeatureLead
 
 /**
@@ -119,7 +120,7 @@ fun NotesScreen(
             ) {}
 
             // Nothing yet: the lead line says what notes are, the empty state teaches the first one and goes to where it is made.
-            ui.total == 0 -> Column(Modifier.fillMaxSize().padding(top = topPadding).padding(horizontal = QhSpacing.screen)) {
+            ui.total == 0 -> Column(Modifier.fillMaxSize().padding(top = topPadding).readableWidth().padding(horizontal = QhSpacing.screen)) {
                 FeatureLead(FeatureId.NOTES)
                 Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
                     StateView(StateScreen.NOTES, StateKind.EMPTY) {
