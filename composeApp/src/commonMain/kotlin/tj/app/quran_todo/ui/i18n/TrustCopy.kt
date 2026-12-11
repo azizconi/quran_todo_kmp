@@ -76,7 +76,7 @@ private fun baseTrustCopy(language: AppLanguage): TrustCopy = when (language) {
             ),
             PrivacyPoint(
                 "Anonymous statistics",
-                "Firebase collects anonymous usage events (screens, taps, which surahs are read and for how long), the device model, the Android version and crash reports, without an advertising ID, notes or search text. It helps us see what works and fix problems.",
+                "Firebase collects anonymous usage events (screens, taps, which surahs are read and for how long), the device model, the Android version and crash reports, without notes or search text. It helps us see what works and fix problems.",
             ),
             PrivacyPoint(
                 "Few permissions",
@@ -84,7 +84,7 @@ private fun baseTrustCopy(language: AppLanguage): TrustCopy = when (language) {
             ),
             PrivacyPoint(
                 "No ads",
-                "There are no ads, and your data is never sold or shared for advertising.",
+                "There are no ads in the app, and your data is never sold. To measure which of our Instagram or Facebook ads led to an install, the Meta SDK receives install and open events, device info, your IP address and the Google advertising ID. You can reset the ID in Android settings.",
             ),
             PrivacyPoint(
                 "Deleting data",
@@ -132,7 +132,7 @@ private fun baseTrustCopy(language: AppLanguage): TrustCopy = when (language) {
             ),
             PrivacyPoint(
                 "Анонимная статистика",
-                "Firebase собирает анонимные события использования (экраны, нажатия, какие суры читают и сколько времени), модель устройства, версию Android и отчёты о сбоях — без рекламного идентификатора, заметок и текста поиска. Так мы видим, что работает, и исправляем ошибки.",
+                "Firebase собирает анонимные события использования (экраны, нажатия, какие суры читают и сколько времени), модель устройства, версию Android и отчёты о сбоях — без заметок и текста поиска. Так мы видим, что работает, и исправляем ошибки.",
             ),
             PrivacyPoint(
                 "Минимум разрешений",
@@ -140,7 +140,7 @@ private fun baseTrustCopy(language: AppLanguage): TrustCopy = when (language) {
             ),
             PrivacyPoint(
                 "Без рекламы",
-                "В приложении нет рекламы, а ваши данные не продаются и не передаются для рекламы.",
+                "В приложении нет рекламы, а ваши данные не продаются. Чтобы понять, какая наша реклама в Instagram или Facebook привела к установке, SDK Meta получает события установки и запуска, данные об устройстве, IP-адрес и рекламный идентификатор Google. Его можно сбросить в настройках Android.",
             ),
             PrivacyPoint(
                 "Удаление данных",
@@ -188,7 +188,7 @@ private fun baseTrustCopy(language: AppLanguage): TrustCopy = when (language) {
             ),
             PrivacyPoint(
                 "Омори беном",
-                "Firebase рӯйдодҳои беномии истифода (экранҳо, пахшкуниҳо, кадом сураҳо ва чӣ қадар хонда мешаванд), модели дастгоҳ, версияи Android ва ҳисоботи садамаҳоро ҷамъ мекунад — бе шиносаи таблиғотӣ, ёддоштҳо ва матни ҷустуҷӯ. Ин ба мо кӯмак мекунад, ки хатоҳоро ислоҳ кунем.",
+                "Firebase рӯйдодҳои беномии истифода (экранҳо, пахшкуниҳо, кадом сураҳо ва чӣ қадар хонда мешаванд), модели дастгоҳ, версияи Android ва ҳисоботи садамаҳоро ҷамъ мекунад — бе ёддоштҳо ва матни ҷустуҷӯ. Ин ба мо кӯмак мекунад, ки хатоҳоро ислоҳ кунем.",
             ),
             PrivacyPoint(
                 "Иҷозатҳои ками зарурӣ",
@@ -196,7 +196,7 @@ private fun baseTrustCopy(language: AppLanguage): TrustCopy = when (language) {
             ),
             PrivacyPoint(
                 "Бе реклама",
-                "Дар барнома реклама нест ва маълумоти шумо барои реклама фурӯхта ё дода намешавад.",
+                "Дар барнома реклама нест ва маълумоти шумо фурӯхта намешавад. Барои фаҳмидани он ки кадом рекламаи мо дар Instagram ё Facebook ба насб оварда расонд, SDK-и Meta рӯйдодҳои насб ва кушодан, маълумоти дастгоҳ, IP-суроға ва шиносаи таблиғотии Google-ро мегирад. Онро дар танзимоти Android барқарор кардан мумкин аст.",
             ),
             PrivacyPoint(
                 "Нест кардани маълумот",
@@ -244,7 +244,7 @@ private fun baseTrustCopy(language: AppLanguage): TrustCopy = when (language) {
             ),
             PrivacyPoint(
                 "Anonim statistika",
-                "Firebase anonim foydalanish hodisalarini (ekranlar, bosishlar, qaysi suralar va qancha vaqt o‘qiladi), qurilma modelini, Android versiyasini va xatolik hisobotlarini yig‘adi — reklama identifikatori, qaydlar va qidiruv matnisiz. Bu bizga xatolarni tuzatishga yordam beradi.",
+                "Firebase anonim foydalanish hodisalarini (ekranlar, bosishlar, qaysi suralar va qancha vaqt o‘qiladi), qurilma modelini, Android versiyasini va xatolik hisobotlarini yig‘adi — qaydlar va qidiruv matnisiz. Bu bizga xatolarni tuzatishga yordam beradi.",
             ),
             PrivacyPoint(
                 "Kam ruxsatlar",
@@ -252,7 +252,7 @@ private fun baseTrustCopy(language: AppLanguage): TrustCopy = when (language) {
             ),
             PrivacyPoint(
                 "Reklamasiz",
-                "Ilovada reklama yo‘q, ma’lumotlaringiz sotilmaydi va reklama uchun berilmaydi.",
+                "Ilovada reklama yo‘q, ma’lumotlaringiz sotilmaydi. Instagram yoki Facebook’dagi qaysi reklamamiz o‘rnatishga olib kelganini bilish uchun Meta SDK o‘rnatish va ochish hodisalarini, qurilma ma’lumotlarini, IP-manzilingizni va Google reklama identifikatorini oladi. Uni Android sozlamalarida tiklash mumkin.",
             ),
             PrivacyPoint(
                 "Ma’lumotlarni o‘chirish",
@@ -300,7 +300,7 @@ private fun baseTrustCopy(language: AppLanguage): TrustCopy = when (language) {
             ),
             PrivacyPoint(
                 "Anonim istatistikler",
-                "Firebase; anonim kullanım olaylarını (ekranlar, dokunuşlar, hangi surelerin ne kadar okunduğu), cihaz modelini, Android sürümünü ve çökme raporlarını toplar — reklam kimliği, not ve arama metni olmadan. Neyin işe yaradığını görmemize ve hataları düzeltmemize yardımcı olur.",
+                "Firebase; anonim kullanım olaylarını (ekranlar, dokunuşlar, hangi surelerin ne kadar okunduğu), cihaz modelini, Android sürümünü ve çökme raporlarını toplar — not ve arama metni olmadan. Neyin işe yaradığını görmemize ve hataları düzeltmemize yardımcı olur.",
             ),
             PrivacyPoint(
                 "Az izin",
@@ -308,7 +308,7 @@ private fun baseTrustCopy(language: AppLanguage): TrustCopy = when (language) {
             ),
             PrivacyPoint(
                 "Reklam yok",
-                "Uygulamada reklam yoktur; verileriniz satılmaz ve reklam amacıyla paylaşılmaz.",
+                "Uygulamada reklam yoktur; verileriniz satılmaz. Instagram veya Facebook’taki hangi reklamımızın kuruluma yol açtığını ölçmek için Meta SDK’sı kurulum ve açılış olaylarını, cihaz bilgilerini, IP adresinizi ve Google reklam kimliğini alır. Kimliği Android ayarlarından sıfırlayabilirsiniz.",
             ),
             PrivacyPoint(
                 "Verileri silme",
