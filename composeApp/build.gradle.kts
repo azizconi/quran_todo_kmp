@@ -98,6 +98,8 @@ kotlin {
             implementation(libs.androidx.lifecycle.process)
             implementation(libs.firebase.analytics)
             implementation(libs.firebase.crashlytics)
+            // Meta SDK (core only): install attribution for Meta app-install ads. Starts only for real people, see MetaAttribution.
+            implementation(libs.facebook.core)
             // Google Play: the in-app review card after a lesson and the in-app update of a new version.
             implementation(libs.play.review.ktx)
             implementation(libs.play.app.update.ktx)

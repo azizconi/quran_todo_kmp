@@ -16,6 +16,8 @@ plugins {
 // release.keyPassword) or, for CI, from the environment (RELEASE_STORE_FILE, RELEASE_STORE_PASSWORD,
 // RELEASE_KEY_ALIAS, RELEASE_KEY_PASSWORD). When any of them is missing the release is built unsigned and
 // the Gradle configuration still succeeds. Never write the values into a tracked file: see docs/RELEASE.md.
+// The Meta (Facebook) client token for install attribution comes from local.properties (facebook.clientToken) or the environment
+// (FACEBOOK_CLIENT_TOKEN). Never write it into a tracked file. Without it the build still succeeds and the Meta SDK never starts.
 val localProperties = Properties().apply {
     val file = rootProject.file("local.properties")
     if (file.exists()) file.inputStream().use { load(it) }
@@ -23,6 +25,8 @@ val localProperties = Properties().apply {
 
 fun releaseSetting(property: String, environment: String): String? =
     (localProperties.getProperty(property) ?: System.getenv(environment))?.trim()?.takeIf { it.isNotEmpty() }
+
+val facebookClientToken: String = releaseSetting("facebook.clientToken", "FACEBOOK_CLIENT_TOKEN").orEmpty()
 
 val releaseStoreFile: File? = releaseSetting("release.storeFile", "RELEASE_STORE_FILE")
     ?.let { path -> rootProject.file(path) }
@@ -64,6 +68,7 @@ android {
         targetSdk = libs.versions.android.targetSdk.get().toInt()
         versionCode = 10
         versionName = "2.0.2"
+        manifestPlaceholders["facebookClientToken"] = facebookClientToken
     }
     packaging {
         resources {

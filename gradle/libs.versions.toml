@@ -42,6 +42,7 @@ lifecycleViewModel = "2.8.2"
 firebaseBom = "32.7.4"
 googleServices = "4.4.2"
 firebaseCrashlyticsPlugin = "3.0.2"
+facebookSdk = "19.0.1"
 playReview = "2.0.2"
 playAppUpdate = "2.1.0"
 onnxruntime = "1.25.1"
@@ -106,6 +107,7 @@ ktor-client-auth = { module = "io.ktor:ktor-client-auth", version.ref = "ktor" }
 firebase-bom = { module = "com.google.firebase:firebase-bom", version.ref = "firebaseBom" }
 firebase-analytics = { module = "com.google.firebase:firebase-analytics-ktx" }
 firebase-crashlytics = { module = "com.google.firebase:firebase-crashlytics-ktx" }
+facebook-core = { module = "com.facebook.android:facebook-core", version.ref = "facebookSdk" }
 play-review-ktx = { module = "com.google.android.play:review-ktx", version.ref = "playReview" }
 play-app-update-ktx = { module = "com.google.android.play:app-update-ktx", version.ref = "playAppUpdate" }
 adhan2 = { module = "com.batoulapps.adhan:adhan2", version.ref = "adhan2" }

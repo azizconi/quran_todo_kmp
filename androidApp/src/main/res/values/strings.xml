@@ -1,3 +1,5 @@
 <resources>
     <string name="app_name">Quran Hifz</string>
+    <!-- Public Meta app id (not a secret); the client token is not committed. -->
+    <string name="facebook_app_id" translatable="false">1583544383826118</string>
 </resources>

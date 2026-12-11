@@ -3,10 +3,9 @@
     xmlns:tools="http://schemas.android.com/tools">
 
     <uses-permission android:name="android.permission.INTERNET" />
-    <!-- No ads and no advertising ID: drop the permissions that Firebase Analytics merges in for it. -->
-    <uses-permission android:name="com.google.android.gms.permission.AD_ID" tools:node="remove" />
-    <uses-permission android:name="android.permission.ACCESS_ADSERVICES_AD_ID" tools:node="remove" />
-    <uses-permission android:name="android.permission.ACCESS_ADSERVICES_ATTRIBUTION" tools:node="remove" />
+    <!-- The advertising ID permissions (AD_ID, ACCESS_ADSERVICES_*) are kept for Meta install attribution: the Meta SDK reads the ID
+         only in real-user builds (MetaAttribution, gated by AppTelemetry.staysLocal). Firebase itself still never reads it
+         (google_analytics_adid_collection_enabled=false). -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <!-- Splash haptic primitives (normal permission, no prompt). -->
     <uses-permission android:name="android.permission.VIBRATE" />
@@ -58,6 +57,23 @@
             android:value="false" />
         <meta-data
             android:name="google_analytics_default_allow_ad_personalization_signals"
+            android:value="false" />
+        <!-- Meta SDK (install attribution): everything starts switched off; MetaAttribution switches it on in code, only for real people
+             and only when facebook.clientToken is set (empty value = the SDK never starts). -->
+        <meta-data
+            android:name="com.facebook.sdk.ApplicationId"
+            android:value="@string/facebook_app_id" />
+        <meta-data
+            android:name="com.facebook.sdk.ClientToken"
+            android:value="${facebookClientToken}" />
+        <meta-data
+            android:name="com.facebook.sdk.AutoInitEnabled"
+            android:value="false" />
+        <meta-data
+            android:name="com.facebook.sdk.AutoLogAppEventsEnabled"
+            android:value="false" />
+        <meta-data
+            android:name="com.facebook.sdk.AdvertiserIDCollectionEnabled"
             android:value="false" />
         <activity
             android:exported="true"

@@ -59,6 +59,7 @@ actual object AppTelemetry {
                 runCatching { FirebaseApp.initializeApp(context) }
                     .onFailure { error -> Log.e(TAG, "Telemetry initialization failed", error) }
                 if (staysLocal(context)) FirebaseTelemetrySink().setCollectionEnabled(false)
+                else MetaAttribution.start(context)
                 // The stored choice, not a change: the gate follows it before anything can be logged.
                 gate.restore(consent)
             } finally {
