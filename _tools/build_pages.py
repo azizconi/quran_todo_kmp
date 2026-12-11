@@ -12,7 +12,7 @@ a missing key falls back to English and is printed.
   html lang/dir, title, description, canonical, hreflang, Open Graph; paths one level up;
 - sitemap.xml and robots.txt.
 """
-import html, json, os, re, sys
+import datetime, html, json, os, re, sys
 
 SITE = "https://quranhifz.net/"
 LANGS = [("en", "English"), ("ar", "العربية"), ("tr", "Türkçe"), ("fa", "فارسی"), ("ru", "Русский"), ("fr", "Français"),
@@ -24,8 +24,8 @@ OG_LOCALE = {"en": "en_US", "ar": "ar_AR", "tr": "tr_TR", "fa": "fa_IR", "ru": "
              "sw": "sw_KE", "de": "de_DE", "zh": "zh_CN", "tg": "tg_TJ", "bs": "bs_BA", "pt": "pt_BR", "ta": "ta_IN", "uk": "uk_UA",
              "vi": "vi_VN", "ja": "ja_JP"}
 RU_DOCS = {"ru", "tg", "uz"}  # these languages have Russian-language privacy and support pages
-META_EN = {"meta_title": "Quran Hifz — The Quran by heart",
-           "meta_desc": "Read the mushaf, recite from memory with your voice, and understand every ayah. One lesson a day."}
+META_EN = {"meta_title": "Quran Memorization App for iPhone & Android | Quran Hifz",
+           "meta_desc": "Quran Hifz is a hifz app for iPhone and Android: memorize the Quran with one lesson a day, recite from memory by voice and read each ayah's meaning."}
 
 os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 e = lambda s: html.escape(s, quote=True)
@@ -66,27 +66,72 @@ def safe_html(s):
     return re.sub(r"&lt;(/?)(strong|small)&gt;", r"<\1\2>", s)
 
 
+STORE_IOS = "https://apps.apple.com/app/id6797550498"
+STORE_PLAY = "https://play.google.com/store/apps/details?id=tj.app.quran_todo"
+INSTAGRAM = "https://www.instagram.com/quran_hifz.app/"
+LASTMOD = datetime.date.today().isoformat()
+
+
+def plain(s):
+    return html.unescape(re.sub(r"<[^>]+>", "", s)).strip()
+
+
+def jsonld(c, T):
+    page = url(c)
+    alt = ["Quran Hifz", "QuranHifz"] + (["Коран Хифз"] if c == "ru" else [])
+    app = lambda name, os_, store: {"@type": ["MobileApplication", "SoftwareApplication"], "@id": f"{SITE}#app-{name}",
+        "name": "Quran Hifz", "operatingSystem": os_, "applicationCategory": "EducationalApplication", "url": store,
+        "downloadUrl": store, "description": T["meta_desc"], "inLanguage": c, "image": SITE + "assets/icon.png",
+        "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "publisher": {"@id": SITE + "#org"}}
+    faq = [{"@type": "Question", "name": plain(T[f"q_{i}"]),
+            "acceptedAnswer": {"@type": "Answer", "text": plain(T[f"a_{i}"])}} for i in range(1, 7)]
+    graph = [
+        {"@type": "WebSite", "@id": SITE + "#website", "name": "Quran Hifz", "alternateName": alt, "url": SITE, "inLanguage": c,
+         "publisher": {"@id": SITE + "#org"}},
+        {"@type": "Organization", "@id": SITE + "#org", "name": "Quran Hifz", "url": SITE,
+         "logo": {"@type": "ImageObject", "url": SITE + "assets/icon.png", "width": 512, "height": 512},
+         "sameAs": [INSTAGRAM, STORE_IOS, STORE_PLAY]},
+        {"@type": "WebPage", "@id": page + "#webpage", "url": page, "name": T["meta_title"], "description": T["meta_desc"],
+         "inLanguage": c, "isPartOf": {"@id": SITE + "#website"}, "about": {"@id": SITE + "#app-ios"},
+         "primaryImageOfPage": {"@type": "ImageObject", "url": f"{SITE}assets/og/{c}.jpg", "width": 1200, "height": 630}},
+        app("ios", "iOS", STORE_IOS), app("android", "Android", STORE_PLAY),
+        {"@type": "FAQPage", "@id": page + "#faq", "inLanguage": c, "mainEntity": faq},
+    ]
+    return json.dumps({"@context": "https://schema.org", "@graph": graph}, ensure_ascii=False, indent=1).replace("</", "<\\/")
+
+
 def seo(c, T):
     title, desc = T["meta_title"], T["meta_desc"]
     img = f"{SITE}assets/og/{c}.jpg"
     alts = "\n".join(f'<link rel="alternate" hreflang="{x}" href="{url(x)}">' for x in CODES)
+    others = "\n".join(f'<meta property="og:locale:alternate" content="{OG_LOCALE[x]}">' for x in CODES if x != c)
     return f"""<!--seo-->
 <title>{e(title)}</title>
 <meta name="description" content="{e(desc)}">
+<meta name="robots" content="index,follow,max-image-preview:large">
 <link rel="canonical" href="{url(c)}">
 {alts}
 <link rel="alternate" hreflang="x-default" href="{SITE}">
+<meta name="apple-itunes-app" content="app-id=6797550498">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Quran Hifz">
 <meta property="og:url" content="{url(c)}">
-<meta property="og:title" content="{e(title)}">
-<meta property="og:description" content="{e(desc)}">
+<meta property="og:title" content="{e(T.get("og_title") or title)}">
+<meta property="og:description" content="{e(T.get("og_desc") or desc)}">
 <meta property="og:image" content="{img}">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="{e(title)}">
 <meta property="og:locale" content="{OG_LOCALE[c]}">
+{others}
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{e(T.get("og_title") or title)}">
+<meta name="twitter:description" content="{e(T.get("og_desc") or desc)}">
 <meta name="twitter:image" content="{img}">
+<meta name="twitter:image:alt" content="{e(title)}">
+<script type="application/ld+json">
+{jsonld(c, T)}
+</script>
 <!--/seo-->"""
 
 
@@ -164,7 +209,10 @@ alts = "".join(f'\n    <xhtml:link rel="alternate" hreflang="{x}" href="{url(x)}
 sm = ['<?xml version="1.0" encoding="UTF-8"?>',
       '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">']
 for c in CODES:
-    sm.append(f"  <url>\n    <loc>{url(c)}</loc>{alts}\n    <xhtml:link rel=\"alternate\" hreflang=\"x-default\" href=\"{SITE}\"/>\n  </url>")
+    sm.append(f"  <url>\n    <loc>{url(c)}</loc>\n    <lastmod>{LASTMOD}</lastmod>{alts}\n    <xhtml:link rel=\"alternate\" hreflang=\"x-default\" href=\"{SITE}\"/>\n  </url>")
+for extra in ("support/", "privacy/", "support/ru.html", "privacy/ru.html"):
+    if os.path.exists(extra if extra.endswith("html") else extra + "index.html"):
+        sm.append(f"  <url>\n    <loc>{SITE}{extra}</loc>\n    <lastmod>{LASTMOD}</lastmod>\n  </url>")
 sm.append("</urlset>\n")
 open("sitemap.xml", "w").write("\n".join(sm))
 open("robots.txt", "w").write(f"User-agent: *\nAllow: /\n\nSitemap: {SITE}sitemap.xml\n")
