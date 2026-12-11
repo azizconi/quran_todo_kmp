@@ -3,7 +3,8 @@ package tj.app.quran_todo.ui.tafsir
 import tj.app.quran_todo.common.analytics.tracked
 import tj.app.quran_todo.common.theme.LocalReadingFontStyle
 import tj.app.quran_todo.ui.quran.displayQuranText
-import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -11,7 +12,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
@@ -89,6 +89,7 @@ import tj.app.quran_todo.ui.theme.QhTheme
  * the next ayah of the surah. The size of the text is the reading size of the "Aa" sheet. Without network and without a copy on the phone:
  * "An internet connection is needed to load the commentary" and "Retry".
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun TafsirScreen(route: Dest.Tafsir, onBack: () -> Unit) {
     val viewModel = koinViewModel<TafsirViewModel>(parameters = { parametersOf(route) })
@@ -194,12 +195,13 @@ fun TafsirScreen(route: Dest.Tafsir, onBack: () -> Unit) {
         }
 
         // The sources.
-        Row(
+        // A wrapping row: every source is seen at once (a sideways scroll hid the last chips behind the edge).
+        FlowRow(
             Modifier
                 .fillMaxWidth()
-                .horizontalScroll(rememberScrollState())
                 .staggeredEnter(2, stagger),
             horizontalArrangement = Arrangement.spacedBy(QhSpacing.x2),
+            verticalArrangement = Arrangement.spacedBy(QhSpacing.x2),
         ) {
             TafsirSource.chipsFor(language).forEach { entry ->
                 QhChip(label = copy.chip(entry), selected = entry == source, onClick = tracked("tafsir_screen_select") { viewModel.select(entry) })

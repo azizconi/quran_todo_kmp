@@ -147,7 +147,7 @@ fun QuizScreen(
             if (session != null && !session.finished && session.answers.isEmpty() && mode !is QuizMode.TellApart) {
                 FeatureLead(
                     FeatureId.QUIZ,
-                    Modifier.padding(horizontal = QhSpacing.screen).padding(top = QhSpacing.x2),
+                    Modifier.readableWidth().padding(horizontal = QhSpacing.screen).padding(top = QhSpacing.x2),
                 )
             }
             when (val state = ui) {

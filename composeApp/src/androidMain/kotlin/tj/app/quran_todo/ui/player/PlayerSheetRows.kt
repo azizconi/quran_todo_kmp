@@ -175,6 +175,7 @@ internal fun PlayerSheetBody(
                 onClick = tracked("player_sheet_body_reciter_open") { reciterOpen = true },
                 icon = Icons.Rounded.RecordVoiceOver,
                 iconTint = colors.gold,
+                valueMaxLines = 1,
             )
             // «After an ayah read the translation»: the phone's voice; without a voice for the language the row is dimmed and says so.
             val voiceMissing = current.voiceMissing

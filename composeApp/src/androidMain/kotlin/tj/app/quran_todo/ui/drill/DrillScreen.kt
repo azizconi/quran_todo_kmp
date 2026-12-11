@@ -156,7 +156,7 @@ fun DrillScreen(onBack: () -> Unit) {
             DrillTopBar(copy = copy, ui = ui, onClose = requestLeave)
             // The first card says what the hard places are; later cards do not repeat it.
             if (card != null && card.index == 0) {
-                FeatureLead(FeatureId.HARD_PLACES, Modifier.padding(horizontal = QhSpacing.screen).padding(top = QhSpacing.x1))
+                FeatureLead(FeatureId.HARD_PLACES, Modifier.readableWidth().padding(horizontal = QhSpacing.screen).padding(top = QhSpacing.x1))
             }
             Box(Modifier.fillMaxWidth().weight(1f)) {
                 when (val state = ui) {

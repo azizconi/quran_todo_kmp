@@ -64,8 +64,8 @@ import tj.app.quran_todo.ui.today.MySurahsViewModel
 fun MySurahsScreen(
     onBack: () -> Unit,
     onOpenSurah: (surah: Int) -> Unit,
-    /** The action of the empty state: opens the plan, where the surahs to learn are chosen. */
-    onOpenPlan: () -> Unit = {},
+    /** The action of the empty state «Начать урок»: starts the lesson. */
+    onStartLesson: () -> Unit = {},
     modifier: Modifier = Modifier,
     viewModel: MySurahsViewModel = koinViewModel(),
 ) {
@@ -97,8 +97,7 @@ fun MySurahsScreen(
         ) {
             if (ui.isEmpty) {
                 item(key = "empty") {
-                    // No button "Start a lesson" exists on this screen: it opens the plan, where the surahs to learn are chosen.
-                    StateView(StateScreen.MY_SURAHS, StateKind.EMPTY) { onOpenPlan() }
+                    StateView(StateScreen.MY_SURAHS, StateKind.EMPTY) { onStartLesson() }
                 }
             }
             surahSection(key = "learning", title = copy.mySurahsLearning, rows = ui.learning, copy = copy, onOpenSurah = onOpenSurah)
