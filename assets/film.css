@@ -56,7 +56,7 @@ html { scroll-behavior: auto; }
   .cap-c { inset-inline-start: calc(50% + 6vw); width: calc(44vw - 6vw); }
 }
 @media (max-width: 899px) {
-  #story { --pw: min(400px, calc((100svh - 230px) / 2.2), calc(100vw - 56px)); --ptop: 74px; --s0: 1.1; --vis: .5;
+  #story { --pw: min(400px, calc((100svh - 270px) / 2.2), calc(100vw - 56px)); --ptop: 74px; --s0: 1.1; --vis: .5;
     --Z: 1.45; --tx: 0px; --ty: calc(var(--pw) * -.25); height: calc(470 * 1svh); }
   .hero-text { place-content: start center; padding-block-start: 35svh; gap: 12px; }
   .cap { inset-block-start: calc(var(--ptop) + var(--pw) * 2.0919 + 18px); inset-inline: 22px; width: auto; text-align: center; margin: 0; }
@@ -170,5 +170,6 @@ html[dir="rtl"] .mean-rig .iphone { --ry: calc(10deg + (1 - var(--m)) * 14deg); 
 html[dir="rtl"] .iphone, html[dir="rtl"] .panel { direction: ltr; }
 @media (min-width: 900px) and (max-width: 1199px) { html[dir="rtl"] #story { --tx: 24vw; } }
 @media (max-width: 899px) { html[dir="rtl"] #story { --tx: 0px; } }
-html:lang(ja) body, html:lang(zh) body { word-break: keep-all; line-break: strict; }
+html:lang(ja) body, html:lang(zh) body { word-break: normal; line-break: strict; }
 html:lang(ja) .hero-text h1, html:lang(zh) .hero-text h1, html:lang(ja) .title, html:lang(zh) .title { letter-spacing: 0; }
+@media (max-width: 899px) { html:lang(ja) .hero-text h1 { font-size: min(8.8vw, 38px); word-break: keep-all; } }
