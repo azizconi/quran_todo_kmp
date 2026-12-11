@@ -6,8 +6,9 @@ import Foundation
 /// Analytics is always on (owner decision 2026-12-01): no switch in Settings, no question in onboarding. Rules this backend keeps:
 /// - collection starts off (`Info.plist` `FIREBASE_ANALYTICS_COLLECTION_ENABLED = NO`) and `init` switches it on for App Store installs
 ///   only, so a TestFlight build never sends a single analytics event, not even the automatic `first_open`;
-/// - no IDFA: only the `FirebaseAnalytics` product is linked (NOT `FirebaseAnalyticsIdentitySupport`, which brings AdSupport), and
-///   `GOOGLE_ANALYTICS_DEFAULT_ALLOW_AD_PERSONALIZATION_SIGNALS = NO`, `GOOGLE_ANALYTICS_IDFV_COLLECTION_ENABLED = NO` in `Info.plist`;
+/// - IDFA only for counting installs from our own Google Ads: the `FirebaseAnalytics` product (with identity support) is linked, so the
+///   IDFA is read only after the person allows tracking in the ATT prompt (MetaAttribution asks once, after onboarding); ads are never
+///   personalized (`GOOGLE_ANALYTICS_DEFAULT_ALLOW_AD_PERSONALIZATION_SIGNALS = NO`, `GOOGLE_ANALYTICS_IDFV_COLLECTION_ENABLED = NO`);
 /// - no automatic `screen_view` (`FirebaseAutomaticScreenReportingEnabled = NO` in `Info.plist`): the only screens are the ones the
 ///   app logs itself (`AnalyticsScreens`), not view controller classes such as the Compose host (Android does the same in its manifest);
 /// - names and values arrive already cleaned by the shared gate (no free text), so they are passed on as they are.

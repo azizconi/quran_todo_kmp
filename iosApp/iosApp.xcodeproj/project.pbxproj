@@ -11,7 +11,7 @@
 		C20000012F00000100C00001 /* ListeningAttributes.swift in Sources */ = {isa = PBXBuildFile; fileRef = C20000022F00000100C00001 /* ListeningAttributes.swift */; };
 		D0000001A0000001A0000001 /* RevenueCat in Frameworks */ = {isa = PBXBuildFile; productRef = D0000002A0000001A0000001 /* RevenueCat */; };
 		E0000001A0000001A0000001 /* OnnxRuntimeC in Frameworks */ = {isa = PBXBuildFile; productRef = E0000002A0000001A0000001 /* OnnxRuntimeC */; };
-		FB000001A0000001A0000001 /* FirebaseAnalyticsCore in Frameworks */ = {isa = PBXBuildFile; productRef = FB000002A0000001A0000001 /* FirebaseAnalyticsCore */; };
+		FB000001A0000001A0000001 /* FirebaseAnalytics in Frameworks */ = {isa = PBXBuildFile; productRef = FB000002A0000001A0000001 /* FirebaseAnalytics */; };
 		FB000003A0000001A0000001 /* FirebaseCrashlytics in Frameworks */ = {isa = PBXBuildFile; productRef = FB000004A0000001A0000001 /* FirebaseCrashlytics */; };
 		FC000001A0000001A0000001 /* FacebookCore in Frameworks */ = {isa = PBXBuildFile; productRef = FC000002A0000001A0000001 /* FacebookCore */; };
 /* End PBXBuildFile section */
@@ -86,7 +86,7 @@
 			files = (
 				D0000001A0000001A0000001 /* RevenueCat in Frameworks */,
 				E0000001A0000001A0000001 /* OnnxRuntimeC in Frameworks */,
-				FB000001A0000001A0000001 /* FirebaseAnalyticsCore in Frameworks */,
+				FB000001A0000001A0000001 /* FirebaseAnalytics in Frameworks */,
 				FB000003A0000001A0000001 /* FirebaseCrashlytics in Frameworks */,
 				FC000001A0000001A0000001 /* FacebookCore in Frameworks */,
 			);
@@ -175,7 +175,7 @@
 			packageProductDependencies = (
 				D0000002A0000001A0000001 /* RevenueCat */,
 				E0000002A0000001A0000001 /* OnnxRuntimeC */,
-				FB000002A0000001A0000001 /* FirebaseAnalyticsCore */,
+				FB000002A0000001A0000001 /* FirebaseAnalytics */,
 				FB000004A0000001A0000001 /* FirebaseCrashlytics */,
 				FC000002A0000001A0000001 /* FacebookCore */,
 			);
@@ -527,7 +527,7 @@
 				CODE_SIGN_ENTITLEMENTS = iosApp/iosApp.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 6;
+				CURRENT_PROJECT_VERSION = 7;
 				DEVELOPMENT_ASSET_PATHS = "\"iosApp/Preview Content\"";
 				DEVELOPMENT_TEAM = 89343UGHBG;
 				ENABLE_PREVIEWS = YES;
@@ -541,7 +541,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 2.0.2;
+				MARKETING_VERSION = 2.0.3;
 				PRODUCT_BUNDLE_IDENTIFIER = "tj.app.quran-todo";
 				PRODUCT_NAME = "${APP_NAME}";
 				PROVISIONING_PROFILE_SPECIFIER = "";
@@ -557,7 +557,7 @@
 				CODE_SIGN_ENTITLEMENTS = iosApp/iosApp.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 6;
+				CURRENT_PROJECT_VERSION = 7;
 				DEVELOPMENT_ASSET_PATHS = "\"iosApp/Preview Content\"";
 				DEVELOPMENT_TEAM = 89343UGHBG;
 				ENABLE_PREVIEWS = YES;
@@ -571,7 +571,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 2.0.2;
+				MARKETING_VERSION = 2.0.3;
 				PRODUCT_BUNDLE_IDENTIFIER = "tj.app.quran-todo";
 				PRODUCT_NAME = "${APP_NAME}";
 				PROVISIONING_PROFILE_SPECIFIER = "";
@@ -586,7 +586,7 @@
 				CODE_SIGN_ENTITLEMENTS = QuranHifzWidget/QuranHifzWidget.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 6;
+				CURRENT_PROJECT_VERSION = 7;
 				DEVELOPMENT_TEAM = 89343UGHBG;
 				INFOPLIST_FILE = QuranHifzWidget/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
@@ -595,7 +595,7 @@
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				MARKETING_VERSION = 2.0.2;
+				MARKETING_VERSION = 2.0.3;
 				PRODUCT_BUNDLE_IDENTIFIER = "tj.app.quran-todo.widget";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SKIP_INSTALL = YES;
@@ -610,7 +610,7 @@
 				CODE_SIGN_ENTITLEMENTS = QuranHifzWidget/QuranHifzWidget.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 6;
+				CURRENT_PROJECT_VERSION = 7;
 				DEVELOPMENT_TEAM = 89343UGHBG;
 				INFOPLIST_FILE = QuranHifzWidget/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
@@ -619,7 +619,7 @@
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				MARKETING_VERSION = 2.0.2;
+				MARKETING_VERSION = 2.0.3;
 				PRODUCT_BUNDLE_IDENTIFIER = "tj.app.quran-todo.widget";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SKIP_INSTALL = YES;
@@ -757,10 +757,10 @@
 			isa = XCSwiftPackageProductDependency;
 			productName = OnnxRuntimeC;
 		};
-		FB000002A0000001A0000001 /* FirebaseAnalyticsCore */ = {
+		FB000002A0000001A0000001 /* FirebaseAnalytics */ = {
 			isa = XCSwiftPackageProductDependency;
 			package = FB000005A0000001A0000001 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
-			productName = FirebaseAnalyticsCore;
+			productName = FirebaseAnalytics;
 		};
 		FB000004A0000001A0000001 /* FirebaseCrashlytics */ = {
 			isa = XCSwiftPackageProductDependency;
