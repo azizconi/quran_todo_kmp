@@ -3,9 +3,9 @@
     xmlns:tools="http://schemas.android.com/tools">
 
     <uses-permission android:name="android.permission.INTERNET" />
-    <!-- The advertising ID permissions (AD_ID, ACCESS_ADSERVICES_*) are kept for Meta install attribution: the Meta SDK reads the ID
-         only in real-user builds (MetaAttribution, gated by AppTelemetry.staysLocal). Firebase itself still never reads it
-         (google_analytics_adid_collection_enabled=false). -->
+    <!-- The advertising ID permissions (AD_ID, ACCESS_ADSERVICES_*) are kept for install attribution of our own ads: the Meta SDK
+         (MetaAttribution) and Firebase (for Google Ads) read the ID only in real-user builds; test devices and emulators collect
+         nothing (AppTelemetry.staysLocal). -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <!-- Splash haptic primitives (normal permission, no prompt). -->
     <uses-permission android:name="android.permission.VIBRATE" />
@@ -51,10 +51,10 @@
         <meta-data
             android:name="google_analytics_automatic_screen_reporting_enabled"
             android:value="false" />
-        <!-- Firebase never reads or collects the advertising ID, and never personalizes ads. -->
+        <!-- Firebase reads the advertising ID so Google Ads can count installs from our own ads (first_open); it never personalizes ads. -->
         <meta-data
             android:name="google_analytics_adid_collection_enabled"
-            android:value="false" />
+            android:value="true" />
         <meta-data
             android:name="google_analytics_default_allow_ad_personalization_signals"
             android:value="false" />

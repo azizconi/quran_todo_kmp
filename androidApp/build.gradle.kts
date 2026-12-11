@@ -66,8 +66,8 @@ android {
         applicationId = "tj.app.quran_todo"
         minSdk = libs.versions.android.minSdk.get().toInt()
         targetSdk = libs.versions.android.targetSdk.get().toInt()
-        versionCode = 10
-        versionName = "2.0.2"
+        versionCode = 11
+        versionName = "2.0.3"
         manifestPlaceholders["facebookClientToken"] = facebookClientToken
     }
     packaging {
