@@ -1,59 +1,75 @@
-"""Builds the language pages of the landing from index.html (the English page, the source) and assets/i18n.js.
+"""Builds the language pages of quranhifz.net from index.html (the English page, the source) and assets/i18n/<lang>.json.
 
-  python3 _tools/build_pages.py        (run from the site root, after any change to index.html or i18n.js)
+  python3 _tools/build_pages.py        (run from the site root, after any change to index.html or a translation file)
 
-- index.html (English, the root) gets its SEO head block and the redirect to the visitor's language;
-- <code>/index.html for every other language: the texts written into the markup (search engines and link previews read them),
+Texts: every visible string in index.html carries data-i="key" (its content, may hold <strong>/<small>); alt and aria-label
+attributes carry data-i-alt="key" / data-i-aria="key". English lives in the markup and is exported to assets/i18n/en.json
+(plus meta_title and meta_desc, kept below), the source for translators. assets/i18n/<lang>.json is a flat {key: text};
+a missing key falls back to English and is printed.
+
+- index.html (English, the root) gets its SEO head block, the redirect to the visitor's language, the language lists;
+- <code>/index.html for every other language: texts written into the markup (search engines and link previews read them),
   html lang/dir, title, description, canonical, hreflang, Open Graph; paths one level up;
 - sitemap.xml and robots.txt.
 """
-import html, json, re, subprocess, sys
+import html, json, os, re, sys
 
 SITE = "https://quranhifz.net/"
+LANGS = [("en", "English"), ("ar", "العربية"), ("tr", "Türkçe"), ("fa", "فارسی"), ("ru", "Русский"), ("fr", "Français"),
+         ("ms", "Bahasa Melayu"), ("uz", "Oʻzbekcha"), ("sw", "Kiswahili"), ("de", "Deutsch"), ("zh", "中文"), ("tg", "Тоҷикӣ"),
+         ("bs", "Bosanski"), ("pt", "Português"), ("ta", "தமிழ்"), ("uk", "Українська"), ("vi", "Tiếng Việt"), ("ja", "日本語")]
+CODES = [c for c, _ in LANGS]
+RTL = {"ar", "fa"}
 OG_LOCALE = {"en": "en_US", "ar": "ar_AR", "tr": "tr_TR", "fa": "fa_IR", "ru": "ru_RU", "fr": "fr_FR", "ms": "ms_MY", "uz": "uz_UZ",
              "sw": "sw_KE", "de": "de_DE", "zh": "zh_CN", "tg": "tg_TJ", "bs": "bs_BA", "pt": "pt_BR", "ta": "ta_IN", "uk": "uk_UA",
              "vi": "vi_VN", "ja": "ja_JP"}
+RU_DOCS = {"ru", "tg", "uz"}  # these languages have Russian-language privacy and support pages
+META_EN = {"meta_title": "Quran Hifz — The Quran by heart",
+           "meta_desc": "Read the mushaf, recite from memory with your voice, and understand every ayah. One lesson a day."}
 
-data = json.loads(subprocess.check_output(["node", "-e", """
-global.window = {}; eval(require('fs').readFileSync('assets/i18n.js', 'utf8'));
-console.log(JSON.stringify({langs: window.QH_LANGS, t: window.QH_T, h1: window.QH_H1}));"""]))
-LANGS = [l["code"] for l in data["langs"]]
-RTL = {l["code"] for l in data["langs"] if l.get("rtl")}
+os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+e = lambda s: html.escape(s, quote=True)
 
 src = open("index.html", encoding="utf-8").read()
-src = re.sub(r"\n?<!--seo-->.*?<!--/seo-->", "", src, flags=re.S)
-src = re.sub(r'<html lang="[^"]*"( dir="[^"]*")?>', '<html lang="en">', src)
-src = re.sub(r"\n?<script>window\.QH_FIXED[^<]*</script>", "", src)
+# strip the generated parts: they are rebuilt below
+src = re.sub(r"<!--seo-->.*?<!--/seo-->", "<!--seo-->\n<!--/seo-->", src, flags=re.S)
+src = re.sub(r"\n?<script>/\* the visitor's language.*?</script>", "", src, flags=re.S)  # old copies of the redirect
+src = re.sub(r"<!--langmenu-->.*?<!--/langmenu-->", "<!--langmenu--><!--/langmenu-->", src, flags=re.S)
+src = re.sub(r"<!--langfoot-->.*?<!--/langfoot-->", "<!--langfoot--><!--/langfoot-->", src, flags=re.S)
+src = re.sub(r'<html [^>]*>', '<html lang="en" dir="ltr" data-base="">', src, count=1)
 
-# English texts from the markup
-EN = {m.group(1): html.unescape(m.group(2)) for m in re.finditer(r'data-i="([^"]+)"[^>]*>([^<]*)<', src)}
+TEXT = re.compile(r'(<(\w+)\b[^>]*?\sdata-i="([^"]+)"[^>]*>)(.*?)(</\2>)', re.S)
+EN = dict(META_EN)
+for m in TEXT.finditer(src):
+    EN[m.group(3)] = m.group(4)
+for m in re.finditer(r'<[^>]*\sdata-i-(alt|aria)="([^"]+)"[^>]*>', src):
+    a = "alt" if m.group(1) == "alt" else "aria-label"
+    v = re.search(r'\s' + a + r'="([^"]*)"', m.group(0))
+    EN[m.group(2)] = html.unescape(v.group(1)) if v else ""
+os.makedirs("assets/i18n", exist_ok=True)
+json.dump(EN, open("assets/i18n/en.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+open("assets/i18n/en.json", "a").write("\n")
+
+
+def load(c):
+    p = f"assets/i18n/{c}.json"
+    return json.load(open(p, encoding="utf-8")) if os.path.exists(p) else {}
 
 
 def url(c):
     return SITE if c == "en" else f"{SITE}{c}/"
 
 
-def h1_html(c):
-    h = data["h1"][c]
-    gap = "<wbr>" if c in ("zh", "ja") else " "
-    return gap.join(h[:-1]) + gap + h[-1].replace(" class='s'", "")
+def safe_html(s):
+    """text with only <strong> and <small> allowed"""
+    s = html.escape(s, quote=False)
+    return re.sub(r"&lt;(/?)(strong|small)&gt;", r"<\1\2>", s)
 
 
-def plain(s):
-    return re.sub(r"<[^>]+>", "", s).replace("​", "")
-
-
-def text(c, k):
-    t = (data["t"].get(c) or {}).get(k)
-    return t if t else EN.get(k, "")
-
-
-def seo(c):
-    title = "Quran Hifz — " + plain(h1_html(c).replace("<wbr>", "" if c in ("zh", "ja") else " "))
-    desc = text(c, "lead2")
-    e = lambda s: html.escape(s, quote=True)
+def seo(c, T):
+    title, desc = T["meta_title"], T["meta_desc"]
     img = f"{SITE}assets/og/{c}.jpg"
-    alts = "\n".join(f'<link rel="alternate" hreflang="{x}" href="{url(x)}">' for x in LANGS)
+    alts = "\n".join(f'<link rel="alternate" hreflang="{x}" href="{url(x)}">' for x in CODES)
     return f"""<!--seo-->
 <title>{e(title)}</title>
 <meta name="description" content="{e(desc)}">
@@ -68,18 +84,13 @@ def seo(c):
 <meta property="og:image" content="{img}">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:locale" content="{OG_LOCALE.get(c, 'en_US')}">
+<meta property="og:locale" content="{OG_LOCALE[c]}">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="{img}">
 <!--/seo-->"""
 
 
-# the head's old fixed tags are replaced by the block
-src = re.sub(r"<title>.*?</title>\n", "", src)
-src = re.sub(r'<meta (name="description"|property="og:[a-z:]+"|name="twitter:[a-z:]+") content="[^"]*">\n', "", src)
-src = re.sub(r'<link rel="(canonical|alternate)"[^>]*>\n', "", src)
-
-REDIRECT = """<!--seo-->
+REDIRECT = """
 <script>/* the visitor's language: ?lang= > saved choice > device language; English stays here */
 (function () {
   var C = %s, l = null;
@@ -96,36 +107,69 @@ REDIRECT = """<!--seo-->
     }
   } catch (e) {}
   if (l && l !== "en") location.replace(l + "/" + location.hash);
-})();</script>
-<!--/seo-->""" % json.dumps(LANGS)
+})();</script>""" % json.dumps(CODES)
+
+missing = {}
 
 
 def page(c):
+    T = dict(EN)
+    tr = load(c) if c != "en" else {}
+    miss = [k for k in EN if not tr.get(k)] if c != "en" else []
+    if c != "en":
+        T.update({k: v for k, v in tr.items() if v and k in EN})
+        missing[c] = miss
     p = src
     if c != "en":
-        p = p.replace('<html lang="en">', f'<html lang="{c}" dir="{"rtl" if c in RTL else "ltr"}">')
-        p = re.sub(r'data-i="([^"]+)"([^>]*)>([^<]*)<', lambda m: f'data-i="{m.group(1)}"{m.group(2)}>{html.escape(text(c, m.group(1)), quote=False)}<', p)
-        p = re.sub(r'((?:href|src|srcset)=")(assets/|support/|privacy/|app/)', r"\1../\2", p)
-        p = p.replace('<script src="../assets/i18n.js">', f'<script>window.QH_FIXED="{c}"</script>\n<script src="../assets/i18n.js">')
-    p = re.sub(r'<h1 id="h1">.*?</h1>', f'<h1 id="h1">{h1_html(c)}</h1>', p, flags=re.S)
-    head = seo(c) + ("\n" + REDIRECT if c == "en" else "")
-    p = p.replace('<meta name="viewport"', head + '\n<meta name="viewport"', 1)
+        def text(m):
+            k = m.group(3)
+            return m.group(1) + safe_html(T[k]) + m.group(5)
+        p = TEXT.sub(text, p)
+
+        def attr(m):
+            tag = m.group(0)
+            for kind, a in (("alt", "alt"), ("aria", "aria-label")):
+                mm = re.search(r'\sdata-i-%s="([^"]+)"' % kind, tag)
+                if mm:
+                    tag = re.sub(r'(\s%s=")[^"]*(")' % a, lambda x: x.group(1) + e(T[mm.group(1)]) + x.group(2), tag, count=1)
+            return tag
+        p = re.sub(r'<[^>]*\sdata-i-(?:alt|aria)="[^"]+"[^>]*>', attr, p)
+        p = p.replace('<html lang="en" dir="ltr" data-base="">', f'<html lang="{c}" dir="{"rtl" if c in RTL else "ltr"}" data-base="../">')
+        if c in RU_DOCS:
+            p = p.replace('href="support/"', 'href="support/ru.html"').replace('href="privacy/"', 'href="privacy/ru.html"')
+        p = re.sub(r'((?:href|src|poster)=")(assets/|support/|privacy/|app/)', r"\1../\2", p)
+    pre = "" if c == "en" else "../"
+    def item(c2, n):
+        h = pre + (c2 + "/" if c2 != "en" else "") or "./"
+        return f'<li role="none"><a role="menuitem" href="{h}" lang="{c2}"' + (' dir="rtl"' if c2 in RTL else "") + (' aria-current="true"' if c2 == c else "") + f">{n}</a></li>"
+    menu = "".join(item(c2, n) for c2, n in LANGS)
+    foot = "".join(f'<li><a href="{pre + (c2 + "/" if c2 != "en" else "")}" lang="{c2}">{n}</a></li>'.replace('href=""', 'href="./"') for c2, n in LANGS)
+    p = p.replace("<!--langmenu--><!--/langmenu-->", f"<!--langmenu-->{menu}<!--/langmenu-->")
+    p = p.replace("<!--langfoot--><!--/langfoot-->", f"<!--langfoot-->{foot}<!--/langfoot-->")
+    p = p.replace('<span>English</span></button>', f'<span>{dict(LANGS)[c]}</span></button>')
+    head = seo(c, T)
+    if c == "en":
+        head = head.replace("<!--/seo-->", REDIRECT.strip("\n") + "\n<!--/seo-->")
+    p = p.replace("<!--seo-->\n<!--/seo-->", head, 1)
     return p
 
 
-import os
-for c in LANGS:
+for c in CODES:
     out = "index.html" if c == "en" else f"{c}/index.html"
     if c != "en":
         os.makedirs(c, exist_ok=True)
     open(out, "w", encoding="utf-8").write(page(c))
 
-alts = lambda: "".join(f'\n    <xhtml:link rel="alternate" hreflang="{x}" href="{url(x)}"/>' for x in LANGS)
+alts = "".join(f'\n    <xhtml:link rel="alternate" hreflang="{x}" href="{url(x)}"/>' for x in CODES)
 sm = ['<?xml version="1.0" encoding="UTF-8"?>',
       '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">']
-for c in LANGS:
-    sm.append(f"  <url>\n    <loc>{url(c)}</loc>{alts()}\n    <xhtml:link rel=\"alternate\" hreflang=\"x-default\" href=\"{SITE}\"/>\n  </url>")
+for c in CODES:
+    sm.append(f"  <url>\n    <loc>{url(c)}</loc>{alts}\n    <xhtml:link rel=\"alternate\" hreflang=\"x-default\" href=\"{SITE}\"/>\n  </url>")
 sm.append("</urlset>\n")
 open("sitemap.xml", "w").write("\n".join(sm))
 open("robots.txt", "w").write(f"User-agent: *\nAllow: /\n\nSitemap: {SITE}sitemap.xml\n")
-print("pages:", len(LANGS))
+
+print(f"pages: {len(CODES)}, keys: {len(EN)}")
+for c in CODES[1:]:
+    m = missing.get(c, [])
+    print(f"  {c}: {'no file, all in English' if len(m) == len(EN) else ('complete' if not m else 'missing ' + str(len(m)) + ': ' + ', '.join(m))}")

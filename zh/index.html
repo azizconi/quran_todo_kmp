@@ -1,10 +1,10 @@
-<!doctype html>
-<html lang="zh" dir="ltr">
+<!DOCTYPE html>
+<html lang="zh" dir="ltr" data-base="../">
 <head>
 <meta charset="utf-8">
 <!--seo-->
-<title>Quran Hifz — 背诵古兰经。每天一课。</title>
-<meta name="description" content="翻阅古兰经，用声音凭记忆背诵，并读懂每一节经文的含义。">
+<title>Quran Hifz — The Quran by heart</title>
+<meta name="description" content="Read the mushaf, recite from memory with your voice, and understand every ayah. One lesson a day.">
 <link rel="canonical" href="https://quranhifz.net/zh/">
 <link rel="alternate" hreflang="en" href="https://quranhifz.net/">
 <link rel="alternate" hreflang="ar" href="https://quranhifz.net/ar/">
@@ -28,8 +28,8 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Quran Hifz">
 <meta property="og:url" content="https://quranhifz.net/zh/">
-<meta property="og:title" content="Quran Hifz — 背诵古兰经。每天一课。">
-<meta property="og:description" content="翻阅古兰经，用声音凭记忆背诵，并读懂每一节经文的含义。">
+<meta property="og:title" content="Quran Hifz — The Quran by heart">
+<meta property="og:description" content="Read the mushaf, recite from memory with your voice, and understand every ayah. One lesson a day.">
 <meta property="og:image" content="https://quranhifz.net/assets/og/zh.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -38,165 +38,154 @@
 <meta name="twitter:image" content="https://quranhifz.net/assets/og/zh.jpg">
 <!--/seo-->
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0b0b0c">
+<meta name="theme-color" content="#000000">
 <link rel="icon" href="../assets/icon.png">
 <link rel="apple-touch-icon" href="../assets/icon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Onest:wght@400;500;600;700&family=Vazirmatn:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/site.css">
-<script src="../assets/analytics.js"></script>
+<link rel="preload" as="image" href="../assets/seq/memory_001.webp" type="image/webp">
+<link rel="stylesheet" href="../assets/kit/kit.css">
+<link rel="stylesheet" href="../assets/film.css">
 </head>
-<body>
+<body id="top">
 
-<nav id="nav">
-  <div class="wrap">
-    <a class="brand" href="#top"><img src="../assets/icon.png" alt="">Quran Hifz</a>
-    <div class="links">
-      <a href="#mushaf" data-i="s4k">古兰经</a>
-      <a href="#memory" data-i="k_mem">凭记忆</a>
-      <a href="#meaning" data-i="s5k">释义</a>
-      <a href="#faq" data-i="faq">常见问题</a>
-    </div>
-    <div class="lang" id="lang">
-      <button class="lbtn" id="lbtn" aria-haspopup="listbox" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg><span id="lcur">EN</span></button>
-      <div class="lmenu" id="lmenu" role="listbox"></div>
-    </div>
-    <a class="navcta" href="#get" data-get data-i="nav_cta">获取应用</a>
+<nav class="nav" data-theme="dark" data-auto aria-label="Quran Hifz">
+  <a class="nav-brand" href="#top"><img src="../assets/icon.png" alt="" width="28" height="28"><span>Quran Hifz</span></a>
+  <div class="nav-end">
+    <div class="lang" data-lang><button class="lang-btn" type="button" aria-haspopup="true" aria-expanded="false" aria-label="Language" data-i-aria="nav_lang"><svg class="ico-globe" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="8"/><path d="M2 10h16M10 2c2.6 2.3 3.8 5 3.8 8s-1.2 5.7-3.8 8c-2.6-2.3-3.8-5-3.8-8S7.4 4.3 10 2z"/></svg><span>中文</span></button><ul class="lang-menu" hidden><!--langmenu--><li role="none"><a role="menuitem" href="../" lang="en">English</a></li><li role="none"><a role="menuitem" href="../ar/" lang="ar" dir="rtl">العربية</a></li><li role="none"><a role="menuitem" href="../tr/" lang="tr">Türkçe</a></li><li role="none"><a role="menuitem" href="../fa/" lang="fa" dir="rtl">فارسی</a></li><li role="none"><a role="menuitem" href="../ru/" lang="ru">Русский</a></li><li role="none"><a role="menuitem" href="../fr/" lang="fr">Français</a></li><li role="none"><a role="menuitem" href="../ms/" lang="ms">Bahasa Melayu</a></li><li role="none"><a role="menuitem" href="../uz/" lang="uz">Oʻzbekcha</a></li><li role="none"><a role="menuitem" href="../sw/" lang="sw">Kiswahili</a></li><li role="none"><a role="menuitem" href="../de/" lang="de">Deutsch</a></li><li role="none"><a role="menuitem" href="../zh/" lang="zh" aria-current="true">中文</a></li><li role="none"><a role="menuitem" href="../tg/" lang="tg">Тоҷикӣ</a></li><li role="none"><a role="menuitem" href="../bs/" lang="bs">Bosanski</a></li><li role="none"><a role="menuitem" href="../pt/" lang="pt">Português</a></li><li role="none"><a role="menuitem" href="../ta/" lang="ta">தமிழ்</a></li><li role="none"><a role="menuitem" href="../uk/" lang="uk">Українська</a></li><li role="none"><a role="menuitem" href="../vi/" lang="vi">Tiếng Việt</a></li><li role="none"><a role="menuitem" href="../ja/" lang="ja">日本語</a></li><!--/langmenu--></ul></div>
+    <a class="btn-primary btn-sm" href="#get" data-get data-i="nav_get">Get the app</a>
   </div>
 </nav>
 
-<!-- HERO: a dark photograph, one big line, one button -->
-<header class="hero" id="top">
-  <picture>
-    <source media="(max-width: 699px)" srcset="../assets/photo/hero_m.webp">
-    <img src="../assets/photo/hero.webp" alt="" fetchpriority="high">
-  </picture>
-  <div class="shade"></div>
+<main>
+<!-- scenes 1 to 3 -->
+<section id="story" data-theme="dark" data-scroll aria-label="From memory" data-i-aria="label_memory">
+  <div class="pin">
+    <div class="hero-text">
+      <h1 data-i="hero_h1">The Quran by heart.</h1>
+      <p data-i="hero_sub">One lesson a day.</p>
+    </div>
+
+    <div id="rig">
+      <div class="zoom">
+        <div class="iphone" style="--w:var(--pw)"><div class="screen">
+          <img src="../assets/screens/memory_light_start.webp" alt="Al-Fatiha with every ayah hidden, ready to recite" data-i-alt="alt_start" fetchpriority="high">
+          <canvas id="seq" aria-hidden="true"></canvas>
+          <img class="mist" src="../assets/screens/memory_light_mistake.webp" alt="Passage finished. Mistakes: 1. Ayah 7 is marked as not exact." data-i-alt="alt_mistake" loading="lazy">
+        </div></div>
+      </div>
+    </div>
+
+    <div class="cap cap-l"><p class="label" data-i="label_memory">From memory</p><h2 data-i="cap_l">Say the next word.</h2></div>
+    <div class="cap cap-r"><p class="label" data-i="label_memory">From memory</p><h2 data-i="cap_r">It opens.</h2></div>
+    <div class="cap cap-c"><p class="label" data-i="label_memory">From memory</p><h2 data-i="cap_c">A mistake waits for you.</h2>
+      <ul class="notes"><li data-i="note_1">Your voice is processed on the device and is not saved.</li><li data-i="note_2">It checks words, not tajweed.</li><li data-i="note_3">It does not replace a teacher.</li></ul></div>
+  </div>
+</section>
+
+<!-- scene 4 -->
+<section id="day" data-theme="dark" data-scroll aria-label="Mushaf" data-i-aria="label_mushaf">
+  <div class="pin">
+    <div class="day-cap">
+      <p class="label" data-i="label_mushaf">Mushaf</p>
+      <h2 class="title" data-i="mushaf_title">Like the printed Quran.</h2>
+      <p class="intro" data-i="mushaf_intro">604 pages in the printed King Fahd fonts.</p>
+    </div>
+    <div class="panel"><img src="../assets/screens/page_light.webp" alt="A full page of the printed mushaf in the app, in clear Arabic text" data-i-alt="alt_page" loading="lazy"></div>
+  </div>
+</section>
+
+<!-- scene 5 -->
+<section id="meaning" class="band" data-theme="light" data-scroll aria-label="Meaning" data-i-aria="label_meaning">
+  <div class="pin">
+    <div class="mean-text">
+      <p class="label" data-i="label_meaning">Meaning</p>
+      <h2 class="title" data-i="meaning_title">Understand every ayah.</h2>
+      <p class="intro" data-i="meaning_intro">Translations of the meanings in <strong>24 languages</strong>, from reviewed sources.</p>
+      <p class="caption" data-i="meaning_tafsir">Tafsir: as-Sa'di, Ibn Kathir (abridged), al-Mukhtasar, al-Muyassar.</p>
+    </div>
+    <div class="mean-rig"><div class="iphone tilt"><div class="screen"><video src="../assets/video/feed.mp4" poster="../assets/video/feed.webp" muted playsinline loop preload="none" aria-label="An ayah with its meaning underneath, ayah by ayah" data-i-aria="alt_feed"></video></div></div></div>
+  </div>
+</section>
+
+<!-- scene 6 -->
+<section id="every" data-theme="light" data-scroll aria-label="Every day" data-i-aria="label_every">
+  <div class="pin">
+    <div class="strip" id="strip">
+      <div class="e-intro"><p class="label" data-i="label_every">Every day</p><h2 class="title" data-i="every_title">A plan you can keep.</h2><p class="intro" data-i="every_intro">Your lesson, your plan, your reciter and your report. All in one place.</p></div>
+      <figure class="e-item"><div class="iphone"><div class="screen"><img src="../assets/screens/today.webp" alt="Today: the lesson card, the plan for the day and the week" data-i-alt="alt_today" loading="lazy"></div></div><figcaption><h3 data-i="e1_h">Today</h3><p data-i="e1_p">Your lesson in one card.</p></figcaption></figure>
+      <figure class="e-item"><div class="iphone"><div class="screen"><img src="../assets/screens/plan.webp" alt="My plan: choose what to learn and see the finish date" data-i-alt="alt_plan" loading="lazy"></div></div><figcaption><h3 data-i="e2_h">My plan</h3><p data-i="e2_p">Choose what to learn. See your finish date.</p></figcaption></figure>
+      <figure class="e-item"><div class="iphone"><div class="screen"><img src="../assets/screens/listen.webp" alt="Listen, Read and Recall steps for a short passage" data-i-alt="alt_listen" loading="lazy"></div></div><figcaption><h3 data-i="e3_h">Listen and repeat</h3><p data-i="e3_p">The reciter reads. Then it is your turn.</p></figcaption></figure>
+      <figure class="e-item"><div class="iphone"><div class="screen"><img src="../assets/screens/report.webp" alt="The Hifz report for a teacher" data-i-alt="alt_report" loading="lazy"></div></div><figcaption><h3 data-i="e4_h">Report</h3><p data-i="e4_p">Your progress for your teacher, in one tap.</p></figcaption></figure>
+      <figure class="e-item"><div class="iphone"><div class="screen"><img src="../assets/screens/wallpaper.webp" alt="Ayah wallpaper styles for the lock screen" data-i-alt="alt_wallpaper" loading="lazy"></div></div><figcaption><h3 data-i="e5_h">Wallpaper</h3><p data-i="e5_p">An ayah on your lock screen.</p></figcaption></figure>
+    </div>
+    <div class="hair" aria-hidden="true"><i></i></div>
+  </div>
+</section>
+
+<!-- method -->
+<section id="method" class="section" data-theme="light">
+  <div class="wrap-wide">
+    <div class="sec-head"><p class="label" data-i="label_method">Method</p><h2 class="title" data-i="method_title">Three parts. Nothing forgotten.</h2><p class="intro" data-i="method_intro">Each lesson is built the way hifz was always taught.</p></div>
+    <div class="m-rows">
+      <div class="m-row"><p class="m-num">1</p><h3 class="m-name"><span data-i="m1_name">New</span><small data-i="m1_term">sabaq</small></h3><p class="m-text" data-i="m1_text"><strong>A short passage for today.</strong> Listen, read, then recall it 2–3 ayahs at a time.</p></div>
+      <div class="m-row"><p class="m-num">2</p><h3 class="m-name"><span data-i="m2_name">Recent</span><small data-i="m2_term">sabqi</small></h3><div><p class="m-text" data-i="m2_text"><strong>Passages from the last weeks</strong> come back after 1, 3, 7, 14 and 30 days.</p><ul class="days" aria-label="Days between reviews" data-i-aria="days_aria"><li data-i="day_1">1 day</li><li data-i="day_3">3 days</li><li data-i="day_7">7 days</li><li data-i="day_14">14 days</li><li data-i="day_30">30 days</li></ul></div></div>
+      <div class="m-row"><p class="m-num">3</p><h3 class="m-name"><span data-i="m3_name">Review</span><small data-i="m3_term">manzil</small></h3><p class="m-text" data-i="m3_text"><strong>What you know well goes round,</strong> page by page. Nothing is lost.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- trust -->
+<section id="care" class="section band" data-theme="light">
+  <div class="wrap-wide">
+    <div class="sec-head"><h2 class="title" data-i="care_title">Made with care.</h2></div>
+    <div class="care-grid">
+      <div class="care"><svg viewBox="0 0 44 44" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="19" width="26" height="19" rx="5"/><path d="M14 19v-5a8 8 0 0 1 16 0v5"/><path d="M22 27v4"/></svg><p data-i="care_1">Your voice stays on your phone.</p></div>
+      <div class="care"><svg viewBox="0 0 44 44" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="22" cy="15" r="7"/><path d="M8 38c1.5-8 7-12 14-12s12.500 4 14 12"/></svg><p data-i="care_2">No account needed.</p></div>
+      <div class="care"><svg viewBox="0 0 44 44" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 9c5-2 10-2 14 1v27c-4-3-9-3-14-1z"/><path d="M36 9c-5-2-10-2-14 1v27c4-3 9-3 14-1z"/></svg><p data-i="care_3">Texts from reviewed sources: QuranEnc and the King Fahd Complex fonts.</p></div>
+      <div class="care"><svg viewBox="0 0 44 44" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 39V7"/><path d="M11 9h22l-5 8 5 8H11"/></svg><p data-i="care_4">Found a mistake in a translation? Report it under any ayah.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- questions -->
+<section id="faq" class="section" data-theme="light">
+  <div class="wrap faq-head"><h2 class="title" data-i="faq_title">Questions.</h2></div>
+  <div class="faq">
+    <details><summary data-i="q_1">How does “From memory” work?</summary><p data-i="a_1">Open a page with the ayahs hidden and recite. Each correct word opens. A mistake is marked, so you can try again.</p></details>
+    <details><summary data-i="q_2">Is my voice recorded?</summary><p data-i="a_2">Your voice is processed on the device and is not saved.</p></details>
+    <details><summary data-i="q_3">Where do the translations come from?</summary><p data-i="a_3">From reviewed sources such as QuranEnc, in 24 languages. You can report a mistake under any ayah.</p></details>
+    <details><summary data-i="q_4">Does it work without the internet?</summary><p data-i="a_4">Yes. The Arabic text is inside the app. Audio and translations can be downloaded ahead.</p></details>
+    <details><summary data-i="q_5">Which languages does the app speak?</summary><p data-i="a_5">English, Russian, Turkish, Tajik and Uzbek. The meanings come in 24 languages.</p></details>
+    <details><summary data-i="q_6">Does it replace a teacher?</summary><p data-i="a_6">No. It helps you practise every day, and the report shows your teacher what you learned.</p></details>
+  </div>
+</section>
+
+<!-- final call -->
+<section id="get" class="section band final" data-theme="light">
   <div class="wrap">
-    <h1 id="h1">背诵<wbr>古兰经。<wbr><em>每天一课。</em></h1>
-    <p class="lead" data-i="lead2">翻阅古兰经，用声音凭记忆背诵，并读懂每一节经文的含义。</p>
-    <a class="pill" href="#get" data-get><span data-i="dl_btn">下载 Quran Hifz</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
-  </div>
-</header>
-<a class="strip" href="#cards"><span class="wrap"><span data-i="strip">Quran Hifz 能做什么</span> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
-
-<!-- CARDS: every part of the app, in the owner's order -->
-<section class="cards" id="cards">
-  <div class="wrap cgrid">
-    <div class="intro">
-      <h2><span data-i="h_mo1">背诵古兰经所需的一切，</span> <u data-i="h_mo2">尽在一个安静的应用。</u></h2>
-      <a class="dark-btn" href="#get" data-get data-i="nav_cta">获取应用</a>
+    <img class="app-icon" src="../assets/icon.png" alt="Quran Hifz app icon" data-i-alt="alt_icon" width="96" height="96" loading="lazy">
+    <h2 class="title" data-i="final_title">Your first lesson is one tap away.</h2>
+    <p class="intro" data-i="final_intro">Choose what to learn. The app keeps the schedule.</p>
+    <div class="stores">
+      <a class="store" href="https://apps.apple.com/app/id6797550498" data-store="app_store"><svg viewBox="0 0 384 512" fill="currentColor" aria-hidden="true"><path d="M318.7 268.7c-.2-36.7 16.4-64.4 50-84.8-18.8-26.9-47.2-41.7-84.7-44.6-35.5-2.8-74.3 20.7-88.5 20.7-15 0-49.4-19.7-76.4-19.7C63.3 141.2 4 184.8 4 273.5q0 39.3 14.4 81.2c12.8 36.7 59 126.7 107.2 125.2 25.2-.6 43-17.9 75.8-17.9 31.8 0 48.3 17.9 76.4 17.9 48.6-.7 90.4-82.5 102.6-119.3-65.2-30.7-61.7-90-61.7-91.9zm-56.6-164.2c27.3-32.4 24.8-61.9 24-72.5-24.1 1.4-52 16.4-67.9 34.9-17.5 19.8-27.8 44.3-25.6 71.9 26.1 2 49.9-11.4 69.5-34.3z"/></svg><span><small data-i="dl_on">Download on the</small>App Store</span></a>
+      <a class="store" href="https://play.google.com/store/apps/details?id=tj.app.quran_todo&amp;referrer=utm_source%3Dlanding%26utm_medium%3Dweb" data-store="google_play"><svg viewBox="0 0 24 26" aria-hidden="true"><path fill="#00a0ff" d="M2.4 1.6 13.2 13 2.4 24.4z"/><path fill="#00d97a" d="M2.4 1.6 17.2 9.9 13.2 13z"/><path fill="#ff3a44" d="M2.4 24.4 17.2 16.1 13.2 13z"/><path fill="#ffc400" d="M17.2 9.9 22 13l-4.8 3.1L13.2 13z"/></svg><span><small data-i="get_on">Get it on</small>Google Play</span></a>
     </div>
-    <div class="track" id="track">
-      <article class="card t1"><h3 data-i="s4k">古兰经</h3><p data-i="s4a">如同印刷版古兰经。</p><div class="pic"><div class="sp" data-sp="06_mushaf"></div></div></article>
-      <article class="card t2"><h3 data-i="k_mem">凭记忆</h3><p data-i="h_m2">用声音点亮词语。</p><div class="pic"><div class="sp" data-sp="02_memory" data-video="memory"></div></div></article>
-      <article class="card t3"><h3 data-i="s5k">释义</h3><p data-i="s5b">用你的语言。</p><div class="pic"><div class="sp" data-sp="13_feed" data-video="meanings"></div></div></article>
-      <article class="card t4"><h3 data-i="s1k">今日</h3><p data-i="h_b2">一节也不遗忘。</p><div class="pic"><div class="sp" data-sp="01_today" data-video="today"></div></div></article>
-      <article class="card t1"><h3 data-i="s2k">计划</h3><p data-i="s2b">定下完成日期。</p><div class="pic"><div class="sp" data-sp="03_review" data-video="plan"></div></div></article>
-      <article class="card t2"><h3 data-i="s3k">聆听</h3><p data-i="s3b">然后轮到你。</p><div class="pic"><div class="sp" data-sp="05_listen" data-video="listen"></div></div></article>
-      <article class="card t3"><h3 data-i="s6k">报告</h3><p data-i="s6b">一键完成。</p><div class="pic"><div class="sp" data-sp="09_report" data-video="report"></div></div></article>
-      <article class="card t4"><h3 data-i="s7k">每天</h3><p data-i="s7b">就在屏幕上。</p><div class="pic"><div class="sp" data-sp="10_daily" data-video="wallpaper"></div></div></article>
-    </div>
-    <div class="arrows"><button id="prev" aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button><button id="next" aria-label="Next"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button></div>
+    <p class="caption small" data-i="final_small">For iPhone and Android.</p>
+    <div class="qr"><img src="../assets/qr.svg" alt="QR code that opens the store page" data-i-alt="alt_qr" width="96" height="96" loading="lazy"><p data-i="qr_text">On a computer? Scan with your phone camera.</p></div>
   </div>
 </section>
+</main>
 
-<!-- 1. MUSHAF -->
-<section class="feat" id="mushaf">
-  <div class="wrap two">
-    <div class="copy">
-      <p class="k" data-i="s4k">古兰经</p>
-      <h2><b data-i="s4a">如同印刷版古兰经。</b> <span data-i="s4b">边读边翻页。</span></h2>
-      <p data-i="s4p">604 页古兰经，采用印刷体字体，可显示彩色泰吉威德，或清晰的大字体。大声诵读，高亮随你的声音移动。</p>
-    </div>
-    <div class="media show t1">
-      <div class="sp" data-sp="06_mushaf" data-video="follow"></div>
-    </div>
+<footer class="footer band" data-theme="light">
+  <div class="wrap-wide">
+    <div class="footer-top"><a class="nav-brand" href="#top"><img src="../assets/icon.png" alt="" width="28" height="28"><span>Quran Hifz</span></a>
+      <nav class="footer-links" aria-label="Footer"><a href="../support/" id="supportLink" data-i="f_support">Support</a><a href="../privacy/" id="privacyLink" data-i="f_privacy">Privacy</a><a href="https://www.instagram.com/quran_hifz.app/">Instagram</a></nav></div>
+    <ul class="footer-langs"><!--langfoot--><li><a href="../" lang="en">English</a></li><li><a href="../ar/" lang="ar">العربية</a></li><li><a href="../tr/" lang="tr">Türkçe</a></li><li><a href="../fa/" lang="fa">فارسی</a></li><li><a href="../ru/" lang="ru">Русский</a></li><li><a href="../fr/" lang="fr">Français</a></li><li><a href="../ms/" lang="ms">Bahasa Melayu</a></li><li><a href="../uz/" lang="uz">Oʻzbekcha</a></li><li><a href="../sw/" lang="sw">Kiswahili</a></li><li><a href="../de/" lang="de">Deutsch</a></li><li><a href="../zh/" lang="zh">中文</a></li><li><a href="../tg/" lang="tg">Тоҷикӣ</a></li><li><a href="../bs/" lang="bs">Bosanski</a></li><li><a href="../pt/" lang="pt">Português</a></li><li><a href="../ta/" lang="ta">தமிழ்</a></li><li><a href="../uk/" lang="uk">Українська</a></li><li><a href="../vi/" lang="vi">Tiếng Việt</a></li><li><a href="../ja/" lang="ja">日本語</a></li><!--/langfoot--></ul>
+    <p class="footer-copy">© 2026 Quran Hifz</p>
   </div>
-</section>
-
-<!-- 2. FROM MEMORY -->
-<section class="feat" id="memory">
-  <div class="wrap two rev">
-    <div class="copy">
-      <p class="k" data-i="k_mem">凭记忆</p>
-      <h2><b data-i="h_m1">大声背诵。</b> <span data-i="h_m2">用声音点亮词语。</span></h2>
-      <p data-i="s_mem">一页隐藏经文的古兰经。凭记忆诵读：读对的词会显现，读错的会被标出，等你重读。</p>
-      <p class="fine" data-i="mem_note">应用比对的是词语，而非泰吉威德或元音符号。它不能代替老师。</p>
-    </div>
-    <div class="media show t2">
-      <div class="sp" data-sp="02_memory" data-video="memory"></div>
-    </div>
-  </div>
-</section>
-
-<!-- 3. MEANING -->
-<section class="feat" id="meaning">
-  <div class="wrap two">
-    <div class="copy">
-      <p class="k" data-i="s5k">释义</p>
-      <h2><b data-i="s5a">每节经文的含义。</b> <span data-i="s5b">用你的语言。</span></h2>
-      <p data-i="s5p">24 种语言的经义翻译，均来自经过审校的版本；另有注释：萨阿迪、伊本·凯西尔（节本）、简明注释、穆亚萨尔注释。</p>
-    </div>
-    <div class="media show t3">
-      <div class="sp" data-sp="13_feed" data-video="meanings"></div>
-    </div>
-  </div>
-</section>
-
-<!-- MORE -->
-<section class="more">
-  <div class="wrap">
-    <h2 data-i="k_more">更多功能</h2>
-    <div class="mgrid">
-      <div><h4 data-i="c1h">斋月：夜间拜与完整诵读</h4><p data-i="c1p">一键开启 30 夜的完整诵读，每夜一卷，并记录你的夜间拜。</p></div>
-      <div><h4 data-i="c8h">著名诵读者</h4><p data-i="c8p">阿法西、苏戴斯、舒莱姆、阿卜杜·巴塞特、敏沙维等。</p></div>
-      <div><h4 data-i="c2h">测验</h4><p data-i="c2p">接着背下一节、说出下一节、给经文排序、分辨相似的经文。</p></div>
-      <div><h4 data-i="c3h">进度</h4><p data-i="c3p">连续天数、整部古兰经地图，以及按卷统计的进度。</p></div>
-      <div><h4 data-i="c4h">彩色泰吉威德</h4><p data-i="c4p">页面上用颜色标出规则，并附图例。</p></div>
-      <div><h4 data-i="c7h">用你的语言，离线可用</h4><p data-i="c7p">应用支持五种语言。阿拉伯语经文已内置；音频和翻译可提前下载。</p></div>
-    </div>
-  </div>
-</section>
-
-<!-- FAQ -->
-<section class="faq" id="faq">
-  <div class="wrap fgrid">
-    <h2 data-i="faq">常见问题</h2>
-    <div class="qs">
-      <details><summary data-i="q1">“凭记忆”如何运作？</summary><p data-i="s_mem">一页隐藏经文的古兰经。凭记忆诵读：读对的词会显现，读错的会被标出，等你重读。</p></details>
-      <details><summary data-i="q2">会录下我的声音吗？</summary><p data-i="pm3">你的声音在设备上处理，不会保存。</p></details>
-      <details><summary data-i="q3">翻译来自哪里？</summary><p data-i="s5p">24 种语言的经义翻译，均来自经过审校的版本；另有注释：萨阿迪、伊本·凯西尔（节本）、简明注释、穆亚萨尔注释。</p></details>
-      <details><summary data-i="q4">没有网络也能用吗？</summary><p data-i="c7p">应用支持五种语言。阿拉伯语经文已内置；音频和翻译可提前下载。</p></details>
-    </div>
-  </div>
-</section>
-
-<!-- FINAL -->
-<section class="final" id="get">
-  <img src="../assets/photo/hands.webp" alt="" loading="lazy">
-  <div class="shade"></div>
-  <div class="wrap">
-    <h2><span data-i="h_get1">你的第一课，</span> <span data-i="h_get2">只需轻点一下。</span></h2>
-    <p data-i="s_get">选择要学的内容，其余的日程交给应用。</p>
-    <div class="stores" data-stores></div>
-    <div class="qr"><img src="../assets/qr.svg" alt="QR"><div><b data-i="qr1">在电脑上？</b><span data-i="qr2">用手机相机扫描。</span></div></div>
-  </div>
-</section>
-
-<footer>
-  <div class="wrap ftop">
-    <div class="fb"><a class="brand" href="#top"><img src="../assets/icon.png" alt="">Quran Hifz</a>
-      <a class="ig" href="https://www.instagram.com/quran_hifz.app/" aria-label="Instagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg></a></div>
-    <div class="fc"><a href="#mushaf" data-i="s4k">古兰经</a><a href="#memory" data-i="k_mem">凭记忆</a><a href="#meaning" data-i="s5k">释义</a></div>
-    <div class="fc"><a href="../support/" id="supportLink" data-i="f_support">支持</a><a href="../privacy/" id="privacyLink" data-i="f_privacy">隐私</a><a href="https://www.instagram.com/quran_hifz.app/">Instagram</a></div>
-  </div>
-  <div class="fbot"><div class="wrap"><span>© Quran Hifz</span><span class="credit"><span data-i="photo">照片</span>: Unsplash — <a href="https://unsplash.com/@masjidmpd">Masjid Pogung Dalangan</a>, <a href="https://unsplash.com/@sserhattug">sserhattug</a></span></div></div>
 </footer>
 
-<script>window.QH_FIXED="zh"</script>
-<script src="../assets/i18n.js"></script>
-<script src="../assets/site.js?v=2"></script>
+<script src="../assets/analytics.js"></script>
+<script src="../assets/kit/kit.js" defer></script>
+<script src="../assets/film.js" defer></script>
 </body>
 </html>
