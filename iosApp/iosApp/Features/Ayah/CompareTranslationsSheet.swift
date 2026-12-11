@@ -56,7 +56,7 @@ struct CompareTranslationsSheet: View {
     }
 
     private func card(_ row: CompareRow, _ t: AyahActionsCopy, _ size: CGFloat) -> some View {
-        let sub = [row.author, row.description].filter { !$0.isEmpty }.joined(separator: " \u{00B7} ")
+        let sub = [row.author, row.description_].filter { !$0.isEmpty }.joined(separator: " \u{00B7} ")
         return VStack(alignment: .leading, spacing: QhSpacing.x2) {
             Text("\(row.languageName) \u{00B7} \(row.title)").qhText({ $0.title2 })
             Text(sub).qhText({ $0.callout }, color: { $0.inkSecondary })

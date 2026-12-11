@@ -28,9 +28,21 @@ extension EnvironmentValues {
 
 /// Caps the rows of a `List`/`Form` at [max]: the scroll view stays full width and the rest becomes a scroll content margin, worked out
 /// from the width the list really has (so Split View and Stage Manager windows are right). No margin when the list is narrower than [max].
+private struct QhListColumnAppliedKey: EnvironmentKey { static let defaultValue = false }
+
+extension EnvironmentValues {
+    /// A column margin is already given by a modifier further out: contentMargins add up when nested, so the inner one stays out
+    /// (`qhNavigationStyle` and `qhListBackground` apply it too, and so do the screens, which doubled the margins on an iPad).
+    fileprivate var qhListColumnApplied: Bool {
+        get { self[QhListColumnAppliedKey.self] }
+        set { self[QhListColumnAppliedKey.self] = newValue }
+    }
+}
+
 private struct QhListColumn: ViewModifier {
     let max: CGFloat
     @State private var frame = Frame()
+    @Environment(\.qhListColumnApplied) private var applied
 
     struct Frame: Equatable { var width: CGFloat = 0; var leading: CGFloat = 0; var trailing: CGFloat = 0 }
 
@@ -40,13 +52,16 @@ private struct QhListColumn: ViewModifier {
         // No extra room (phones): nil keeps the system margins of an inset-grouped Form; a 0 would stretch its sections edge to edge.
         let room = frame.width - frame.leading - frame.trailing
         let extra = Swift.max(0, (room - max) / 2)
+        if applied { content } else {
         content
+            .environment(\.qhListColumnApplied, true)
             .contentMargins(.leading, extra > 0 ? frame.leading + extra : nil, for: .scrollContent)
             .contentMargins(.trailing, extra > 0 ? frame.trailing + extra : nil, for: .scrollContent)
             .onGeometryChange(for: Frame.self) {
                 Frame(width: $0.size.width + $0.safeAreaInsets.leading + $0.safeAreaInsets.trailing,
                       leading: $0.safeAreaInsets.leading, trailing: $0.safeAreaInsets.trailing)
             } action: { frame = $0 }
+        }
     }
 }
 

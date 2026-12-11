@@ -173,7 +173,8 @@ struct TodayCardContent: View {
         let ref = ui.dayAyah
         let open = { actions.openDayAyah(Int(ref.surah), Int(ref.ayah)) }
         if let text = ui.dayAyahText {
-            DayAyahCard(surah: Int(ref.surah), ayah: Int(ref.ayah), text: text, onOpen: { Track.tap("today_open_3"); open() },
+            let name = home.ui.value.rows.first(where: { $0.number == ref.surah })?.name ?? "\u{2116} \(ref.surah)"
+            DayAyahCard(surah: Int(ref.surah), ayah: Int(ref.ayah), surahName: name, text: text, onOpen: { Track.tap("today_open_3"); open() },
                         onListen: { Track.tap("today_day_ayah_listen"); home.listen(surah: Int(ref.surah), readAyah: Int(ref.ayah)) },
                         onTafsir: { Track.tap("today_day_ayah_tafsir"); open() })
         } else {
@@ -298,6 +299,7 @@ struct TodayEditChrome<Content: View>: View {
 struct DayAyahCard: View {
     let surah: Int
     let ayah: Int
+    let surahName: String
     let text: DayAyahText
     let onOpen: () -> Void
     let onListen: () -> Void
@@ -308,7 +310,7 @@ struct DayAyahCard: View {
 
     var body: some View {
         let face = ReadingPrefs.shared.face
-        let reference = "\(surah):\(ayah)"
+        let reference = "\(surahName) \u{00B7} \(surah):\(ayah)"
         let share = [text.arabic, text.translation, reference].compactMap { $0 }.joined(separator: "\n\n")
         MockSurface(padding: EdgeInsets(top: 16, leading: 18, bottom: 12, trailing: 18)) {
             Button(action: onOpen) {

@@ -146,6 +146,7 @@ struct RamadanNightsScreen: View {
                     }
                 }
             }
+            .frame(maxWidth: .infinity)
             .padding(.horizontal, QhSpacing.screen)
             .padding(.top, QhSpacing.x2)
             .padding(.bottom, QhSpacing.x8)
@@ -153,7 +154,8 @@ struct RamadanNightsScreen: View {
         .qhListColumn()
         .background(qh.colors.bg)
         .navigationTitle(c.nightsTitle)
-        .navigationBarTitleDisplayMode(.large)
+        // The long title («Последние десять ночей») does not fit a large title on a phone: the inline one stays whole.
+        .navigationBarTitleDisplayMode(.inline)
         .qhNavigationStyle()
         .featureHowItWorks(.tenNights, icon: "moon")
         .task(id: copy.language) { await model.loadNames(copy.language) }
@@ -371,6 +373,7 @@ struct RamadanSummaryScreen: View {
                     Text(line).qhText({ $0.body }, color: { $0.inkSecondary })
                 }
             }
+            .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, QhSpacing.screen)
             .padding(.top, QhSpacing.x2)
             .padding(.bottom, QhSpacing.x8)
