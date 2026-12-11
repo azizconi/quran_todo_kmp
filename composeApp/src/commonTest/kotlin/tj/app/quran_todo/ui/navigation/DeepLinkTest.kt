@@ -60,8 +60,10 @@ class DeepLinkTest {
         assertEquals(DeepLinkTarget(DeepLinkKind.WALLPAPER, surah = 94, ayah = 5), DeepLink.parse("quranhifz://wallpaper/94/5"))
         assertEquals(DeepLinkTarget(DeepLinkKind.LISTEN, surah = 94), DeepLink.parse("quranhifz://listen/94"))
         assertEquals(DeepLinkTarget(DeepLinkKind.LISTEN, surah = 94, ayah = 5), DeepLink.parse("quranhifz://listen/94/5"))
-        assertNull(DeepLink.parse("quranhifz://wallpaper"))
-        assertNull(DeepLink.parse("quranhifz://listen"))
+        // bare links are valid: the screen takes the place where the person stopped reading
+        assertEquals(DeepLinkTarget(DeepLinkKind.WALLPAPER), DeepLink.parse("quranhifz://wallpaper"))
+        assertEquals(DeepLinkTarget(DeepLinkKind.LISTEN), DeepLink.parse("quranhifz://listen"))
+        assertNull(DeepLink.parse("quranhifz://listen/x"))
     }
 
     @Test

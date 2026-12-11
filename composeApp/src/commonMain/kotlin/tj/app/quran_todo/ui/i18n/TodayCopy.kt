@@ -616,16 +616,16 @@ class TodayCopy(val language: AppLanguage) {
     val moreGoals: String get() = t("Мои цели", "My goals", "Мақсадҳои ман", "Maqsadlarim", "Hedeflerim")
     val moreDescription: String get() = t("Ещё", "More", "Боз", "Yana", "Daha")
 
-    /** Initials of the week circles; [weekday] is 0 for Monday up to 6 for Sunday. */
+    /** The short name under a week circle, two letters so that no two days look alike; [weekday] is 0 for Monday up to 6 for Sunday. */
     fun weekdayInitial(weekday: Int): String {
-        val letters = when (language) {
-            AppLanguage.RU -> listOf("П", "В", "С", "Ч", "П", "С", "В")
-            AppLanguage.EN -> listOf("M", "T", "W", "T", "F", "S", "S")
-            AppLanguage.TG -> listOf("Д", "С", "Ч", "П", "Ҷ", "Ш", "Я")
-            AppLanguage.UZ -> listOf("D", "S", "C", "P", "J", "S", "Y")
-            AppLanguage.TR -> listOf("P", "S", "Ç", "P", "C", "C", "P")
+        val names = when (language) {
+            AppLanguage.RU -> listOf("Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс")
+            AppLanguage.EN -> listOf("Mo", "Tu", "We", "Th", "Fr", "Sa", "Su")
+            AppLanguage.TG -> listOf("Дш", "Сш", "Чш", "Пш", "Ҷм", "Шн", "Яш")
+            AppLanguage.UZ -> listOf("Du", "Se", "Ch", "Pa", "Ju", "Sh", "Ya")
+            AppLanguage.TR -> listOf("Pt", "Sa", "Ça", "Pe", "Cu", "Ct", "Pz")
         }
-        return letters[((weekday % 7) + 7) % 7]
+        return names[((weekday % 7) + 7) % 7]
     }
 
     val markDone: String get() = t("сделано", "done", "анҷом шуд", "bajarildi", "yapıldı")

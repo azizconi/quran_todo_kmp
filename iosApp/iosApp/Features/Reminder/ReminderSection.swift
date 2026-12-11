@@ -66,7 +66,7 @@ struct ReminderSection: View {
     }
 }
 
-/// The weekdays of the reminder as seven round chips, Monday first (the order of the bits of `UiPrefs.reminderDays`).
+/// The weekdays of the reminder as seven round chips in one row, Monday first (the order of the bits of `UiPrefs.reminderDays`).
 private struct ReminderDaysRow: View {
     @Environment(\.qh) private var qh
     @Environment(Copy.self) private var copy
@@ -77,13 +77,14 @@ private struct ReminderDaysRow: View {
         let mask = Int(model.reminderDays.value.int32Value)
         VStack(alignment: .leading, spacing: QhSpacing.x2) {
             Text(r.daysTitle).qhText({ $0.body }, color: { $0.ink })
-            // A grid, not one row: at large text sizes the seven days wrap onto a second line instead of shrinking.
-            LazyVGrid(columns: [GridItem(.adaptive(minimum: 48), spacing: 6)], alignment: .leading, spacing: 6) {
+            // One row of seven equal chips: they share the width, so the seventh never wraps alone onto a second line.
+            HStack(spacing: 4) {
                 ForEach(0..<7, id: \.self) { i in
                     let on = mask & (1 << i) != 0
                     Button { Track.tap("reminder_toggle_reminder_day"); model.toggleReminderDay(i) } label: {
                         Text(r.weekdays[i])
                             .qhText({ $0.label }, color: { on ? $0.onPrimary : $0.inkSecondary })
+                            .lineLimit(1).minimumScaleFactor(0.7)
                             .frame(maxWidth: .infinity, minHeight: 44)
                             .background(Capsule().fill(on ? qh.colors.primary : qh.colors.primary.opacity(0.1)))
                     }

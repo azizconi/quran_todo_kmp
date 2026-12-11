@@ -198,10 +198,14 @@ object DayPlan {
     /** Monday = 0 .. Sunday = 6, the same as the date line. */
     fun weekdayOf(epochDay: Int): Int = (((epochDay + 3) % 7) + 7) % 7
 
-    /** The week of 7 days ending [today] and the streak. [todayFraction] is the share of today's steps done. */
+    /**
+     * The calendar week that holds [today], Monday first (all five languages of the app start the week on Monday), and the streak.
+     * The days after today are empty circles. [todayFraction] is the share of today's steps done.
+     */
     fun week(today: Int, todayDone: Boolean, todayFraction: Float, doneDays: Collection<Int>): WeekUi {
         val done = doneDays.toHashSet()
-        val days = (today - WEEK + 1..today).map { day ->
+        val monday = today - weekdayOf(today)
+        val days = (monday until monday + WEEK).map { day ->
             val isToday = day == today
             val isDone = if (isToday) todayDone else day in done
             WeekDayUi(

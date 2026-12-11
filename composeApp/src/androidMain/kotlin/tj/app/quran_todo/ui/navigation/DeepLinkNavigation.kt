@@ -42,22 +42,29 @@ internal object DeepLinkRoutes {
 
     fun of(target: DeepLinkTarget, layout: ReaderLayout, lastRead: LastReadPosition?): DeepLinkRoute {
         fun reader(): List<Dest> {
-            val surah = target.surah ?: return emptyList()
+            // a bare `listen` link continues where the person stopped reading
+            val surah = target.surah ?: lastRead?.surah ?: return emptyList()
             return listOf(SurahOpenLog.route(Dest.Reader(surah = surah, ayah = target.ayah, origin = ReaderOrigin, withTranslation = target.withTranslation), layout, lastRead))
         }
         val stack: List<Dest> = when (target.kind) {
             // DEBUG screenshots: `qhDemoState=translations` opens "Reading and translation" (its translation sheet opens by itself)
             DeepLinkKind.SETTINGS -> if (tj.app.quran_todo.debug.DemoScreenshot.mode == "translations") listOf(Dest.SettingsPage(SettingsPageId.Reading)) else emptyList()
 
-            DeepLinkKind.QURAN, DeepLinkKind.SEASON, DeepLinkKind.TODAY,
-            // the catalog of the features is gone: its old links open the settings
-            DeepLinkKind.FEATURES,
+            DeepLinkKind.QURAN, DeepLinkKind.TODAY,
             // no subscription on Android: a paywall link (banners filter it out) just opens the home tab
             DeepLinkKind.PAYWALL,
             -> emptyList()
 
-            // a wallpaper link without a surah has nothing to show: the tab root
-            DeepLinkKind.WALLPAPER -> target.surah?.let { listOf(Dest.Wallpaper(it, target.ayah ?: 1)) } ?: emptyList()
+            // a bare wallpaper link takes the place where the person stopped reading, else the first ayah
+            DeepLinkKind.WALLPAPER -> {
+                val surah = target.surah ?: lastRead?.surah ?: 1
+                val ayah = if (target.surah != null) target.ayah ?: 1 else lastRead?.ayahInSurah ?: 1
+                listOf(Dest.Wallpaper(surah, ayah))
+            }
+
+            // each of these has a screen of its own: the list of features and "About" are pages of the settings, the season is the hub
+            DeepLinkKind.FEATURES -> listOf(Dest.SettingsPage(SettingsPageId.Features))
+            DeepLinkKind.SEASON -> listOf(Dest.Ramadan)
 
             DeepLinkKind.TARAWIH -> listOf(Dest.Tarawih)
 
@@ -71,7 +78,7 @@ internal object DeepLinkRoutes {
             DeepLinkKind.LESSON -> listOf(Dest.Lesson)
             DeepLinkKind.SETTINGS_TEXT -> listOf(Dest.TextSize)
             DeepLinkKind.DOWNLOADS -> listOf(Dest.Downloads)
-            DeepLinkKind.ABOUT -> listOf(Dest.Privacy)
+            DeepLinkKind.ABOUT -> listOf(Dest.SettingsPage(SettingsPageId.About))
             DeepLinkKind.SOURCES -> listOf(Dest.Sources)
             DeepLinkKind.NOTES -> listOf(Dest.Notes)
             DeepLinkKind.PLAN -> listOf(Dest.Plan)
@@ -82,7 +89,7 @@ internal object DeepLinkRoutes {
             DeepLinkKind.RAMADAN_SUMMARY -> listOf(Dest.Ramadan, Dest.RamadanSummary)
             DeepLinkKind.DRILL -> listOf(Dest.Progress, Dest.HardDrill)
             DeepLinkKind.QUIZ -> listOf(Dest.Quiz)
-            // The old detailed analytics are gone (APP_SPEC 12): an old link opens Progress.
+            // The old detailed analytics are gone (APP_SPEC 12): Progress is the screen of the numbers, so the link opens it.
             DeepLinkKind.ANALYTICS -> listOf(Dest.Progress)
             DeepLinkKind.READER, DeepLinkKind.FOLLOW, DeepLinkKind.LISTEN -> reader()
             // `scroll` and the old `feed` links are the same kind: «Листать» on the place, or on the shared place without one
