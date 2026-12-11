@@ -60,7 +60,7 @@ struct CompareTranslationsSheet: View {
         return VStack(alignment: .leading, spacing: QhSpacing.x2) {
             Text("\(row.languageName) \u{00B7} \(row.title)").qhText({ $0.title2 })
             Text(sub).qhText({ $0.callout }, color: { $0.inkSecondary })
-            Text(row.text).font(.custom("Manrope-Regular", size: size)).foregroundStyle(qh.colors.ink)
+            WithCommentary(text: row.text) { Text($0).font(.custom("Manrope-Regular", size: size)).foregroundStyle(qh.colors.ink) }
                 .fixedSize(horizontal: false, vertical: true).padding(.vertical, QhSpacing.x1)
             if row.current {
                 Text(t.readingNow).qhText({ $0.label }, color: { $0.primary })

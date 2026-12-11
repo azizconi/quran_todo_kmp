@@ -336,6 +336,9 @@ def check_edition(rows, arabic, script, allowed_missing=frozenset()):
             add("ayah number at the start of the text", key)
         if re.search(r"<[a-zA-Z/]|&[a-z]+;", text):
             add("markup in the text", key)
+        # The translator's commentary of ru.muntahab: markup that the apps split off and draw as a note (TranslationCommentary).
+        if "[[" in text or "]]" in text:
+            add("markup [[...]] - explained by renderer (TranslationCommentary), expected for ru.muntahab only", key)
         if prev and len(text) > 20 and rows[prev] == text:
             add("same text as the previous ayah", key)
         # A word that mixes the letters of this script with those of another one (OCR: "IIарвардигори").

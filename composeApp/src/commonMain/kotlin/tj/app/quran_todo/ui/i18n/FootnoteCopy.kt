@@ -19,6 +19,12 @@ data class FootnoteCopy(
     val sheetTitlePattern: String,
     /** The label of the button that closes the sheet. */
     val close: String,
+    /** The label of the translator's commentary block under a translation ("Note"). */
+    val commentary: String,
+    /** The button that unfolds a long commentary. */
+    val more: String,
+    /** The button that folds it again. */
+    val less: String,
 ) {
     fun mark(number: Int): String = markPattern.replace("{n}", number.toString())
 
@@ -26,11 +32,11 @@ data class FootnoteCopy(
 }
 
 fun footnoteCopy(language: AppLanguage): FootnoteCopy = when (language) {
-    AppLanguage.RU -> FootnoteCopy(language, markPattern = "Сноска {n}", sheetTitlePattern = "Сноска {n}", close = "Закрыть")
-    AppLanguage.EN -> FootnoteCopy(language, markPattern = "Footnote {n}", sheetTitlePattern = "Footnote {n}", close = "Close")
-    AppLanguage.TG -> FootnoteCopy(language, markPattern = "Ҳошия {n}", sheetTitlePattern = "Ҳошия {n}", close = "Пӯшидан")
-    AppLanguage.UZ -> FootnoteCopy(language, markPattern = "Izoh {n}", sheetTitlePattern = "Izoh {n}", close = "Yopish")
-    AppLanguage.TR -> FootnoteCopy(language, markPattern = "Dipnot {n}", sheetTitlePattern = "Dipnot {n}", close = "Kapat")
+    AppLanguage.RU -> FootnoteCopy(language, markPattern = "Сноска {n}", sheetTitlePattern = "Сноска {n}", close = "Закрыть", commentary = "Пояснение", more = "ещё", less = "свернуть")
+    AppLanguage.EN -> FootnoteCopy(language, markPattern = "Footnote {n}", sheetTitlePattern = "Footnote {n}", close = "Close", commentary = "Note", more = "more", less = "less")
+    AppLanguage.TG -> FootnoteCopy(language, markPattern = "Ҳошия {n}", sheetTitlePattern = "Ҳошия {n}", close = "Пӯшидан", commentary = "Шарҳ", more = "бештар", less = "камтар")
+    AppLanguage.UZ -> FootnoteCopy(language, markPattern = "Izoh {n}", sheetTitlePattern = "Izoh {n}", close = "Yopish", commentary = "Izoh", more = "yana", less = "kamroq")
+    AppLanguage.TR -> FootnoteCopy(language, markPattern = "Dipnot {n}", sheetTitlePattern = "Dipnot {n}", close = "Kapat", commentary = "Açıklama", more = "devamı", less = "daha az")
 }
 
 @Composable

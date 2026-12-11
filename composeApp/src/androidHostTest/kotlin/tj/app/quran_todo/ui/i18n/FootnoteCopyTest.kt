@@ -17,7 +17,7 @@ class FootnoteCopyTest {
     fun everyStringIsFilledInAllFiveLanguages() {
         AppLanguage.entries.forEach { language ->
             val strings = footnoteCopy(language).strings()
-            assertEquals(3, strings.size, "copy of $language: ${strings.keys}")
+            assertEquals(6, strings.size, "copy of $language: ${strings.keys}")
             strings.forEach { (name, value) -> assertTrue(value.isNotBlank(), "$language.$name is blank") }
         }
     }

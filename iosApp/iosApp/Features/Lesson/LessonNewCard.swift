@@ -575,8 +575,10 @@ private struct PassageRow: View {
                 arabic(number: number)
                 if let translation, !translation.isEmpty {
                     // The size of the translation is the reader's setting; it still follows Dynamic Type.
-                    Text(translation).qhText({ $0.body.sized(LessonArabic.translationSize) }, color: { $0.inkSecondary })
-                        .translationAlignment(translation)
+                    WithCommentary(text: translation) {
+                        Text($0).qhText({ $0.body.sized(LessonArabic.translationSize) }, color: { $0.inkSecondary })
+                            .translationAlignment($0)
+                    }
                 } else if translationMissing {
                     HStack(spacing: 0) {
                         Text("\(copy.readerCopy.translationNotLoaded) · ").qhText({ $0.callout }, color: { $0.inkSecondary })

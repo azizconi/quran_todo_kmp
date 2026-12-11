@@ -2,6 +2,7 @@ package tj.app.quran_todo.ui.widget
 
 import android.content.Context
 import android.content.Intent
+import tj.app.quran_todo.data.translation.TranslationCommentary
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
@@ -170,7 +171,7 @@ class AyahOfDayWidget : GlanceAppWidget() {
                         if (wide && model.translation != null) {
                             Spacer(GlanceModifier.height(6.dp))
                             Text(
-                                text = model.translation,
+                                text = TranslationCommentary.main(model.translation),
                                 maxLines = 3,
                                 modifier = GlanceModifier.fillMaxWidth(),
                                 style = TextStyle(color = c.onSurfaceVariant, fontSize = 13.sp),

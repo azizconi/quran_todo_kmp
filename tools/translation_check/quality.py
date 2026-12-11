@@ -21,6 +21,7 @@ for arg in sys.argv[2:]:
     t=load(path); keys=sorted(ar)
     empty=[k for k in keys if len(t.get(k,'').strip())<2]
     dup=[k for a,k in zip(keys,keys[1:]) if t.get(a)==t.get(k) and len(t.get(k,''))>20]
+    comm=[k for k in keys if '[[' in t.get(k,'') or ']]' in t.get(k,'')]
     numpref=[k for k in keys if re.match(r'^\s*\(?\d+[\).]\s',t.get(k,''))]
     html=[k for k in keys if re.search(r'<|&[a-z]+;|\{|\}',t.get(k,''))]
     lat=[]; cyr=[]
@@ -32,4 +33,4 @@ for arg in sys.argv[2:]:
     r=[len(t.get(k,''))/max(1,len(ar[k])) for k in keys]; med=statistics.median(r)
     short=[k for k,x in zip(keys,r) if x<med*0.25 and len(ar[k])>40]
     f=lambda L:f"{len(L)} {[f'{a}:{b}' for a,b in L[:8]]}"
-    print(f"## {os.path.basename(path)} ({lang})\n  empty {f(empty)}\n  same-as-previous {f(dup)}\n  number-prefix {f(numpref)}\n  markup {f(html)}\n  latin-in-cyrillic {f(lat)}\n  cyrillic-in-latin {f(cyr)}\n  wrong-alphabet-letters {f(foreign)}\n  too-short {f(short)}")
+    print(f"## {os.path.basename(path)} ({lang})\n  empty {f(empty)}\n  same-as-previous {f(dup)}\n  number-prefix {f(numpref)}\n  markup {f(html)}\n  markup [[...]] - explained by renderer (TranslationCommentary; ru.muntahab only) {f(comm)}\n  latin-in-cyrillic {f(lat)}\n  cyrillic-in-latin {f(cyr)}\n  wrong-alphabet-letters {f(foreign)}\n  too-short {f(short)}")

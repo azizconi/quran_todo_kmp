@@ -3,6 +3,7 @@
 package tj.app.quran_todo.ui.today
 
 import tj.app.quran_todo.common.analytics.tracked
+import tj.app.quran_todo.ui.translation.FootnoteText
 import tj.app.quran_todo.ui.player.PlayerViewModel
 import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.foundation.layout.Arrangement
@@ -216,8 +217,9 @@ internal fun DayAyahCard(surah: Int, ayah: Int, surahName: String, text: DayAyah
         )
         if (!text.translation.isNullOrBlank()) {
             Spacer(Modifier.height(8.dp))
-            Text(
+            FootnoteText(
                 text = text.translation,
+                footnotes = null,
                 style = type.callout,
                 color = colors.inkSecondary,
                 maxLines = 3,

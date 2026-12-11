@@ -69,7 +69,8 @@ struct TafsirScreen: View {
                                                        ranges: AyahWordsKt.wordRanges(text: page.arabic).map { Int($0.first)..<(Int($0.last) + 1) })
                         QuranText(ayah: display, face: prefs.face, readingSize: size)
                         if let tr = page.translation {
-                            Text(tr).qhText({ $0.body }, color: { $0.inkSecondary }).padding(.top, QhSpacing.x3)
+                            WithCommentary(text: tr) { Text($0).qhText({ $0.body }, color: { $0.inkSecondary }) }
+                                .padding(.top, QhSpacing.x3)
                         }
                     }
                     .staggeredEnter(index: 1, state: stagger)

@@ -1,6 +1,7 @@
 package tj.app.quran_todo.ui.tafsir
 
 import tj.app.quran_todo.common.analytics.tracked
+import tj.app.quran_todo.ui.translation.FootnoteText
 import tj.app.quran_todo.common.theme.LocalReadingFontStyle
 import tj.app.quran_todo.ui.quran.displayQuranText
 import androidx.compose.foundation.horizontalScroll
@@ -181,8 +182,9 @@ fun TafsirScreen(route: Dest.Tafsir, onBack: () -> Unit) {
                     modifier = Modifier.fillMaxWidth(),
                 )
                 shown.translation?.let { translation ->
-                    Text(
+                    FootnoteText(
                         text = translation,
+                        footnotes = null,
                         style = type.body,
                         color = colors.inkSecondary,
                         modifier = Modifier
