@@ -6,9 +6,8 @@ import android.text.format.DateFormat
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.defaultMinSize
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.draw.clip
@@ -186,11 +185,10 @@ private fun BlockedNotice(copy: ReminderCopy, onOpenSettings: () -> Unit) {
 }
 
 /**
- * The weekdays of the reminder as seven round chips, Monday first (the order of the bits of `UiPrefs.reminderDays`). A grid, not one
- * row: at large text sizes the days wrap onto a second line instead of shrinking. The last day left on cannot be turned off
+ * The weekdays of the reminder as seven round chips in one row, Monday first (the order of the bits of `UiPrefs.reminderDays`); the
+ * chips size to the width so that the seventh never wraps alone. The last day left on cannot be turned off
  * ([UiPrefs.setReminderDays] keeps at least one), and says so with a Reject haptic.
  */
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun ReminderDaysRow(title: String, names: List<String>, mask: Int, onToggle: (Int) -> Unit) {
     val colors = QhTheme.colors
@@ -200,10 +198,11 @@ private fun ReminderDaysRow(title: String, names: List<String>, mask: Int, onTog
         verticalArrangement = Arrangement.spacedBy(QhSpacing.x2),
     ) {
         Text(text = title, style = QhTheme.type.body, color = colors.ink)
-        FlowRow(
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
-            verticalArrangement = Arrangement.spacedBy(6.dp),
-        ) {
+        // Seven circles always fit one row: their size follows the width (44 dp at most), "Sun" has room in the smallest.
+        BoxWithConstraints(Modifier.fillMaxWidth()) {
+            val gap = 4.dp
+            val chip = ((maxWidth - gap * (names.size - 1)) / names.size).coerceIn(34.dp, 44.dp)
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
             names.forEachIndexed { index, name ->
                 val on = mask and (1 shl index) != 0
                 val fill by animateColorAsState(
@@ -214,7 +213,7 @@ private fun ReminderDaysRow(title: String, names: List<String>, mask: Int, onTog
                 val last = on && mask and (mask - 1) == 0
                 Box(
                     Modifier
-                        .defaultMinSize(minWidth = 44.dp, minHeight = 44.dp)
+                        .size(chip)
                         .clip(CircleShape)
                         .background(fill)
                         .pressable(
@@ -225,12 +224,12 @@ private fun ReminderDaysRow(title: String, names: List<String>, mask: Int, onTog
                             shape = CircleShape,
                             role = Role.Checkbox,
                         )
-                        .semantics { selected = on; contentDescription = name }
-                        .padding(horizontal = QhSpacing.x3),
+                        .semantics { selected = on; contentDescription = name },
                     contentAlignment = Alignment.Center,
                 ) {
-                    Text(text = name, style = QhTheme.type.label, color = if (on) colors.onPrimary else colors.inkSecondary)
+                    Text(text = name, style = QhTheme.type.label, color = if (on) colors.onPrimary else colors.inkSecondary, maxLines = 1)
                 }
+            }
             }
         }
     }

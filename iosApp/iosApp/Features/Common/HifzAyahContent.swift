@@ -1,3 +1,4 @@
+import ComposeApp
 import SwiftUI
 
 /// Opacity of the hidden text of the ayah being recalled, and of an ayah waiting for its turn.
@@ -131,12 +132,17 @@ struct HifzAyahContent: View {
                       onWordTap: redTap)
                 .equatable()
             if let translation, !translation.isEmpty {
-                Text(translation)
-                    // The size of the translation is the reader's setting; it still follows Dynamic Type.
-                    .qhText({ $0.body.sized(CGFloat(ReadingPrefs.shared.translationSize)) }, color: { $0.inkSecondary })
-                    .translationAlignment(translation)
-                    .opacity(1 - (1 - alpha) * (inSession ? hidden : 0))
-                    .blur(radius: inSession ? 14 * hidden : 0)
+                // The translator's commentary [[...]] stays out of the veil: it is a note, not the translation to recall.
+                let parts = TranslationCommentary.shared.split(text: translation)
+                if !parts.main.isEmpty {
+                    Text(parts.main)
+                        // The size of the translation is the reader's setting; it still follows Dynamic Type.
+                        .qhText({ $0.body.sized(CGFloat(ReadingPrefs.shared.translationSize)) }, color: { $0.inkSecondary })
+                        .translationAlignment(parts.main)
+                        .opacity(1 - (1 - alpha) * (inSession ? hidden : 0))
+                        .blur(radius: inSession ? 14 * hidden : 0)
+                }
+                if parts.hasCommentary, hidden < 0.5 { CommentaryBlock(commentary: parts.commentary) }
             }
         }
         .contentShape(Rectangle())

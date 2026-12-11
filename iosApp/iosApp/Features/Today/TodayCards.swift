@@ -329,9 +329,11 @@ struct DayAyahCard: View {
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .environment(\.layoutDirection, .rightToLeft)
                     if let translation = text.translation {
-                        Text(translation).qhText({ $0.body }, color: { $0.inkSecondary })
-                            .lineLimit(3)
-                            .translationAlignment(translation)
+                        WithCommentary(text: translation) {
+                            Text($0).qhText({ $0.body }, color: { $0.inkSecondary })
+                                .lineLimit(3)
+                                .translationAlignment($0)
+                        }
                     }
                 }
                 .contentShape(Rectangle())

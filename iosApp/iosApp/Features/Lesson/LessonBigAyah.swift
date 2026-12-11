@@ -29,9 +29,11 @@ struct LessonBigAyah: View {
                         .equatable()
                 }
                 if let translation, !translation.isEmpty {
-                    Text(translation).qhText({ $0.body.sized(LessonArabic.translationSize + 2) }, color: { $0.inkSecondary })
-                        .translationAlignment(translation)
-                        .frame(maxWidth: 560)
+                    WithCommentary(text: translation) {
+                        Text($0).qhText({ $0.body.sized(LessonArabic.translationSize + 2) }, color: { $0.inkSecondary })
+                            .translationAlignment($0)
+                    }
+                    .frame(maxWidth: 560)
                 }
             }
             .frame(maxWidth: 720)

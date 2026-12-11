@@ -395,6 +395,64 @@ private enum FootnoteCache {
 /// The translation with its marks, without a sheet of its own (`onOpen` gets the note). The split and the notes are worked out once per
 /// text and size and kept, so a row that scrolls in does no Kotlin work.
 struct FootnotedTextCore: View {
+    let text: String
+    let footnotes: String?
+    let onOpen: (FootnoteNote) -> Void
+
+    var body: some View {
+        // The translator's commentary [[...]] (ru.muntahab) is a muted note under the translation, not part of it.
+        WithCommentary(text: text) { FootnotedTextBody(text: $0, footnotes: footnotes, onOpen: onOpen) }
+    }
+}
+
+/// The translator's commentary of a translation (`[[...]]` of ru.muntahab): the translation proper through [main], and under it the
+/// commentary as a small muted block labelled "Note", folded to three lines. The split comes from the shared Kotlin
+/// `TranslationCommentary`; the characters of both parts are the ones of the source.
+struct WithCommentary<Main: View>: View {
+    let text: String
+    @ViewBuilder let main: (String) -> Main
+
+    var body: some View {
+        if text.contains("[["), case let parts = TranslationCommentary.shared.split(text: text), parts.hasCommentary {
+            VStack(alignment: .leading, spacing: QhSpacing.x2) {
+                if !parts.main.isEmpty { main(parts.main) }
+                CommentaryBlock(commentary: parts.commentary)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        } else {
+            main(text)
+        }
+    }
+}
+
+/// The commentary block: a small label, then the text in a smaller muted type; longer than about three lines it is folded with "more".
+struct CommentaryBlock: View {
+    let commentary: [String]
+    @Environment(Copy.self) private var copy
+    @State private var expanded = false
+
+    var body: some View {
+        let body = commentary.joined(separator: "\n\n")
+        let c = copy.footnote
+        VStack(alignment: .leading, spacing: 2) {
+            Text(c.commentary).qhText({ $0.label }, color: { $0.inkSecondary })
+            Text(body).qhText({ $0.callout }, color: { $0.inkSecondary })
+                .lineLimit(expanded ? nil : 3)
+                .multilineTextAlignment(.leading)
+                .translationAlignment(body)
+            if body.count > 150 {
+                Button { withAnimation(.easeInOut(duration: 0.2)) { expanded.toggle() } } label: {
+                    Text(expanded ? c.less : c.more).qhText({ $0.label }, color: { $0.primary })
+                        .frame(minHeight: 44, alignment: .leading)
+                }
+                .buttonStyle(.plain)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+private struct FootnotedTextBody: View {
     @Environment(\.qh) private var qh
     let text: String
     let footnotes: String?

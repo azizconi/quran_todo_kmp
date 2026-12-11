@@ -11,6 +11,7 @@ import tj.app.quran_todo.data.translation.TranslationCatalog
 import tj.app.quran_todo.data.translation.TranslationChoice
 import tj.app.quran_todo.data.translation.TranslationEdition
 import tj.app.quran_todo.data.translation.TranslationVersions
+import tj.app.quran_todo.data.translation.TranslationCommentary
 import tj.app.quran_todo.data.translation.TranslationFootnotes
 import tj.app.quran_todo.ui.navigation.DeepLink
 import tj.app.quran_todo.ui.navigation.DeepLinkKind
@@ -40,9 +41,10 @@ object AyahNotifContent {
         return parts.joinToString(" ")
     }
 
-    /** Usable in a notification: no footnote mark (the note could not be shown) and short enough. */
+    /** Usable in a notification: no footnote mark (the note could not be shown), no translator's commentary `[[...]]`, and short enough. */
     fun eligible(text: String?): Boolean =
-        text != null && text.length <= MAX_CHARS && TranslationFootnotes.markerNumbers(text).isEmpty()
+        text != null && text.length <= MAX_CHARS && TranslationFootnotes.markerNumbers(text).isEmpty() &&
+            !TranslationCommentary.has(text)
 
     /** The places usable in [language], each with its text, in the order of [AyahNotifPicks.all]. */
     fun poolOf(picks: List<AyahPick>, ayahText: (Int, Int) -> String?): List<Pair<AyahPick, String>> =

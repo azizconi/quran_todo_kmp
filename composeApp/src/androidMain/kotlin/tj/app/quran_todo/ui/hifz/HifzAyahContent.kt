@@ -1,6 +1,8 @@
 package tj.app.quran_todo.ui.hifz
 
 import android.os.Build
+import tj.app.quran_todo.data.translation.TranslationCommentary
+import tj.app.quran_todo.ui.translation.CommentaryBlock
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.AnimationVector1D
@@ -227,9 +229,10 @@ fun HifzAyahContent(
                 shown = if (inSession) shown else null,
                 modifier = Modifier.fillMaxWidth(),
             )
-            if (!translation.isNullOrBlank()) {
+            val translationParts = remember(translation) { TranslationCommentary.split(translation.orEmpty()) }
+            if (translationParts.main.isNotBlank()) {
                 VeiledText(
-                    text = AnnotatedString(translation),
+                    text = AnnotatedString(translationParts.main),
                     style = translationStyle,
                     color = colors.inkSecondary,
                     hidden = hidden,
@@ -241,6 +244,10 @@ fun HifzAyahContent(
                         .fillMaxWidth()
                         .padding(top = 12.dp),
                 )
+            }
+            // The translator's commentary [[...]] stays out of the veil: it is a note, not the translation to recall.
+            if (translationParts.hasCommentary && hidden.value < 0.5f) {
+                CommentaryBlock(translationParts.commentary, translationStyle, Modifier.padding(top = 8.dp))
             }
         }
         if (inSession) {

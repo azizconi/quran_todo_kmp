@@ -3,6 +3,7 @@ package tj.app.quran_todo.ui.navigation
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
+import tj.app.quran_todo.ui.state.LastReadPosition
 import tj.app.quran_todo.ui.state.ReaderLayout
 import tj.app.quran_todo.ui.today.TabConfig
 import tj.app.quran_todo.ui.today.TabId
@@ -39,9 +40,9 @@ class DeepLinkRoutesTest {
     fun settingsTabsAndTheirChildren() {
         assertEquals(DeepLinkRoute(TabId.SETTINGS, emptyList()), route("quranhifz://settings"))
         assertEquals(DeepLinkRoute(TabId.SETTINGS, listOf(Dest.TextSize)), route("quranhifz://settings/text"))
-        assertEquals(DeepLinkRoute(TabId.SETTINGS, emptyList()), route("quranhifz://features"))
+        assertEquals(DeepLinkRoute(TabId.SETTINGS, listOf(Dest.SettingsPage(SettingsPageId.Features))), route("quranhifz://features"))
         assertEquals(DeepLinkRoute(TabId.SETTINGS, listOf(Dest.Downloads)), route("quranhifz://downloads"))
-        assertEquals(DeepLinkRoute(TabId.SETTINGS, listOf(Dest.Privacy)), route("quranhifz://about"))
+        assertEquals(DeepLinkRoute(TabId.SETTINGS, listOf(Dest.SettingsPage(SettingsPageId.About))), route("quranhifz://about"))
         assertEquals(DeepLinkRoute(TabId.SETTINGS, listOf(Dest.Sources)), route("quranhifz://sources"))
         assertEquals(DeepLinkRoute(TabId.SETTINGS, listOf(Dest.Notes)), route("quranhifz://notes"))
     }
@@ -56,7 +57,8 @@ class DeepLinkRoutesTest {
         assertEquals(DeepLinkRoute(TabId.TODAY, listOf(Dest.Plan)), route("quranhifz://plan"))
         assertEquals(DeepLinkRoute(TabId.TODAY, listOf(Dest.Quiz)), route("quranhifz://quiz"))
         assertEquals(DeepLinkRoute(TabId.TODAY, listOf(Dest.Khatm())), route("quranhifz://khatm"))
-        assertEquals(DeepLinkRoute(TabId.TODAY, emptyList()), route("quranhifz://season"))
+        assertEquals(DeepLinkRoute(TabId.TODAY, listOf(Dest.Ramadan)), route("quranhifz://season"))
+        assertEquals(DeepLinkRoute(TabId.TODAY, listOf(Dest.Progress)), route("quranhifz://analytics"))
         assertEquals(DeepLinkRoute(TabId.TODAY, emptyList()), route("quranhifz://today"))
         assertEquals(DeepLinkRoute(TabId.TODAY, listOf(Dest.Memorize)), route("quranhifz://memorize"))
         assertEquals(DeepLinkRoute(TabId.TODAY, listOf(Dest.MySurahs)), route("quranhifz://memorize/surahs"))
@@ -122,8 +124,11 @@ class DeepLinkRoutesTest {
     fun wallpaperOpensItsScreenOnTheAyah() {
         assertEquals(DeepLinkRoute(TabId.QURAN, listOf(Dest.Wallpaper(94, 5))), route("quranhifz://wallpaper/94/5"))
         assertEquals(DeepLinkRoute(TabId.QURAN, listOf(Dest.Wallpaper(94, 1))), route("quranhifz://wallpaper/94"))
-        // A wallpaper link needs at least the surah: the shared parser rejects a bare one.
-        assertEquals(null, DeepLink.parse("quranhifz://wallpaper"))
+        // A bare link opens the screen on the place where the person stopped reading, else on the first ayah.
+        val bare = DeepLink.parse("quranhifz://wallpaper")!!
+        assertEquals(listOf<Dest>(Dest.Wallpaper(1, 1)), DeepLinkRoutes.of(bare, ReaderLayout.LIST, null).stack)
+        val stopped = LastReadPosition(surah = 18, ayahInSurah = 10, legacyGlobalAyah = null)
+        assertEquals(listOf<Dest>(Dest.Wallpaper(18, 10)), DeepLinkRoutes.of(bare, ReaderLayout.LIST, stopped).stack)
     }
 
     @Test
@@ -135,6 +140,12 @@ class DeepLinkRoutesTest {
     fun followingTheReadingAndListeningOpenTheReaderOfTheSurah() {
         assertEquals(listOf<Dest>(Dest.Reader(surah = 67, ayah = 1, origin = DeepLinkRoutes.ReaderOrigin)), route("quranhifz://follow/67/1").stack)
         assertEquals(listOf<Dest>(Dest.Reader(surah = 94, ayah = null, origin = DeepLinkRoutes.ReaderOrigin)), route("quranhifz://listen/94").stack)
+        // a bare `listen` continues where the person stopped reading
+        val stopped = LastReadPosition(surah = 18, ayahInSurah = 10, legacyGlobalAyah = null)
+        assertEquals(
+            listOf<Dest>(Dest.Reader(surah = 18, ayah = null, origin = DeepLinkRoutes.ReaderOrigin)),
+            DeepLinkRoutes.of(DeepLink.parse("quranhifz://listen")!!, ReaderLayout.LIST, stopped).stack,
+        )
     }
 
     @Test

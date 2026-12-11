@@ -19,6 +19,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import org.koin.compose.koinInject
 import tj.app.quran_todo.common.analytics.tracked
 import tj.app.quran_todo.data.translation.CompareRow
+import tj.app.quran_todo.ui.translation.FootnoteText
 import tj.app.quran_todo.ui.components.QhButton
 import tj.app.quran_todo.ui.components.QhButtonSize
 import tj.app.quran_todo.ui.components.QhButtonVariant
@@ -77,7 +78,7 @@ private fun CompareCard(row: CompareRow, copy: AyahActionsCopy, bodyStyle: andro
             style = QhTheme.type.callout,
             color = colors.inkSecondary,
         )
-        Text(row.text, style = bodyStyle, color = colors.ink, modifier = Modifier.padding(vertical = QhSpacing.x1))
+        FootnoteText(row.text, footnotes = null, style = bodyStyle, color = colors.ink, modifier = Modifier.padding(vertical = QhSpacing.x1))
         if (row.current) {
             Text(copy.readingNow, style = QhTheme.type.label, color = colors.primary)
         } else {

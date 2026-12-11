@@ -158,15 +158,16 @@ class DayPlanTest {
     }
 
     @Test
-    fun weekHasSevenDaysEndingToday() {
+    fun weekIsTheCalendarWeekFromMonday() {
         val week = DayPlan.week(today, todayDone = false, todayFraction = 0.4f, doneDays = listOf(today - 2))
         assertEquals(7, week.days.size)
-        assertEquals(today - 6, week.days.first().epochDay)
-        assertEquals(today, week.days.last().epochDay)
-        assertTrue(week.days.last().isToday)
-        assertEquals(0.4f, week.days.last().fraction)
-        assertTrue(week.days[4].done)
-        assertEquals(DayPlan.weekdayOf(today), week.days.last().weekday)
+        assertEquals(listOf(0, 1, 2, 3, 4, 5, 6), week.days.map { it.weekday })
+        assertEquals(1, week.days.count { it.isToday })
+        val todayDay = week.days.single { it.isToday }
+        assertEquals(today, todayDay.epochDay)
+        assertEquals(0.4f, todayDay.fraction)
+        assertEquals(DayPlan.weekdayOf(today), todayDay.weekday)
+        assertTrue(week.days.filter { it.epochDay > today }.none { it.done })
         assertEquals(0, DayPlan.weekdayOf(19_723)) // 2024-01-01 was a Monday
     }
 
@@ -186,7 +187,7 @@ class DayPlanTest {
         val ui = plan(goals = goals, activity = DayActivityState(today, pages = setOf(1)), doneDays = listOf(today - 1))
         assertTrue(ui.allDone)
         assertEquals(2, ui.week.streak)
-        assertEquals(1f, ui.week.days.last().fraction)
+        assertEquals(1f, ui.week.days.single { it.isToday }.fraction)
     }
 
     @Test

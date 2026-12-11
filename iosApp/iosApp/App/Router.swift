@@ -618,8 +618,9 @@ final class Router {
         let home = AppTab(tabConfig.resolve(id: target.home))
         selectedTab = home
         switch target.kind {
-        // the catalog of the features is gone: its old link opens the settings
-        case .quran, .today, .settings, .season, .features: break
+        // the catalog of the features is gone on iOS: its old link opens the settings
+        case .quran, .today, .settings, .features: break
+        case .season: openStack([.ramadan], in: home)
         case .bookmarks: openStack([.bookmarks], in: home)
         case .memorize: openStack([.memorize], in: home)
         case .mySurahs: openStack([.mySurahs], in: home)
@@ -628,7 +629,7 @@ final class Router {
         case .lesson: openLesson()
         case .settingsText: openStack([.settingsPage(.look), .textSize], in: .settings)
         case .downloads: openStack([.settingsPage(.data), .downloads], in: .settings)
-        case .about: openStack([.settingsPage(.about), .privacy], in: .settings)
+        case .about: openStack([.settingsPage(.about)], in: .settings)
         case .sources: openStack([.settingsPage(.about), .sources], in: .settings)
         case .notes: openStack([.settingsPage(.data), .notes], in: .settings)
         case .plan: openStack([.plan], in: home)
@@ -645,10 +646,17 @@ final class Router {
         case .drill: openStack([.progress, .hardDrill], in: home)
         case .analytics: openStack([.progress], in: home)
         case .feed: openScroll(surah: surah, ayah: ayah)
-        case .wallpaper: if let surah { wallpaper = WallpaperRequest(surah: surah, ayah: ayah ?? 1) }
+        case .wallpaper:
+            // a bare link takes the place where the person stopped reading, else the first ayah
+            let stopped = IosUi.shared.uiPrefs.lastReadPosition.value
+            if let surah { wallpaper = WallpaperRequest(surah: surah, ayah: ayah ?? 1) }
+            else { wallpaper = WallpaperRequest(surah: stopped.map { Int($0.surah) } ?? 1, ayah: stopped?.ayahInSurah.map { Int(truncating: $0) } ?? 1) }
         case .listen:
             // The widget's "Listen": the Quran tab at home, and the surah starts on the mini player (back from the reader lands here too).
             if let surah { pendingListen = ListenRequest(surah: surah, ayah: ayah ?? 1) }
+            else if let stopped = IosUi.shared.uiPrefs.lastReadPosition.value {
+                pendingListen = ListenRequest(surah: Int(stopped.surah), ayah: stopped.ayahInSurah.map { Int(truncating: $0) } ?? 1)
+            }
         case .reader: if let surah { pendingSource = linkSource; openReader(surah, ayah: ayah, origin: "reminder", in: .quran, withTranslation: target.withTranslation) }
         case .follow: if let surah { pendingSource = linkSource; openReader(surah, ayah: ayah, origin: "follow", in: .quran, readAlong: true) }
         case .mushaf: if let page = target.page { pendingSource = linkSource; openStack([.mushaf(page: Int(truncating: page), ayahKey: nil)], in: .quran) }

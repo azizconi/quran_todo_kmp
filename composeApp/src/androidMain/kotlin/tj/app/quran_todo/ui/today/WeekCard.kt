@@ -33,7 +33,7 @@ import tj.app.quran_todo.ui.motion.QhMotion
 import tj.app.quran_todo.ui.motion.orSnap
 import tj.app.quran_todo.ui.theme.QhTheme
 
-/** The week: the streak and the last seven days (done = filled, today = a ring of the day's share, dashed when nothing is done yet). */
+/** The week: the streak and the calendar week from Monday (done = filled, today = a ring of the day's share, dashed when nothing is done yet). */
 @Composable
 internal fun WeekCard(week: WeekUi, copy: TodayCopy, modifier: Modifier = Modifier) {
     if (week.days.isEmpty()) return

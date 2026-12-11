@@ -187,8 +187,9 @@ object DeepLink {
                 place(DeepLinkKind.READER, numbers, ayahRequired = false)
             }
             "follow" -> place(DeepLinkKind.FOLLOW, args.mapNotNull { it.toIntOrNull() }, ayahRequired = false)
-            "wallpaper" -> place(DeepLinkKind.WALLPAPER, args.mapNotNull { it.toIntOrNull() }, ayahRequired = false)
-            "listen" -> place(DeepLinkKind.LISTEN, args.mapNotNull { it.toIntOrNull() }, ayahRequired = false)
+            // a bare `wallpaper` / `listen` is valid: the screen takes the place where the person stopped reading
+            "wallpaper" -> if (args.isEmpty()) DeepLinkTarget(DeepLinkKind.WALLPAPER) else place(DeepLinkKind.WALLPAPER, args.mapNotNull { it.toIntOrNull() }, ayahRequired = false)
+            "listen" -> if (args.isEmpty()) DeepLinkTarget(DeepLinkKind.LISTEN) else place(DeepLinkKind.LISTEN, args.mapNotNull { it.toIntOrNull() }, ayahRequired = false)
             "tafsir" -> place(DeepLinkKind.TAFSIR, args.mapNotNull { it.toIntOrNull() }, ayahRequired = true)
             "bookmarks" -> DeepLinkTarget(DeepLinkKind.BOOKMARKS)
             "paywall" -> DeepLinkTarget(DeepLinkKind.PAYWALL)

@@ -306,4 +306,14 @@ class TodayCopyTest {
         assertEquals("7 аятов", ru.mySurahRow(7, 7))
         assertEquals("3 из 7 аятов", ru.mySurahRow(3, 7))
     }
+
+    @Test
+    fun theSevenWeekdayLabelsAreTwoLettersAndDiffer() {
+        AppLanguage.entries.forEach { language ->
+            val labels = (0..6).map { todayCopy(language).weekdayInitial(it) }
+            assertEquals(7, labels.toSet().size, "$language: $labels")
+            assertTrue(labels.all { it.length == 2 }, "$language: $labels")
+        }
+        assertEquals(listOf("Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс"), (0..6).map { todayCopy(AppLanguage.RU).weekdayInitial(it) })
+    }
 }

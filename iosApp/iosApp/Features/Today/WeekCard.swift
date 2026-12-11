@@ -1,7 +1,7 @@
 import ComposeApp
 import SwiftUI
 
-/// «Неделя»: the streak and seven circles for the last seven days ending today (TODAY_V2_PLAN §4).
+/// «Неделя»: the streak and seven circles for the calendar week, Monday first (TODAY_V2_PLAN §4).
 struct WeekCard: View {
     let week: WeekUi
 

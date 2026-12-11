@@ -28,7 +28,13 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.BaselineShift
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withLink
+import androidx.compose.ui.unit.TextUnit
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
+import androidx.compose.ui.unit.isSpecified
+import androidx.compose.ui.semantics.Role
+import androidx.compose.foundation.clickable
+import tj.app.quran_todo.data.translation.TranslationCommentary
 import tj.app.quran_todo.data.translation.TranslationFootnotes
 import tj.app.quran_todo.data.translation.TranslationSegment
 import tj.app.quran_todo.ui.components.QhSheet
@@ -56,6 +62,28 @@ fun FootnoteText(
     maxLines: Int = Int.MAX_VALUE,
     overflow: TextOverflow = TextOverflow.Clip,
 ) {
+    // The translator's commentary [[...]] (ru.muntahab) is not part of the translation: it is its own muted block under it.
+    val parts = remember(text) { TranslationCommentary.split(text) }
+    if (!parts.hasCommentary) {
+        FootnoteTextBody(text, footnotes, style, color, modifier, maxLines, overflow)
+        return
+    }
+    Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(QhSpacing.x2)) {
+        if (parts.main.isNotEmpty()) FootnoteTextBody(parts.main, footnotes, style, color, Modifier, maxLines, overflow)
+        CommentaryBlock(parts.commentary, style)
+    }
+}
+
+@Composable
+private fun FootnoteTextBody(
+    text: String,
+    footnotes: String?,
+    style: TextStyle,
+    color: Color,
+    modifier: Modifier,
+    maxLines: Int,
+    overflow: TextOverflow,
+) {
     val notes = remember(footnotes) { if (footnotes.isNullOrBlank()) emptyMap() else TranslationFootnotes.parse(footnotes) }
     // Stage 5 of MORE_LANGUAGES_PLAN: the direction of the paragraph comes from the text (Urdu, Persian and the Arabic tafsirs run
     // right to left inside a left-to-right screen), and the text takes the whole width, so that a short line stands at its own start.
@@ -76,6 +104,43 @@ fun FootnoteText(
         notes[number]?.let { body -> FootnoteSheet(number = number, body = body, copy = copy, onDismiss = { opened = null }) }
     }
 }
+
+/**
+ * The commentary of a translator under a translation: a small label, then the text in a smaller, muted type, folded to three lines with
+ * a "more" button when it is longer. The characters are the ones of the source.
+ */
+@Composable
+fun CommentaryBlock(commentary: List<String>, base: TextStyle, modifier: Modifier = Modifier) {
+    if (commentary.isEmpty()) return
+    val copy = rememberFootnoteCopy()
+    val colors = QhTheme.colors
+    val body = commentary.joinToString("\n\n")
+    var expanded by remember(body) { mutableStateOf(false) }
+    var overflows by remember(body) { mutableStateOf(false) }
+    val size = if (base.fontSize.isSpecified) base.fontSize * 0.85f else QhTheme.type.callout.fontSize
+    Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Text(text = copy.commentary, style = QhTheme.type.label, color = colors.inkSecondary)
+        Text(
+            text = body,
+            style = base.copy(fontSize = size, lineHeight = TextUnit.Unspecified, textDirection = TextDirection.Content),
+            color = colors.inkSecondary,
+            maxLines = if (expanded) Int.MAX_VALUE else COMMENTARY_FOLDED_LINES,
+            overflow = TextOverflow.Ellipsis,
+            onTextLayout = { if (!expanded) overflows = it.hasVisualOverflow },
+            modifier = Modifier.fillMaxWidth(),
+        )
+        if (overflows || expanded) {
+            Text(
+                text = if (expanded) copy.less else copy.more,
+                style = QhTheme.type.label,
+                color = colors.primary,
+                modifier = Modifier.clickable(role = Role.Button) { expanded = !expanded }.padding(vertical = 6.dp),
+            )
+        }
+    }
+}
+
+private const val COMMENTARY_FOLDED_LINES = 3
 
 /**
  * [text] as an [AnnotatedString] whose marks that have a note in [notes] are small, raised, coloured and tappable ([onOpen] gets the
