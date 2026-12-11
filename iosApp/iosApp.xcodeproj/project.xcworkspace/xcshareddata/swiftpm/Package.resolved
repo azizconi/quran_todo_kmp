@@ -1,5 +1,5 @@
 {
-  "originHash" : "4bbabd8117b6b5a7d682aef68a387725fc91a68e426e3e5c1e1d1040feeb2637",
+  "originHash" : "ec5e995cf88f1bfa4ca682b703e6dc8fb63674433612b5ce1cf8a842dbd8bb8f",
   "pins" : [
     {
       "identity" : "abseil-cpp-binary",
@@ -17,6 +17,15 @@
       "state" : {
         "revision" : "b7c71458b70284cc0f5a87103f66f0b1d98b1873",
         "version" : "12.1.0"
+      }
+    },
+    {
+      "identity" : "facebook-ios-sdk",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/facebook/facebook-ios-sdk.git",
+      "state" : {
+        "revision" : "7c3fb7856063fa1074d330616f4070f2ed10a49b",
+        "version" : "19.0.1"
       }
     },
     {

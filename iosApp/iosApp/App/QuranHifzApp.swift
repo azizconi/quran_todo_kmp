@@ -59,6 +59,7 @@ struct QuranHifzApp: App {
         QhHaptics.shared.prepare()
         QhTips.configure()
         HifzPlusStore.shared.start()
+        MetaAttribution.start(onboardingCompleted: IosStartup.shared.flags().completed)
     }
 
     @ViewBuilder private var rootView: some View {
@@ -93,6 +94,7 @@ struct QuranHifzApp: App {
                 if phase == .active {
                     AppSessionTelemetry.shared.foreground()
                     NotificationAnalytics.countDelivered()
+                    MetaAttribution.askTrackingIfDue(onboardingCompleted: IosStartup.shared.flags().completed, welcomePending: updateWelcomePending)
                 } else if phase == .background {
                     AppSessionTelemetry.shared.background()
                 }
@@ -110,6 +112,7 @@ struct QuranHifzApp: App {
                 if scenePhase == .active {
                     AppSessionTelemetry.shared.foreground()
                     NotificationAnalytics.countDelivered()
+                    MetaAttribution.askTrackingIfDue(onboardingCompleted: IosStartup.shared.flags().completed, welcomePending: updateWelcomePending)
                 }
                 // A tapped reminder: the link of a cold start waits in the router of notifications, later ones come live.
                 NotificationRouter.shared.onLink = { url in _ = router.open(url: url, source: "notification") }

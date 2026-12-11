@@ -14,6 +14,20 @@ import Foundation
 ///
 /// The code is inside `#if canImport(FirebaseAnalytics)` so the file still compiles if the package is ever unlinked.
 enum FirebaseTelemetryBackend {
+    /// TestFlight (and ad hoc) installs have a sandbox receipt; App Store installs have the production one.
+    static var buildChannel: String {
+        Bundle.main.appStoreReceiptURL?.lastPathComponent == "sandboxReceipt" ? "testflight" : "app_store"
+    }
+
+    /// Only real App Store installs are reported (Firebase and the Meta install attribution): never Debug, the Simulator or TestFlight.
+    static var sendsAnalytics: Bool {
+        #if DEBUG || targetEnvironment(simulator)
+        return false
+        #else
+        return buildChannel == "app_store"
+        #endif
+    }
+
     /// Registers the backend with the shared layer. Call it once in `ServicesBootstrap.register()`, before the first event.
     ///
     /// A Debug build and any build in the Simulator (Release ones too: agents and screenshot runs use them) never reach Firebase, so the
@@ -71,12 +85,10 @@ private final class Backend: NSObject, IosTelemetryBackend {
     }
 
     /// TestFlight (and ad hoc) installs have a sandbox receipt; App Store installs have the production one.
-    private static var buildChannel: String {
-        Bundle.main.appStoreReceiptURL?.lastPathComponent == "sandboxReceipt" ? "testflight" : "app_store"
-    }
+    private static var buildChannel: String { FirebaseTelemetryBackend.buildChannel }
 
     /// Only App Store installs send analytics; TestFlight (and ad hoc) builds keep it off, whatever the shared layer asks.
-    private static var sendsAnalytics: Bool { buildChannel == "app_store" }
+    private static var sendsAnalytics: Bool { FirebaseTelemetryBackend.sendsAnalytics }
 
     /// Set again after `resetAnalyticsData`, which drops user properties.
     private func tagBuildChannel() {

@@ -70,6 +70,41 @@
           }
         }
       }
+    },
+    "NSUserTrackingUsageDescription": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lets us see which of our ads brought you to Quran Hifz. We never sell your data."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Помогает понять, какая из наших реклам привела вас в Quran Hifz. Мы никогда не продаём ваши данные."
+          }
+        },
+        "tg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ба мо кӯмак мекунад бифаҳмем, кадом таблиғи мо шуморо ба Quran Hifz овард. Мо маълумоти шуморо ҳаргиз намефурӯшем."
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Qaysi reklamamiz sizni Quran Hifz ilovasiga olib kelganini bilishga yordam beradi. Maʼlumotlaringizni hech qachon sotmaymiz."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hangi reklamımızın sizi Quran Hifz'e getirdiğini görmemizi sağlar. Verilerinizi asla satmayız."
+          }
+        }
+      }
     }
   },
   "version": "1.0"
