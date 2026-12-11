@@ -170,8 +170,8 @@ private fun FontSample(option: MushafFontChoice) {
                         text = "ٱلْحَمْدُ لِلَّهِ رَبِّ ٱلْعَٰلَمِينَ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ",
                         style = QhTheme.type.body.copy(
                             fontFamily = getQuranFontFamily(LocalReadingFontStyle.current),
-                            fontSize = (unit * 1.4f).sp,
-                            lineHeight = (unit * 2.6f).sp,
+                            fontSize = (unit * 0.9f).sp,
+                            lineHeight = (unit * 1.8f).sp,
                             textAlign = androidx.compose.ui.text.style.TextAlign.Center,
                         ),
                         color = PaperInk,

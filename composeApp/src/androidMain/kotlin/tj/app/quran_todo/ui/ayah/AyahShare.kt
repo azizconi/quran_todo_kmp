@@ -45,6 +45,8 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
@@ -71,6 +73,8 @@ import tj.app.quran_todo.ui.theme.QhFontFamily
 import tj.app.quran_todo.ui.theme.QhSpacing
 import tj.app.quran_todo.ui.theme.QhTheme
 
+private val MenuWidth = 168.dp
+
 /** The menu of «Поделиться»: the picture card, the text of the ayah (Arabic, the translation as stored, its source) or the link to it. */
 @Composable
 internal fun ShareMenu(
@@ -82,8 +86,15 @@ internal fun ShareMenu(
     onDismiss: () -> Unit,
     /** «Обои»: opens the screen Wallpaper on this ayah; null where there is none (the previews). */
     onWallpaper: (() -> Unit)? = null,
+    /** The width of the button the menu hangs from: the menu's end edge lines up with the button's (a fixed [MenuWidth], so it does not stick to the screen edge). */
+    anchorWidth: Dp = MenuWidth,
 ) {
-    DropdownMenu(expanded = expanded, onDismissRequest = onDismiss) {
+    DropdownMenu(
+        expanded = expanded,
+        onDismissRequest = onDismiss,
+        modifier = Modifier.width(MenuWidth),
+        offset = DpOffset(x = anchorWidth - MenuWidth, y = 0.dp),
+    ) {
         DropdownMenuItem(text = { Text(copy.shareImage, style = QhTheme.type.body, color = QhTheme.colors.ink) }, onClick = tracked("share_menu_image", onImage))
         if (onWallpaper != null) {
             DropdownMenuItem(text = { Text(rememberWallpaperCopy().title, style = QhTheme.type.body, color = QhTheme.colors.ink) }, onClick = tracked("share_menu_wallpaper", onWallpaper))

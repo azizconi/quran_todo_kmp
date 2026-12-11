@@ -5,6 +5,11 @@ import tj.app.quran_todo.common.analytics.trackedDismiss
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.union
+import androidx.compose.material3.BottomSheetDefaults
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.padding
@@ -95,9 +100,13 @@ fun QhSheet(
     val a11y = rememberA11yCopy(language)
     // Material3 names the scrim "Close sheet" from the phone's locale, not the app language: its dialog window brings its
     // own context, so it cannot be overridden from here (A11Y_FINDINGS.md, item 15).
+    // The sheet's window is edge-to-edge: at full height its handle and title would sit under the status bar, next to the clock. The
+    // inset is measured here (the activity window) and handed in; the sheet consumes it again as it moves down, so a short sheet is not padded.
+    val statusTop = WindowInsets.statusBars.getTop(LocalDensity.current)
     ModalBottomSheet(
         onDismissRequest = trackedDismiss(analyticsName ?: "sheet", onDismiss),
         modifier = modifier,
+        contentWindowInsets = { BottomSheetDefaults.windowInsets.union(WindowInsets(top = statusTop)) },
         sheetState = sheetState,
         properties = ModalBottomSheetProperties(shouldDismissOnBackPress = backPressDismisses),
         sheetMaxWidth = AdaptiveWidths.sheet,
