@@ -345,7 +345,7 @@ private struct SaveBar: View {
             .padding(.top, QhSpacing.x6)
             .padding(.bottom, QhSpacing.x3)
             .background(
-                LinearGradient(stops: [.init(color: qh.colors.bg.opacity(0), location: 0), .init(color: qh.colors.bg, location: 0.3),
+                LinearGradient(stops: [.init(color: qh.colors.bg.opacity(0), location: 0), .init(color: qh.colors.bg, location: 0.18),
                                        .init(color: qh.colors.bg, location: 1)], startPoint: .top, endPoint: .bottom)
                     .ignoresSafeArea(edges: .bottom)
             )

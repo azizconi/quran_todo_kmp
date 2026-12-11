@@ -21,7 +21,7 @@ struct ScreenReadyStep: View {
         // The Today subtitle points at the mini screen, which is hidden at accessibility sizes: the bar-only subtitle then.
         let subtitle = ui.todayVisible ? (typeSize.isAccessibilitySize ? c.screenSubtitleNoPreview : c.screenSubtitle) : c.screenSubtitleQuran
         let toggle = AdaptiveToggleRow(title: c.screenTodayToggle, isOn: Track.bind(Binding(get: { ui.todayVisible }, set: setVisible), "onboarding_screen_today_toggle"))
-            .environment(\.qh, QhTheme.resolve(dark: true, palette: qh.palette, chrome: true))
+            .environment(\.qh, QhTheme.resolve(dark: sc.dark, palette: qh.palette, chrome: true))
             .padding(.horizontal, QhSpacing.card)
             .onboardingCard(radius: 20)
         let footer = Text(c.screenFooter).font(.custom("Manrope-Medium", size: 13, relativeTo: .footnote)).foregroundStyle(sc.fg.opacity(0.65))

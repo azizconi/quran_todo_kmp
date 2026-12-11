@@ -117,9 +117,9 @@ struct UpdateWelcomeView: View {
 
     /// One row of dots for the whole welcome: the demos, then goals, the tab and ready.
     private func topRow(_ ui: UpdateWelcomeUi, _ c: UpdateWelcomeCopy) -> some View {
-        // The step «What to open first?» is skipped, so it has no dot.
-        let total = demos.count + Int(ui.stepCount) - 2
-        let index = ui.step == .changes ? page : demos.count + Int(ui.stepIndex) - (ui.step == .ready ? 2 : 1)
+        // The flow is changes (one dot per demo), goals, ready: «What to open first?» is not on the path, so it has no dot.
+        let total = demos.count + Int(ui.stepCount) - 1
+        let index = ui.step == .changes ? page : demos.count + Int(ui.stepIndex) - 1
         return HStack(spacing: QhSpacing.x3) {
             ZStack {
                 if index > 0 {

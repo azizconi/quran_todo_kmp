@@ -12,6 +12,8 @@ struct PlayerSheet: View {
     @Environment(Router.self) private var router
     private var model: PlayerStateModel { .shared }
     @State private var reciterOpen = false
+    /// Opens tall: at the medium height the sleep timer row was cut off at the bottom (the rest is a scroll away).
+    @State private var detent: PresentationDetent = .large
 
     var body: some View {
         NavigationStack {
@@ -31,12 +33,13 @@ struct PlayerSheet: View {
                     .padding(.vertical, QhSpacing.x4)
                 }
             }
+            .contentMargins(.bottom, QhSpacing.x6, for: .scrollContent)
             .scrollBounceBehavior(.basedOnSize)
             .navigationTitle(copy.listen.nowPlayingLabel)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .topBarTrailing) { closeButton } }
         }
-        .presentationDetents([.medium, .large])
+        .presentationDetents([.medium, .large], selection: $detent)
         .trackDismiss()
         .presentationDragIndicator(.visible)
         .onAppear { model.vm.onSheetOpened() }

@@ -60,7 +60,7 @@ struct ReaderGlassBar<More: View>: View {
         .padding(.horizontal, QhSpacing.x4)
         .padding(.bottom, 4)
         .background(alignment: .top) {
-            LinearGradient(stops: [.init(color: qh.colors.readerBg, location: 0.55), .init(color: qh.colors.readerBg.opacity(0), location: 1)],
+            LinearGradient(stops: [.init(color: qh.colors.readerBg, location: 0.72), .init(color: qh.colors.readerBg.opacity(0), location: 1)],
                            startPoint: .top, endPoint: .bottom)
                 .padding(.bottom, -28)
                 .ignoresSafeArea(edges: .top)

@@ -153,7 +153,15 @@ struct MushafFontSample: View {
         .background(paper, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
         .environment(\.layoutDirection, .leftToRight)
-        .task(id: choice.edition.key) { data = await MushafPageService.shared.sample(choice.edition) }
+        .task(id: choice.edition.key) {
+            // A fresh install has no font yet: it is downloaded on the first try, so a failed one (no network yet, a slow start) is tried again
+            // a few times instead of leaving the grey placeholder for good.
+            for attempt in 0..<6 {
+                if let sample = await MushafPageService.shared.sample(choice.edition) { data = sample; return }
+                try? await Task.sleep(for: .seconds(1.5 * Double(attempt + 1)))
+                if Task.isCancelled { return }
+            }
+        }
         .accessibilityHidden(true)
     }
 
